@@ -14,7 +14,7 @@ struct Gallery {
 impl Gallery {
     fn new(ar: bool) -> Gallery {
         Gallery { ar, page: Page::Status, theme: 0, filter: 0, folder: 0, on: [true, false, true, false, true, false], radio: 1, seg: 60, tab: 0, vol: 0.72, gain: -20.0, num: 12.5, size: 24,
-            name: String::new(), find: String::new(), notes: String::new(), path: r"C:\Users\Abdullah\Videos\Rune".into(), pass: "secret".into(), key: "Alt+F8".into(), codec: 1, mic: 3,
+            name: String::new(), find: String::new(), notes: String::new(), path: r"C:\Users\Player\Videos\Rune".into(), pass: "secret".into(), key: "Alt+F8".into(), codec: 1, mic: 3,
             color: Color::rgb(0xF48BA4), menu: false, modal: false, ask: false, chosen: vec![false; 240], split: 220.0, order: (0..5).collect(), dropped: vec![], cap: 0 }
     }
     fn w<'a>(&self, ar: &'a str, en: &'a str) -> &'a str { if self.ar { ar } else { en } }
