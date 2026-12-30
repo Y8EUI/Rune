@@ -1,0 +1,66 @@
+{
+  "en": [
+    {
+      "title": "New",
+      "icon": "sparkle",
+      "lines": [
+        "A home page of its own: dunes at dusk, one ring that saves the moment, and a small live picture of what is recorded",
+        "What's new shows once after each update, and any time from About",
+        "Updates count only with our own signature, so nobody else can send you one",
+        "A card, a sound and a clip when you unlock a Steam achievement"
+      ]
+    },
+    {
+      "title": "Better",
+      "icon": "lightning",
+      "lines": [
+        "The home page rests while the replay fills: from 9% of a core to 1% on our test PC",
+        "The setup is almost half as large",
+        "An update that cannot start gives way to the version before it",
+        "Emoji in the share panel are drawn by Windows itself",
+        "Nothing is ever installed without your word"
+      ]
+    },
+    {
+      "title": "Gone",
+      "icon": "trash",
+      "lines": [
+        "ReShade looks: folders of games you used them in are cleaned by themselves",
+        "Unlocking and locking Steam achievements: they are there to look through",
+        "The trophy theme and the editor's stickers"
+      ]
+    }
+  ],
+  "ar": [
+    {
+      "title": "الجديد",
+      "icon": "sparkle",
+      "lines": [
+        "صفحة رئيسية جديدة: كثبان وقت الغروب، وحلقة واحدة تحفظ اللحظة، وصورة حية صغيرة لما يسجل الآن",
+        "«ما الجديد» يظهر مرة بعد كل تحديث، وتجده دائما في صفحة «حول»",
+        "لا يقبل أي تحديث إلا بتوقيعنا، فلا يستطيع أحد غيرنا إرسال تحديث لك",
+        "بطاقة وصوت ومقطع عندما تفتح إنجازا في Steam"
+      ]
+    },
+    {
+      "title": "تحسينات",
+      "icon": "lightning",
+      "lines": [
+        "الصفحة الرئيسية أخف: من 9% إلى 1% من نواة واحدة على جهاز الاختبار",
+        "حجم المثبت أصغر بنحو النصف",
+        "إذا لم يعمل التحديث يعود الإصدار السابق من نفسه",
+        "رموز الإيموجي في المشاركة يرسمها ويندوز نفسه",
+        "لا يثبت أي تحديث دون موافقتك"
+      ]
+    },
+    {
+      "title": "أزلناه",
+      "icon": "trash",
+      "lines": [
+        "مظاهر ReShade، وتنظف مجلدات الألعاب التي استخدمتها فيها من نفسها",
+        "فتح إنجازات Steam وقفلها، وبقي عرضها",
+        "ثيم الكؤوس وملصقات المحرر"
+      ]
+    }
+  ]
+}

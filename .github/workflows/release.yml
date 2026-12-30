@@ -1,0 +1,23 @@
+name: Release
+# A pushed tag (v1.1.0) becomes a release. The setup in it was built and tried by the owner and signed on his own PC: this only checks
+# that and puts it up. The key is not here and never was: Rune takes no update without its signature, whoever holds this repository.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y minisign
+      - name: Is it what was signed, and this version?
+        run: tools/check-release.sh "$GITHUB_REF_NAME"
+      # All its files are there before it is public: it can be made unchangeable from then on.
+      - run: |
+          gh release create "$GITHUB_REF_NAME" release/out/Rune-Setup.exe release/out/Rune-Update.json release/out/Rune-Update.json.minisig --draft --title "Rune ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --verify-tag
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ github.token }}

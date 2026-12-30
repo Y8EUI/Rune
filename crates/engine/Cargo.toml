@@ -1,0 +1,28 @@
+[package]
+name = "rune-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rune-core.workspace = true
+rune-win.workspace = true
+rune-media.workspace = true
+rune-voice.workspace = true
+rune-gaming.workspace = true
+nnnoiseless = { version = "0.5", default-features = false }
+windows.workspace = true
+# The name the windows crate's own #[implement] asks for.
+windows-core = "0.101"
+serde.workspace = true
+serde_json.workspace = true
+
+[build-dependencies]
+embed-resource = "3"
+
+[[bin]]
+name = "RuneRecorder"
+path = "src/main.rs"
+
+[lints]
+workspace = true

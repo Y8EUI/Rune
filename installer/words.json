@@ -1,0 +1,452 @@
+{
+ "en": {
+  "SecMain": "Rune (required)",
+  "SecDesk": "Desktop shortcut",
+  "SecAuto": "Start with Windows",
+  "Need64": "Rune needs 64-bit Windows 10 (2004) or newer."
+ },
+ "ar": {
+  "SecMain": "Rune (أساسي)",
+  "SecDesk": "اختصار على سطح المكتب",
+  "SecAuto": "التشغيل مع بدء Windows",
+  "Need64": "يحتاج Rune إلى Windows 10 (2004) أو أحدث، بإصدار 64 بت."
+ },
+ "zh-Hans": {
+  "SecMain": "Rune（必需）",
+  "SecDesk": "桌面快捷方式",
+  "SecAuto": "随 Windows 启动",
+  "Need64": "Rune 需要 64 位 Windows 10（2004）或更高版本。"
+ },
+ "ru": {
+  "SecMain": "Rune (обязательно)",
+  "SecDesk": "Ярлык на рабочем столе",
+  "SecAuto": "Запускать вместе с Windows",
+  "Need64": "Для Rune нужна 64-разрядная Windows 10 (2004) или новее."
+ },
+ "es": {
+  "SecMain": "Rune (necesario)",
+  "SecDesk": "Acceso directo en el escritorio",
+  "SecAuto": "Iniciar con Windows",
+  "Need64": "Rune necesita Windows 10 (2004) o posterior de 64 bits."
+ },
+ "pt-BR": {
+  "SecMain": "Rune (obrigatório)",
+  "SecDesk": "Atalho na área de trabalho",
+  "SecAuto": "Iniciar com o Windows",
+  "Need64": "O Rune precisa do Windows 10 (2004) ou mais recente de 64 bits."
+ },
+ "de": {
+  "SecMain": "Rune (erforderlich)",
+  "SecDesk": "Desktopverknüpfung",
+  "SecAuto": "Mit Windows starten",
+  "Need64": "Rune benötigt 64-Bit-Windows 10 (2004) oder neuer."
+ },
+ "fr": {
+  "SecMain": "Rune (requis)",
+  "SecDesk": "Raccourci sur le bureau",
+  "SecAuto": "Démarrer avec Windows",
+  "Need64": "Rune nécessite Windows 10 (2004) ou plus récent en 64 bits."
+ },
+ "it": {
+  "SecMain": "Rune (richiesto)",
+  "SecDesk": "Collegamento sul desktop",
+  "SecAuto": "Avvia con Windows",
+  "Need64": "Rune richiede Windows 10 (2004) a 64 bit o successivo."
+ },
+ "pl": {
+  "SecMain": "Rune (wymagane)",
+  "SecDesk": "Skrót na pulpicie",
+  "SecAuto": "Uruchamiaj z Windows",
+  "Need64": "Rune wymaga 64-bitowego Windows 10 (2004) lub nowszego."
+ },
+ "uk": {
+  "SecMain": "Rune (обов’язково)",
+  "SecDesk": "Ярлик на робочому столі",
+  "SecAuto": "Запускати з Windows",
+  "Need64": "Rune потребує 64-розрядну Windows 10 (2004) або новішу."
+ },
+ "nl": {
+  "SecMain": "Rune (vereist)",
+  "SecDesk": "Snelkoppeling op bureaublad",
+  "SecAuto": "Starten met Windows",
+  "Need64": "Rune vereist 64-bits Windows 10 (2004) of nieuwer."
+ },
+ "nb": {
+  "SecMain": "Rune (påkrevd)",
+  "SecDesk": "Snarvei på skrivebordet",
+  "SecAuto": "Start med Windows",
+  "Need64": "Rune krever 64-biters Windows 10 (2004) eller nyere."
+ },
+ "is": {
+  "SecMain": "Rune (nauðsynlegt)",
+  "SecDesk": "Flýtileið á skjáborði",
+  "SecAuto": "Ræsa með Windows",
+  "Need64": "Rune þarf 64-bita Windows 10 (2004) eða nýrra."
+ },
+ "fi": {
+  "SecMain": "Rune (pakollinen)",
+  "SecDesk": "Työpöydän pikakuvake",
+  "SecAuto": "Käynnistä Windowsin kanssa",
+  "Need64": "Rune vaatii 64-bittisen Windows 10:n (2004) tai uudemman."
+ },
+ "cs": {
+  "SecMain": "Rune (povinné)",
+  "SecDesk": "Zástupce na ploše",
+  "SecAuto": "Spouštět s Windows",
+  "Need64": "Rune vyžaduje 64bitový Windows 10 (2004) nebo novější."
+ },
+ "sk": {
+  "SecMain": "Rune (povinné)",
+  "SecDesk": "Odkaz na ploche",
+  "SecAuto": "Spúšťať s Windows",
+  "Need64": "Rune vyžaduje 64-bitový Windows 10 (2004) alebo novší."
+ },
+ "sl": {
+  "SecMain": "Rune (obvezno)",
+  "SecDesk": "Bližnjica na namizju",
+  "SecAuto": "Zaženi s sistemom Windows",
+  "Need64": "Rune potrebuje 64-bitni Windows 10 (2004) ali novejši."
+ },
+ "sr": {
+  "SecMain": "Rune (obavezno)",
+  "SecDesk": "Prečica na radnoj površini",
+  "SecAuto": "Pokreni uz Windows",
+  "Need64": "Za Rune je potreban 64-bitni Windows 10 (2004) ili noviji."
+ },
+ "hu": {
+  "SecMain": "Rune (kötelező)",
+  "SecDesk": "Parancsikon az asztalon",
+  "SecAuto": "Indítás a Windowsszal",
+  "Need64": "A Rune-hoz 64 bites Windows 10 (2004) vagy újabb kell."
+ },
+ "ro": {
+  "SecMain": "Rune (obligatoriu)",
+  "SecDesk": "Comandă rapidă pe desktop",
+  "SecAuto": "Pornește odată cu Windows",
+  "Need64": "Rune necesită Windows 10 (2004) pe 64 de biți sau mai nou."
+ },
+ "sq": {
+  "SecMain": "Rune (i detyrueshëm)",
+  "SecDesk": "Shkurtore në desktop",
+  "SecAuto": "Nisu me Windows",
+  "Need64": "Rune kërkon Windows 10 (2004) 64-bit ose më të ri."
+ },
+ "pt-PT": {
+  "SecMain": "Rune (obrigatório)",
+  "SecDesk": "Atalho no ambiente de trabalho",
+  "SecAuto": "Iniciar com o Windows",
+  "Need64": "O Rune precisa do Windows 10 de 64 bits (2004) ou mais recente."
+ },
+ "ca": {
+  "SecMain": "Rune (obligatori)",
+  "SecDesk": "Drecera a l'escriptori",
+  "SecAuto": "Inicia amb Windows",
+  "Need64": "Rune necessita Windows 10 de 64 bits (2004) o posterior."
+ },
+ "gl": {
+  "SecMain": "Rune (obrigatorio)",
+  "SecDesk": "Atallo no escritorio",
+  "SecAuto": "Iniciar con Windows",
+  "Need64": "Rune precisa Windows 10 de 64 bits (2004) ou posterior."
+ },
+ "eu": {
+  "SecMain": "Rune (beharrezkoa)",
+  "SecDesk": "Mahaigaineko lasterbidea",
+  "SecAuto": "Abiarazi Windowsekin",
+  "Need64": "Rune-k 64 biteko Windows 10 (2004) edo berriagoa behar du."
+ },
+ "ga": {
+  "SecMain": "Rune (riachtanach)",
+  "SecDesk": "Aicearra deisce",
+  "SecAuto": "Tosaigh le Windows",
+  "Need64": "Teastaíonn Windows 10 64-giotán (2004) nó níos nuaí ó Rune."
+ },
+ "tr": {
+  "SecMain": "Rune (gerekli)",
+  "SecDesk": "Masaüstü kısayolu",
+  "SecAuto": "Windows ile başlat",
+  "Need64": "Rune için 64 bit Windows 10 (2004) veya daha yenisi gerekir."
+ },
+ "az": {
+  "SecMain": "Rune (tələb olunur)",
+  "SecDesk": "İş masasında qısayol",
+  "SecAuto": "Windows ilə birlikdə başlat",
+  "Need64": "Rune üçün 64 bitlik Windows 10 (2004) və ya daha yenisi lazımdır."
+ },
+ "ky": {
+  "SecMain": "Rune (милдеттүү)",
+  "SecDesk": "Иш столундагы жарлык",
+  "SecAuto": "Windows менен кошо иштетүү",
+  "Need64": "Rune'го 64 биттик Windows 10 (2004) же жаңыраагы керек."
+ },
+ "tg": {
+  "SecMain": "Rune (ҳатмӣ)",
+  "SecDesk": "Миёнбур дар мизи корӣ",
+  "SecAuto": "Оғоз бо Windows",
+  "Need64": "Rune Windows 10 (2004)-и 64-бита ё навтарро талаб мекунад."
+ },
+ "hy": {
+  "SecMain": "Rune (պարտադիր)",
+  "SecDesk": "Դյուրանցում աշխատասեղանին",
+  "SecAuto": "Գործարկել Windows-ի հետ",
+  "Need64": "Rune-ին պետք է 64-բիթանոց Windows 10 (2004) կամ ավելի նոր։"
+ },
+ "ur": {
+  "SecMain": "Rune (لازمی)",
+  "SecDesk": "ڈیسک ٹاپ شارٹ کٹ",
+  "SecAuto": "Windows کے ساتھ شروع کریں",
+  "Need64": "Rune کو 64-bit Windows 10 (2004) یا نیا چاہیے۔"
+ },
+ "ja": {
+  "SecMain": "Rune(必須)",
+  "SecDesk": "デスクトップのショートカット",
+  "SecAuto": "Windowsと一緒に起動",
+  "Need64": "Runeには64ビット版のWindows 10(2004)以降が必要です。"
+ },
+ "ko": {
+  "SecMain": "Rune(필수)",
+  "SecDesk": "바탕 화면 바로 가기",
+  "SecAuto": "Windows 시작 시 실행",
+  "Need64": "Rune에는 64비트 Windows 10(2004) 이상이 필요해요."
+ },
+ "id": {
+  "SecMain": "Rune (wajib)",
+  "SecDesk": "Pintasan desktop",
+  "SecAuto": "Jalankan saat Windows dimulai",
+  "Need64": "Rune memerlukan Windows 10 64-bit (2004) atau lebih baru."
+ },
+ "ms": {
+  "SecMain": "Rune (wajib)",
+  "SecDesk": "Pintasan desktop",
+  "SecAuto": "Mula bersama Windows",
+  "Need64": "Rune memerlukan Windows 10 64-bit (2004) atau lebih baharu."
+ },
+ "fil": {
+  "SecMain": "Rune (kailangan)",
+  "SecDesk": "Shortcut sa desktop",
+  "SecAuto": "Magsimula kasabay ng Windows",
+  "Need64": "Kailangan ng Rune ang 64-bit Windows 10 (2004) o mas bago."
+ },
+ "hi": {
+  "SecMain": "Rune (ज़रूरी)",
+  "SecDesk": "डेस्कटॉप शॉर्टकट",
+  "SecAuto": "Windows के साथ शुरू करें",
+  "Need64": "Rune को 64-bit Windows 10 (2004) या नया चाहिए।"
+ },
+ "mr": {
+  "SecMain": "Rune (आवश्यक)",
+  "SecDesk": "डेस्कटॉप शॉर्टकट",
+  "SecAuto": "Windows सोबत सुरू करा",
+  "Need64": "Rune ला 64-bit Windows 10 (2004) किंवा नवीन हवे."
+ },
+ "gu": {
+  "SecMain": "Rune (જરૂરી)",
+  "SecDesk": "ડેસ્કટૉપ શૉર્ટકટ",
+  "SecAuto": "Windows સાથે શરૂ કરો",
+  "Need64": "Rune ને 64-bit Windows 10 (2004) કે નવું જોઈએ."
+ },
+ "ta": {
+  "SecMain": "Rune (கட்டாயம்)",
+  "SecDesk": "டெஸ்க்டாப் குறுக்குவழி",
+  "SecAuto": "Windows-உடன் தொடங்கு",
+  "Need64": "Rune-க்கு 64-பிட் Windows 10 (2004) அல்லது புதியது தேவை."
+ },
+ "te": {
+  "SecMain": "Rune (తప్పనిసరి)",
+  "SecDesk": "డెస్క్‌టాప్ షార్ట్‌కట్",
+  "SecAuto": "Windowsతో ప్రారంభం",
+  "Need64": "Runeకు 64-బిట్ Windows 10 (2004) లేదా కొత్తది కావాలి."
+ },
+ "ha": {
+  "SecMain": "Rune (dole)",
+  "SecDesk": "Gajeriyar hanya a Desktop",
+  "SecAuto": "Fara tare da Windows",
+  "Need64": "Rune yana buƙatar Windows 10 (2004) mai 64-bit ko sabo."
+ },
+ "be": {
+  "SecMain": "Rune (абавязкова)",
+  "SecDesk": "Ярлык на працоўным стале",
+  "SecAuto": "Запускаць з Windows",
+  "Need64": "Rune патрабуе 64-разрадную Windows 10 (2004) або навейшую."
+ },
+ "af": {
+  "SecMain": "Rune (vereis)",
+  "SecDesk": "Werkskermkortpad",
+  "SecAuto": "Begin saam met Windows",
+  "Need64": "Rune benodig 64-bis Windows 10 (2004) of nuwer."
+ },
+ "sv": {
+  "SecMain": "Rune (krävs)",
+  "SecDesk": "Genväg på skrivbordet",
+  "SecAuto": "Starta med Windows",
+  "Need64": "Rune kräver 64-bitars Windows 10 (2004) eller nyare."
+ },
+ "da": {
+  "SecMain": "Rune (påkrævet)",
+  "SecDesk": "Genvej på skrivebordet",
+  "SecAuto": "Start med Windows",
+  "Need64": "Rune kræver 64-bit Windows 10 (2004) eller nyere."
+ },
+ "et": {
+  "SecMain": "Rune (kohustuslik)",
+  "SecDesk": "Töölaua otsetee",
+  "SecAuto": "Käivita koos Windowsiga",
+  "Need64": "Rune vajab 64-bitist Windows 10 (2004) või uuemat."
+ },
+ "hr": {
+  "SecMain": "Rune (obavezno)",
+  "SecDesk": "Prečac na radnoj površini",
+  "SecAuto": "Pokreni sa sustavom Windows",
+  "Need64": "Rune treba 64-bitni Windows 10 (2004) ili noviji."
+ },
+ "mk": {
+  "SecMain": "Rune (задолжително)",
+  "SecDesk": "Кратенка на работната површина",
+  "SecAuto": "Стартувај со Windows",
+  "Need64": "На Rune му треба 64-битен Windows 10 (2004) или понов."
+ },
+ "bg": {
+  "SecMain": "Rune (задължително)",
+  "SecDesk": "Пряк път на работния плот",
+  "SecAuto": "Стартирай с Windows",
+  "Need64": "Rune изисква 64-битов Windows 10 (2004) или по-нов."
+ },
+ "el": {
+  "SecMain": "Rune (απαραίτητο)",
+  "SecDesk": "Συντόμευση στην επιφάνεια εργασίας",
+  "SecAuto": "Εκκίνηση με τα Windows",
+  "Need64": "Το Rune χρειάζεται 64-bit Windows 10 (2004) ή νεότερα."
+ },
+ "lt": {
+  "SecMain": "Rune (būtina)",
+  "SecDesk": "Nuoroda darbalaukyje",
+  "SecAuto": "Paleisti su Windows",
+  "Need64": "Rune reikia 64 bitų Windows 10 (2004) ar naujesnės."
+ },
+ "lv": {
+  "SecMain": "Rune (obligāts)",
+  "SecDesk": "Saīsne darbvirsmā",
+  "SecAuto": "Startēt kopā ar Windows",
+  "Need64": "Rune vajag 64 bitu Windows 10 (2004) vai jaunāku."
+ },
+ "kk": {
+  "SecMain": "Rune (міндетті)",
+  "SecDesk": "Жұмыс үстеліндегі таңбаша",
+  "SecAuto": "Windows-пен бірге іске қосу",
+  "Need64": "Rune үшін 64 биттік Windows 10 (2004) не жаңарақ нұсқа керек."
+ },
+ "uz": {
+  "SecMain": "Rune (majburiy)",
+  "SecDesk": "Ish stolida yorliq",
+  "SecAuto": "Windows bilan birga ishga tushsin",
+  "Need64": "Rune uchun 64 bitli Windows 10 (2004) yoki yangirog‘i kerak."
+ },
+ "mn": {
+  "SecMain": "Rune (заавал)",
+  "SecDesk": "Ширээний дэлгэцийн товчлол",
+  "SecAuto": "Windows-той хамт эхлэх",
+  "Need64": "Rune-д 64 битийн Windows 10 (2004) буюу шинэ хувилбар хэрэгтэй."
+ },
+ "ckb": {
+  "SecMain": "Rune (پێویستە)",
+  "SecDesk": "کورتەڕێگای دێسکتۆپ",
+  "SecAuto": "لەگەڵ Windows دەست پێبکات",
+  "Need64": "Rune پێویستی بە Windows 10 (2004) ـی 64-bit یان نوێترە."
+ },
+ "zh-Hant": {
+  "SecMain": "Rune（必要）",
+  "SecDesk": "桌面捷徑",
+  "SecAuto": "隨 Windows 啟動",
+  "Need64": "Rune 需要 64 位元的 Windows 10（2004）或更新版本。"
+ },
+ "th": {
+  "SecMain": "Rune (จำเป็น)",
+  "SecDesk": "ทางลัดบนเดสก์ท็อป",
+  "SecAuto": "เปิดพร้อม Windows",
+  "Need64": "Rune ต้องใช้ Windows 10 64 บิต (2004) หรือใหม่กว่า"
+ },
+ "vi": {
+  "SecMain": "Rune (bắt buộc)",
+  "SecDesk": "Lối tắt trên Desktop",
+  "SecAuto": "Khởi động cùng Windows",
+  "Need64": "Rune cần Windows 10 64-bit (2004) trở lên."
+ },
+ "pa": {
+  "SecMain": "Rune (ਲਾਜ਼ਮੀ)",
+  "SecDesk": "ਡੈਸਕਟਾਪ ਸ਼ਾਰਟਕੱਟ",
+  "SecAuto": "Windows ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ",
+  "Need64": "Rune ਨੂੰ 64-bit Windows 10 (2004) ਜਾਂ ਨਵਾਂ ਚਾਹੀਦਾ ਹੈ।"
+ },
+ "km": {
+  "SecMain": "Rune (ត្រូវការ)",
+  "SecDesk": "ផ្លូវកាត់លើ Desktop",
+  "SecAuto": "ចាប់ផ្ដើមជាមួយ Windows",
+  "Need64": "Rune ត្រូវការ Windows 10 64-bit (2004) ឬថ្មីជាង។"
+ },
+ "sw": {
+  "SecMain": "Rune (inahitajika)",
+  "SecDesk": "Njia ya mkato ya eneo-kazi",
+  "SecAuto": "Anza pamoja na Windows",
+  "Need64": "Rune inahitaji Windows 10 ya biti 64 (2004) au mpya zaidi."
+ },
+ "ka": {
+  "SecMain": "Rune (აუცილებელი)",
+  "SecDesk": "იარლიყი სამუშაო მაგიდაზე",
+  "SecAuto": "Windows-თან ერთად გაშვება",
+  "Need64": "Rune-ს სჭირდება 64-ბიტიანი Windows 10 (2004) ან უფრო ახალი."
+ },
+ "bn": {
+  "SecMain": "Rune (আবশ্যক)",
+  "SecDesk": "ডেস্কটপ শর্টকাট",
+  "SecAuto": "Windows-এর সাথে চালু হবে",
+  "Need64": "Rune-এর জন্য 64-bit Windows 10 (2004) বা নতুন দরকার।"
+ },
+ "ne": {
+  "SecMain": "Rune (आवश्यक)",
+  "SecDesk": "डेस्कटप सर्टकट",
+  "SecAuto": "Windows सँगै सुरु गर्नुहोस्",
+  "Need64": "Rune लाई 64-bit Windows 10 (2004) वा नयाँ चाहिन्छ।"
+ },
+ "so": {
+  "SecMain": "Rune (waa loo baahan yahay)",
+  "SecDesk": "Waddo gaaban oo desktop",
+  "SecAuto": "La bilow Windows",
+  "Need64": "Rune wuxuu u baahan yahay Windows 10 64-bit (2004) ama ka cusub."
+ },
+ "kn": {
+  "SecMain": "Rune (ಅಗತ್ಯ)",
+  "SecDesk": "ಡೆಸ್ಕ್‌ಟಾಪ್ ಶಾರ್ಟ್‌ಕಟ್",
+  "SecAuto": "Windows ಜೊತೆ ಆರಂಭಿಸಿ",
+  "Need64": "Rune ಗೆ 64-ಬಿಟ್ Windows 10 (2004) ಅಥವಾ ಹೊಸದು ಬೇಕು."
+ },
+ "si": {
+  "SecMain": "Rune (අවශ්‍යයි)",
+  "SecDesk": "ඩෙස්ක්ටොප් කෙටිමඟ",
+  "SecAuto": "Windows සමඟ අරඹන්න",
+  "Need64": "Rune ට 64-bit Windows 10 (2004) හෝ නවතර එකක් අවශ්‍යයි."
+ },
+ "lo": {
+  "SecMain": "Rune (ຈຳເປັນ)",
+  "SecDesk": "ທາງລັດເທິງ Desktop",
+  "SecAuto": "ເປີດພ້ອມ Windows",
+  "Need64": "Rune ຕ້ອງການ Windows 10 64-bit (2004) ຫຼື ໃໝ່ກວ່າ."
+ },
+ "ml": {
+  "SecMain": "Rune (ആവശ്യം)",
+  "SecDesk": "ഡെസ്ക്ടോപ്പ് ഷോർട്ട്കട്ട്",
+  "SecAuto": "Windows-നൊപ്പം തുടങ്ങുക",
+  "Need64": "Rune-ന് 64-ബിറ്റ് Windows 10 (2004) അല്ലെങ്കിൽ പുതിയത് വേണം."
+ },
+ "am": {
+  "SecMain": "Rune (ግዴታ)",
+  "SecDesk": "የዴስክቶፕ አቋራጭ",
+  "SecAuto": "ከWindows ጋር አስጀምር",
+  "Need64": "Rune 64-bit Windows 10 (2004) ወይም አዲስ ይፈልጋል።"
+ },
+ "my": {
+  "SecMain": "Rune (လိုအပ်)",
+  "SecDesk": "Desktop ဖြတ်လမ်း",
+  "SecAuto": "Windows နှင့်အတူ စရန်",
+  "Need64": "Rune အတွက် 64-bit Windows 10 (2004) သို့မဟုတ် ပိုသစ်သည် လိုအပ်သည်။"
+ }
+}

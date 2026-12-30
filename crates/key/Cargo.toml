@@ -1,0 +1,23 @@
+[package]
+name = "rune-key"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rune-core.workspace = true
+rune-win.workspace = true
+rune-uikit.workspace = true
+rune-share.workspace = true
+serde_json.workspace = true
+minisign = "0.7"
+
+[build-dependencies]
+embed-resource = "3"
+
+[[bin]]
+name = "RuneKey"
+path = "src/main.rs"
+
+[lints]
+workspace = true

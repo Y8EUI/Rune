@@ -1,0 +1,15 @@
+[package]
+name = "rune-uikit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rune-core.workspace = true
+rune-win.workspace = true
+windows.workspace = true
+windows-core = "0.101"
+windows-numerics = "0.101"
+
+[lints]
+workspace = true

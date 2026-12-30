@@ -1,0 +1,28 @@
+[package]
+name = "rune-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rune-core.workspace = true
+rune-win.workspace = true
+rune-media.workspace = true
+rune-uikit.workspace = true
+rune-gaming.workspace = true
+rune-share.workspace = true
+rune-captions.workspace = true
+rune-editor.workspace = true
+windows.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[build-dependencies]
+embed-resource = "3"
+
+[[bin]]
+name = "RuneStudio"
+path = "src/main.rs"
+
+[lints]
+workspace = true

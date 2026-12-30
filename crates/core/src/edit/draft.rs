@@ -1,0 +1,96 @@
+//! Drafts: an edit kept by itself while it is made, so closing Rune (or a crash) does not lose it. One small JSON file a
+//! clip, named by a hash of the clip's path, length and time of change.
+use super::*;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+/// The items one by one: one of a kind this Rune does not know (a draft from a newer one) is left out, the rest are read.
+pub(super) mod items {
+    use super::*;
+    use serde::{Deserialize, Deserializer, Serializer};
+    pub fn serialize<S: Serializer>(all: &[Arc<Item>], s: S) -> Result<S::Ok, S::Error> { s.collect_seq(all.iter().map(|i| &**i)) }
+    pub fn deserialize<'d, D: Deserializer<'d>>(d: D) -> Result<Vec<Arc<Item>>, D::Error> {
+        let all = Vec::<serde_json::Value>::deserialize(d)?;
+        Ok(all.into_iter().filter_map(|v| serde_json::from_value(v).ok().map(Arc::new)).collect())
+    }
+}
+
+#[derive(serde::Serialize)]
+struct Written<'a> { v: u32, project: &'a Project }
+#[derive(serde::Deserialize)]
+struct Read { v: u32, project: Project }
+
+pub struct Drafts { pub folder: PathBuf }
+impl Drafts {
+    const VERSION: u32 = 1;
+    /// How many are kept, the newest.
+    const KEPT: usize = 20;
+    pub fn new(folder: impl Into<PathBuf>) -> Drafts { Drafts { folder: folder.into() } }
+    /// %LocalAppData%\RuneRecorder\Drafts.
+    pub fn standard() -> Drafts { Drafts::new(crate::paths::local().join("Drafts")) }
+
+    fn path(&self, clip: &Path) -> Option<PathBuf> { self.path_as(clip, clip) }
+    /// The draft of a clip called `clip`, its length and time of change read from `file`.
+    fn path_as(&self, clip: &Path, file: &Path) -> Option<PathBuf> {
+        let m = std::fs::metadata(file).ok()?;
+        let changed = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_nanos();
+        let key = format!("{}|{}|{changed}", clip.to_string_lossy().to_lowercase(), m.len());
+        // FNV-1a, twice from different starts: a name, not a secret.
+        let hash = |mut h: u64| { for b in key.bytes() { h = (h ^ b as u64).wrapping_mul(0x100000001b3); } h };
+        Some(self.folder.join(format!("{:016x}{:016x}.json", hash(0xcbf29ce484222325), hash(0x9e3779b97f4a7c15))))
+    }
+    /// Where the voice-over takes recorded for a clip's draft are kept; they go when the draft goes.
+    pub fn takes(&self, clip: &Path) -> Option<PathBuf> { self.path(clip).map(|p| Self::takes_of(&p)) }
+    fn takes_of(draft: &Path) -> PathBuf { draft.parent().unwrap_or(Path::new("")).join("Voice").join(draft.file_stem().unwrap_or_default()) }
+
+    /// Writes the draft, whole or not at all, and lets the oldest go.
+    pub fn save(&self, clip: &Path, p: &Project) -> std::io::Result<()> {
+        std::fs::create_dir_all(&self.folder)?;
+        let path = self.path(clip).ok_or(std::io::ErrorKind::NotFound)?;
+        let new = path.with_extension("new");
+        std::fs::write(&new, serde_json::to_vec(&Written { v: Self::VERSION, project: p })?)?;
+        std::fs::rename(&new, &path)?;
+        let mut all: Vec<_> = std::fs::read_dir(&self.folder)?.flatten().filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+            .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path()))).collect();
+        if all.len() > Self::KEPT {
+            all.sort_by(|a, b| b.0.cmp(&a.0));
+            for (_, old) in all.drain(Self::KEPT..).filter(|o| o.1 != path) { Self::remove(&old); }
+        }
+        Ok(())
+    }
+    /// The clip's draft; one that is damaged, of another version or for a clip of another length is removed.
+    pub fn load(&self, clip: &Path, seconds: f64) -> Option<Project> {
+        let path = self.path(clip)?;
+        let text = std::fs::read(&path).ok()?; // held a moment by another program: kept for the next time
+        let read = serde_json::from_slice::<Read>(&text).ok().filter(|d| d.v == Self::VERSION).and_then(|d| d.project.checked());
+        let fits = |p: &Project| p.sources.first().is_some_and(|s| (s.seconds - seconds).abs() <= 0.05);
+        let Some(mut p) = read.filter(fits) else { Self::remove(&path); return None };
+        // A clip renamed keeps its draft; the draft follows the name.
+        p.sources[0].file = clip.to_string_lossy().into_owned();
+        Some(p)
+    }
+    pub fn delete(&self, clip: &Path) { if let Some(p) = self.path(clip) { Self::remove(&p); } }
+    /// The draft's own file as the clip is now: to `remove` it once the clip was replaced and leads to another.
+    pub fn file(&self, clip: &Path) -> Option<PathBuf> { self.path(clip) }
+    pub fn remove(path: &Path) {
+        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_dir_all(Self::takes_of(path));
+    }
+    /// The clip was renamed: its draft and takes follow it, the draft's takes pointing at their new place.
+    pub fn renamed(&self, from: &Path, to: &Path) {
+        let (Some(was), Some(now)) = (self.path_as(from, to), self.path(to)) else { return };
+        if was == now { return; }
+        let (old, new) = (Self::takes_of(&was), Self::takes_of(&now));
+        let _ = std::fs::rename(&old, &new);
+        let Some(mut d) = std::fs::read(&was).ok().and_then(|t| serde_json::from_slice::<Read>(&t).ok()) else { return };
+        let (from, to) = (from.to_string_lossy(), to.to_string_lossy());
+        for s in d.project.sources.iter_mut().filter(|s| s.file.eq_ignore_ascii_case(&from)) { s.file = to.to_string(); }
+        for item in &mut d.project.items {
+            let Some(s) = item.sound() else { continue };
+            let file = if s.kind == SoundKind::Voice && Path::new(&s.file).parent() == Some(&old) { new.join(Path::new(&s.file).file_name().unwrap_or_default()).to_string_lossy().into_owned() }
+                else if s.file.eq_ignore_ascii_case(&from) { to.to_string() } else { continue };
+            if let What::Sound(s) = &mut Arc::make_mut(item).what { s.file = file; }
+        }
+        if serde_json::to_vec(&Written { v: d.v, project: &d.project }).is_ok_and(|t| std::fs::write(&now, t).is_ok()) { let _ = std::fs::remove_file(&was); }
+    }
+}

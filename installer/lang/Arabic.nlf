@@ -1,0 +1,190 @@
+﻿# Header, don't edit
+NLF v6
+# Language ID
+1025
+# Font and size - dash (-) means default
+-
+-
+# Codepage - dash (-) means ASCII code page
+1256
+# RTL - anything else than RTL means LTR
+RTL
+# Translation by asdfuae@msn.com, updated by Rami Kattan
+# ^Branding
+Nullsoft Install System %s
+# ^SetupCaption
+تثبيت $(^Name)
+# ^UninstallCaption
+إزالة $(^Name)
+# ^LicenseSubCaption
+اتفاقية‏ الترخيص:
+# ^ComponentsSubCaption
+خيارات التثبيت:
+# ^DirSubCaption
+مجلد التثبيت:
+# ^InstallingSubCaption
+تثبيت:
+# ^CompletedSubCaption
+انتهى:
+# ^UnComponentsSubCaption
+خيارات الإزالة:
+# ^UnDirSubCaption
+مجلد الإزالة:
+# ^ConfirmSubCaption
+تأكيد:
+# ^UninstallingSubCaption
+إزالة:
+# ^UnCompletedSubCaption
+انتهى:
+# ^BackBtn
+< ال&سابق
+# ^NextBtn
+ال&تالي >
+# ^AgreeBtn
+موافق&
+# ^AcceptBtn
+&أوافق على شروط اتفاقية الترخيص
+# ^DontAcceptBtn
+&لا أوافق على شروط اتفاقية الترخيص
+# ^InstallBtn
+&تثبيت
+# ^UninstallBtn
+&إزالة
+# ^CancelBtn
+إلغاء
+# ^CloseBtn
+إ&غلاق
+# ^BrowseBtn
+ا&ستعراض...
+# ^ShowDetailsBtn
+إ&ظهار التفاصيل
+# ^ClickNext
+اضغط على التالي للمتابعة.
+# ^ClickInstall
+اضغط على تثبيت للبدء.
+# ^ClickUninstall
+اضغط على إزالة للبدء.
+# ^Name
+الاسم
+# ^Completed
+انتهى
+# ^LicenseText
+الرجاء مراجعة اتفاقية الترخيص قبل تثبيت $(^NameDA). عند الموافقة على جميع شروط الاتفاقية، اضغط موافق.
+# ^LicenseTextCB
+الرجاء مراجعة اتفاقية الترخيص قبل تثبيت $(^NameDA). عند الموافقة على جميع شروط الاتفاقية، اضغط على مربع المؤشر التالي. $_CLICK.
+# ^LicenseTextRB
+الرجاء مراجعة اتفاقية الترخيص قبل تثبيت $(^NameDA). عند الموافقة على جميع شروط الاتفاقية، اختر الخيار الأول التالي. $_CLICK
+# ^UnLicenseText
+الرجاء مراجعة اتفاقية الترخيص قبل إزالة $(^NameDA). عند الموافقة على جميع شروط الاتفاقية، اضغط موافق.
+# ^UnLicenseTextCB
+الرجاء مراجعة اتفاقية الترخيص قبل إزالة $(^NameDA). عند الموافقة على جميع شروط الاتفاقية، اضغط على مربع المؤشر التالي. $_CLICK
+# ^UnLicenseTextRB
+الرجاء مراجعة اتفاقية الترخيص قبل إزالة $(^NameDA). عند الموافقة على جميع شروط الاتفاقية، اختر الخيار الأول التالي. $_CLICK
+# ^Custom
+اختياري
+# ^ComponentsText
+حدّد المكونات التي تريد تثبيتها، وألغِ تحديد التي لا تريدها. $_CLICK
+# ^ComponentsSubText1
+اختر نوع التثبيت:
+# ^ComponentsSubText2_NoInstTypes
+اختر المكونات للتثبيت:
+# ^ComponentsSubText2
+أو، قم باختيار المكونات الاختيارية المراد تثبيتها:
+# ^UnComponentsText
+حدّد المكونات التي تريد إزالتها، وألغِ تحديد التي تريد إبقاءها. $_CLICK
+# ^UnComponentsSubText1
+اختر نوع الإزالة:
+# ^UnComponentsSubText2_NoInstTypes
+اختر المكونات للإزالة:
+# ^UnComponentsSubText2
+أو، اختر المكونات الاختيارية المراد إزالتها:
+# ^DirText
+سيتم تثبيت $(^NameDA) في المجلد التالي. للتثبيت في مجلد آخر، اضغط استعراض واختر مجلد آخر. $_CLICK
+# ^DirSubText
+مجلد التثبيت
+# ^DirBrowseText
+اختر المجلد لتثبيت $(^NameDA) فيه:
+# ^UnDirText
+ستُزال نسخة $(^NameDA) من المجلد التالي. للإزالة من مجلد آخر، اضغط استعراض واختر مجلد آخر. $_CLICK
+# ^UnDirSubText
+""
+# ^UnDirBrowseText
+اختر المجلد لإزالة $(^NameDA) منه:
+# ^SpaceAvailable
+"المساحة المتوفرة: "
+# ^SpaceRequired
+"المساحة المطلوبة: "
+# ^UninstallingText
+ستُزال نسخة $(^NameDA) من المجلد التالي. $_CLICK
+# ^UninstallingSubText
+إزالة من:
+# ^FileError
+حدث خطأ أثناء فتح ملف للكتابة: \r\n\t\"$0\"\r\nاضغط إلغاء لإلغاء التثبيت،\r\nمحاولة لإعادة محاولة كتابة الملف،\r\n تجاهل لتخطي الملف
+# ^FileError_NoIgnore
+حدث خطأ أثناء فتح ملف للكتابة: \r\n\t\"$0\"\r\nاضغط محاولة لإعادة محاولة كتابة الملف، أو\r\nإلغاء لإلغاء التثبيت
+# ^CantWrite
+"لا يستطيع الكتابة: "
+# ^CopyFailed
+فشل النسخ
+# ^CopyTo
+"نسخ إلى"
+# ^Registering
+"تسجيل: "
+# ^Unregistering
+"إلغاء تسجيل: "
+# ^SymbolNotFound
+"لم يتمكن من إيجاد الرمز :"
+# ^CouldNotLoad
+"لم يتمكن من تحميل :"
+# ^CreateFolder
+"إنشاء مجلد"
+# ^CreateShortcut
+"إنشاء اختصار: "
+# ^CreatedUninstaller
+"إنشاء مزيل: "
+# ^Delete
+"حذف ملف: "
+# ^DeleteOnReboot
+"حذف بعد إعادة التشغيل: "
+# ^ErrorCreatingShortcut
+"خطأ أثناء إنشاء اختصار: "
+# ^ErrorCreating
+"خطأ أثناء إنشاء :"
+# ^ErrorDecompressing
+خطأ أثناء فتح البيانات المضغوطة! هل ملف التثبيت تالف؟
+# ^ErrorRegistering
+خطأ أثناء تسجيل DLL
+# ^ExecShell
+"تنفيذ ExecShell:"
+# ^Exec
+"تنفيذ: "
+# ^Extract
+"استخراج: "
+# ^ErrorWriting
+"استخراج: خطأ أثناء الكتابة إلى ملف "
+# ^InvalidOpcode
+برنامج التثبيت تالف: شفرة غير صالحة
+# ^NoOLE
+"لا توجد OLE لـِ: "
+# ^OutputFolder
+"مجلد الإخراج: "
+# ^RemoveFolder
+"إزالة مجلد: "
+# ^RenameOnReboot
+"إعادة تسمية بعد إعادة التشغيل: "
+# ^Rename
+"إعادة تسمية: "
+# ^Skipped
+"تخطى: "
+# ^CopyDetails
+نسخ التفاصيل إلى الذاكرة
+# ^LogInstall
+سجّل عملية التثبيت
+# ^Byte
+بايت
+# ^Kilo
+ كيلو
+# ^Mega
+ ميغا
+# ^Giga
+ جيغا

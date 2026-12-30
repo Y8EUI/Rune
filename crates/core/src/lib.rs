@@ -1,0 +1,21 @@
+//! Everything Rune knows that needs no Windows: settings, words, file formats, the editor's model and the rules.
+pub mod bits;
+pub mod captions;
+pub mod edit;
+pub mod games;
+pub mod info;
+pub mod ipc;
+pub mod keys;
+pub mod library;
+pub mod log;
+pub mod marks;
+pub mod mixers;
+pub mod mp4;
+pub mod names;
+pub mod packet;
+pub mod paths;
+pub mod quality;
+pub mod ring;
+pub mod settings;
+pub mod share_plan;
+pub mod text;

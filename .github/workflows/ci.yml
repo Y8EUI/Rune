@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - run: rustup target add x86_64-pc-windows-msvc
+      # A Windows Server comes without what reads and writes videos.
+      - shell: pwsh
+        run: Install-WindowsFeature Server-Media-Foundation
+      - name: Tests
+        shell: pwsh
+        run: |
+          cargo test --workspace --no-fail-fast --target x86_64-pc-windows-msvc -- --test-threads=1 2>&1 | Tee-Object tests.txt
+          $code = $LASTEXITCODE
+          Select-String -Path tests.txt -Pattern '^error|FAILED$|panicked at' | Select-Object -First 9 | ForEach-Object { "::error::$($_.Line)" }
+          exit $code
+        env:
+          RUNE_ASSETS: ${{ github.workspace }}\assets
+      - name: Self-test (software encoder, no graphics card here)
+        shell: pwsh
+        run: |
+          cargo build --release --target x86_64-pc-windows-msvc -p rune-engine
+          $env:RUNE_ASSETS = "$PWD\assets"
+          $p = Start-Process -PassThru -Wait target\x86_64-pc-windows-msvc\release\RuneRecorder.exe -ArgumentList '--self-test','10','selftest'
+          Get-Content selftest\report.txt
+          # A runner has no screen or sound of its own: what fails here is told, and stops nothing.
+          Select-String -Path selftest\report.txt -Pattern '^FAIL' | Select-Object -First 9 | ForEach-Object { "::notice::$($_.Line)" }
+          exit 0
