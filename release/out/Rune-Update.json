@@ -1,0 +1,46 @@
+{
+  "product": "Rune",
+  "version": "1.0.2",
+  "size": 10092402,
+  "sha256": "f968d19bea7a479bd5c12e152e59f4ebd5e5fe40becccdcb0b0f780a340d4c5b",
+  "notes": {
+    "ar": [
+      {
+        "title": "جديد",
+        "icon": "sparkle",
+        "lines": [
+          "تسجيل كل الشاشات: فعله من صفحة الالتقاط واختر شاشاتك، وكل حفظ يعطيك مقطعا لكل شاشة في مجلد باسمها، وإن كان لكل لعبة مجلد فهو داخله",
+          "والتسجيل الكامل كذلك، ولقطة الشاشة تكون للشاشة التي أنت عليها"
+        ]
+      },
+      {
+        "title": "أفضل",
+        "icon": "lightning",
+        "lines": [
+          "إشعار الحفظ صار صورة المقطع نفسه أعلى يمين الشاشة، بإطار ذهبي",
+          "صوت خاص برون عند حفظ المقطع، هادئ وناعم",
+          "مقاطعك في مجلد اسمه Rune"
+        ]
+      }
+    ],
+    "en": [
+      {
+        "title": "New",
+        "icon": "sparkle",
+        "lines": [
+          "Record all screens: turn it on under Capture, and pick your screens, and each save makes a clip of every one, in a folder with its name. With a folder for each game, that one is inside it",
+          "Recordings do the same, and a screenshot is of the screen you are on"
+        ]
+      },
+      {
+        "title": "Better",
+        "icon": "lightning",
+        "lines": [
+          "A saved clip shows itself: its picture at the top right, in a frame of light",
+          "A sound of Rune's own when a clip is saved, soft and quiet",
+          "Your clips go to a folder called Rune"
+        ]
+      }
+    ]
+  }
+}
