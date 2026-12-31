@@ -9,7 +9,11 @@
 
 <p align="center"><a href="../README.md">English</a> · <b>العربية</b></p>
 
-<p align="center"><a href="https://discord.gg/ELE">ديسكورد</a> · <a href="https://creators.sa/rir0">ادعمنا</a></p>
+<p align="center" dir="rtl">
+  <a href="https://creators.sa/rir0"><img src="media/button-support-ar.png" alt="ادعمنا" height="36"></a> &nbsp;
+  <a href="https://linktr.ee/serverELE"><img src="media/button-accounts-ar.png" alt="حساباتنا" height="36"></a> &nbsp;
+  <a href="https://discord.gg/ELE"><img src="media/button-discord-ar.png" alt="ديسكورد" height="36"></a>
+</p>
 
 https://github.com/user-attachments/assets/73a1c3ea-a1dd-40bf-be30-61ea6618b71d
 
