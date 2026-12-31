@@ -176,6 +176,110 @@ fn speeds(gpu: &Arc<Gpu>, c: &EncoderConfig, way: Backend, r: &mut Report) {
     }
     r.line(&format!("{:?} pictures a second at {}x{} through {way}: {}", c.codec, c.width, c.height, said.join("; ")));
 }
+/// What each way to work costs the encoder and what it is worth, on pictures of real recordings: how busy the card is at the
+/// frame rate's own pace, how large the file, how alike the pictures. `busy` looks at the card and starts a new look.
+pub fn weigh(clips: &[PathBuf], rates: &[(Codec, RateMode)], folder: &Path, say: &mut dyn FnMut(&str), busy: &mut dyn FnMut() -> Option<u32>) -> Result<()> {
+    use crate::nvenc::Rung;
+    rune_win::com(true);
+    startup()?;
+    let gpu = Gpu::new(None)?;
+    let path = folder.join(format!("rune-weigh-{}.mp4", std::process::id()));
+    let ways = [(5, true, 0, 0), (5, true, 2, 0), (4, false, 0, 0), (3, false, 0, 0), (3, false, 0, 4), (3, false, 0, 7), (3, false, 0, 10)];
+    for (n, clip) in clips.iter().enumerate() {
+        let (pictures, info) = match real(&gpu, clip, 120) { Ok(p) => p, Err(e) => { say(&format!("clip {}: not read: {e}", n + 1)); continue; } };
+        let plain = pictures.iter().map(|p| read_luma(&gpu, p, 0, info.width, info.height)).collect::<Result<Vec<_>>>()?;
+        say(&format!("clip {}: {}x{}, {} pictures", n + 1, info.width, info.height, pictures.len()));
+        for &(codec, rate) in rates {
+            if !encoders(&gpu).contains(&codec) { continue; }
+            for (preset, two_pass, worse, finer) in ways {
+                let rate = match rate { RateMode::Quality { cq, max_kbps } => RateMode::Quality { cq: cq + worse, max_kbps }, r => r };
+                let c = EncoderConfig { codec, width: info.width, height: info.height, fps: (60, 1), gop_frames: 60, b_frames: 2, rate, speed: 2, ..Default::default() };
+                let rung = Rung { preset, two_pass, finer };
+                let name = format!("{codec:?} {rung}{}", if worse > 0 { format!(", quality {worse} lower") } else { String::new() });
+                match weighed(&gpu, &c, rung, &pictures, &plain, &path, busy) { Ok(t) => say(&format!("{name}: {t}")), Err(e) => say(&format!("{name}: {e}")) }
+            }
+        }
+    }
+    let _ = std::fs::remove_file(&path);
+    shutdown();
+    Ok(())
+}
+/// The clip's pictures from its middle on, in textures of their own.
+fn real(gpu: &Arc<Gpu>, clip: &Path, most: usize) -> Result<(Vec<PoolTexture>, VideoInfo)> {
+    let mut reader = VideoReader::open(gpu, clip)?;
+    let i = reader.info().clone();
+    let (w, h) = (i.width & !1, i.height & !1);
+    if i.format != DXGI_FORMAT_NV12 { return Err(because("no NV12")); }
+    reader.seek(i.duration / 2)?;
+    let pool = TexturePool::new(gpu, w, h, DXGI_FORMAT_NV12, most);
+    let mut all = vec![];
+    while all.len() < most && let Some(f) = reader.next()? {
+        let to = pool.get()?.ok_or(E_FAIL)?;
+        let part = D3D11_BOX { left: 0, top: 0, front: 0, right: w, bottom: h, back: 1 };
+        unsafe { gpu.context.CopySubresourceRegion(&*to, 0, 0, 0, 0, &f.texture, f.subresource, Some(&part)); }
+        all.push(to);
+    }
+    if all.len() < 2 { return Err(because("too short")); }
+    Ok((all, VideoInfo { width: w, height: h, ..i }))
+}
+fn weighed(gpu: &Arc<Gpu>, c: &EncoderConfig, rung: crate::nvenc::Rung, pictures: &[PoolTexture], plain: &[Vec<u8>], path: &Path, busy: &mut dyn FnMut() -> Option<u32>) -> Result<String> {
+    // There and back again: no cut in it.
+    let turn = pictures.len() * 2 - 2;
+    let place = |n: usize| { let n = n % turn; if n < pictures.len() { n } else { turn - n } };
+    let count = 240;
+    let packets: Arc<Mutex<Vec<Packet>>> = Arc::default();
+    let to = packets.clone();
+    let e = VideoEncoder::start_at(gpu, c, rung, Box::new(move |p| to.lock().unwrap_or_else(|e| e.into_inner()).push(p)))?;
+    let begun = Instant::now();
+    let mut card = None;
+    for n in 0..count {
+        let due = Duration::from_nanos(n as u64 * 1_000_000_000 / 60);
+        if let Some(wait) = due.checked_sub(begun.elapsed()) { std::thread::sleep(wait); }
+        if n == 45 { busy(); }
+        if n == count - 5 { card = busy(); }
+        if !e.wait_room(Duration::from_secs(3))? { return Err(because("it hangs")); }
+        e.submit(&pictures[place(n)], n as i64 * SECOND / 60, 0)?;
+    }
+    let track = e.track_handle();
+    let took = e.notes().join("; ");
+    e.finish()?;
+    let packets = std::mem::take(&mut *packets.lock().unwrap_or_else(|e| e.into_inner()));
+    let bytes: usize = packets.iter().map(|p| p.data.len()).sum();
+    let mut file = Muxer::new(File::create(path)?, vec![track.get()], FileMeta { title: "Weighed".into(), ..Default::default() })?;
+    for p in &packets { file.write(p)?; }
+    file.finish()?;
+    let mut reader = VideoReader::open(gpu, path)?;
+    let (mut n, mut like, mut form, mut least) = (0, 0.0, 0.0, f64::MAX);
+    while n < count && let Some(f) = reader.next()? {
+        let got = read_luma(gpu, &f.texture, f.subresource, c.width, c.height)?;
+        let right = &plain[place(n)];
+        let p = psnr(&got, right);
+        (like, form, least, n) = (like + p, form + ssim(&got, right, c.width as usize), least.min(p), n + 1);
+    }
+    let k = n.max(1) as f64;
+    let e = speed(VideoEncoder::start_at(gpu, c, rung, Box::new(|_| {}))?, c, pictures)?;
+    Ok(format!("card {} %, {:.0} kbps, PSNR {:.3} (lowest {least:.2}), SSIM {:.5}, {e:.0} a second, {n} pictures{}", card.map_or("?".into(), |v| v.to_string()), bytes as f64 * 8.0 * 60.0 / count as f64 / 1000.0, like / k, form / k, if took.is_empty() { String::new() } else { format!(" [{took}]") }))
+}
+/// How alike two pictures' shapes are, in fields of 8 by 8: 1 is the same.
+fn ssim(a: &[u8], b: &[u8], w: usize) -> f64 {
+    const A: f64 = 6.5025;
+    const B: f64 = 58.5225;
+    let (mut sum, mut fields) = (0.0, 0u64);
+    for y in (0..(a.len().min(b.len()) / w.max(1)) / 8 * 8).step_by(8) {
+        for x in (0..w / 8 * 8).step_by(8) {
+            let (mut sa, mut sb, mut aa, mut bb, mut ab) = (0u32, 0u32, 0u32, 0u32, 0u32);
+            for r in 0..8 {
+                let at = (y + r) * w + x;
+                for (p, q) in a[at..at + 8].iter().zip(&b[at..at + 8]) { let (p, q) = (*p as u32, *q as u32); sa += p; sb += q; aa += p * p; bb += q * q; ab += p * q; }
+            }
+            let (ma, mb) = (sa as f64 / 64.0, sb as f64 / 64.0);
+            let (va, vb, co) = (aa as f64 / 64.0 - ma * ma, bb as f64 / 64.0 - mb * mb, ab as f64 / 64.0 - ma * mb);
+            sum += (2.0 * ma * mb + A) * (2.0 * co + B) / ((ma * ma + mb * mb + A) * (va + vb + B));
+            fields += 1;
+        }
+    }
+    sum / fields.max(1) as f64
+}
 /// Encoders that end at full work, every other one without waiting for its last pictures.
 fn ends(gpu: &Arc<Gpu>, c: &EncoderConfig, how: How) -> Result<()> {
     let mut pattern = Pattern::new(gpu, c, false)?;
@@ -585,6 +689,9 @@ mod tests {
     #[test]
     fn measures() {
         assert_eq!(psnr(&[1, 2], &[1, 2]), 99.0);
+        let a: Vec<u8> = (0..256u32).map(|n| (n * 37 % 251) as u8).collect();
+        let b: Vec<u8> = a.iter().map(|v| v / 2 + 40).collect();
+        assert!((ssim(&a, &a, 16) - 1.0).abs() < 1e-9 && ssim(&a, &b, 16) < 0.95);
         assert!((psnr(&[0; 100], &[10; 100]) - 28.13).abs() < 0.01);
         let mut luma = vec![16u8; 64 * 16 * 16];
         for (i, v) in luma.iter_mut().enumerate() { if (i % 256) / 16 == 3 { *v = 235; } }

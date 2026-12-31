@@ -39,8 +39,9 @@ impl Report {
 }
 
 /// Name, the most seconds it may take beside the recording's own, what it is.
-const STEPS: [(&str, u64, &str); 16] = [
-    // These three only when they are asked for.
+const STEPS: [(&str, u64, &str); 17] = [
+    // These four only when they are asked for.
+    ("weigh", 900, "what each way to encode costs and what it is worth, on your own clips"),
     ("pressure", 60, "a full card for forty seconds, for the Rune that runs"), ("cost", 260, "what recording costs a game that fills the card"), ("oncpu", 180, "the same settings, recorded on the CPU"),
     ("system", 60, "this PC"), ("desktop", 180, "the screen and the sound with the chosen settings"), ("ways", 90, "both ways to copy the screen, and the live picture"), ("window", 90, "one window"), ("sound", 90, "one program's sound"), ("hdr", 150, "HDR"),
     ("rates", 300, "every codec at the screen's size and higher rates"),
@@ -64,7 +65,7 @@ pub fn run(settings: Settings, args: &[String]) -> i32 {
     let _job = end_together();
     let born = rune_core::log::stamp(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64));
     put(&format!("Rune {} self-test, {born} (UTC), {seconds} s, in {}", rune_core::info::VERSION, folder.display()));
-    let steps: Vec<_> = STEPS.into_iter().filter(|s| only.as_ref().map_or(!matches!(s.0, "cost" | "oncpu" | "pressure"), |o| o.contains(&s.0)) && !(args.iter().any(|a| a == "--no-codecs") && ["colours", "memory", "h264", "hevc", "av1", "cpu"].contains(&s.0))).collect();
+    let steps: Vec<_> = STEPS.into_iter().filter(|s| only.as_ref().map_or(!matches!(s.0, "cost" | "oncpu" | "pressure" | "weigh"), |o| o.contains(&s.0)) && !(args.iter().any(|a| a == "--no-codecs") && ["colours", "memory", "h264", "hevc", "av1", "cpu"].contains(&s.0))).collect();
     let mut read = 0;
     let mut times = vec![];
     for (i, (name, most, what)) in steps.iter().enumerate() {
@@ -177,6 +178,7 @@ fn step(mut settings: Settings, args: &[String]) -> i32 {
             Ok(())
         }),
         "cost" => cost(&mut r, settings, &folder),
+        "weigh" => weigh(settings, &folder),
         "ways" => ways(&mut r, settings, &folder),
         "window" => window(&mut r, settings, &folder),
         "sound" => sound(&mut r, settings, &folder),
@@ -194,6 +196,37 @@ fn step(mut settings: Settings, args: &[String]) -> i32 {
     0
 }
 
+/// The two clips with the most in them, a game's before the desktop's.
+fn weigh(s: Settings, folder: &Path) -> Result<(), String> {
+    fn all(d: &Path, deep: u32, to: &mut Vec<PathBuf>) {
+        for e in std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()) {
+            if e.is_dir() { if deep > 0 { all(&e, deep - 1, to); } } else if e.extension().is_some_and(|x| x.eq_ignore_ascii_case("mp4")) { to.push(e); }
+        }
+    }
+    let mut files = vec![];
+    // One laid beside the report is wanted before all others.
+    let own = folder.join("clip.mp4");
+    all(Path::new(&s.output.folder), 2, &mut files);
+    let mut clips: Vec<(bool, u64, PathBuf)> = files.into_iter().filter_map(|p| {
+        let bytes = p.metadata().ok()?.len();
+        let d = Demuxer::open(File::open(&p).ok()?).ok()?;
+        let v = d.video()?;
+        let t = &d.tracks()[v];
+        if !matches!(t.kind, TrackKind::Video { width, height, hdr: false, .. } if width >= 1280 && height >= 720) { return None; }
+        let seconds = d.samples(v).len() as u64 / 60;
+        (seconds >= 6).then(|| (!p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("Desktop")), bytes / seconds, p))
+    }).collect();
+    clips.sort_by(|a, b| b.cmp(a));
+    put(&format!("{} clips fit", clips.len()));
+    let clips: Vec<PathBuf> = clips.into_iter().take(2).map(|c| { put(&format!("  {}, {} kB a second", if c.0 { "a game" } else { "the desktop" }, c.1 >> 10)); c.2 }).collect();
+    let clips: Vec<PathBuf> = own.is_file().then_some(own).into_iter().chain(clips).collect();
+    if clips.is_empty() { return Err("no clips to weigh with".into()); }
+    let rate = |codec| { let p = quality::plan(codec, s.video.quality, 2560, 1440, 60, s.video.custom_cq, s.video.custom_mbps); RateMode::Quality { cq: p.cq, max_kbps: p.max_kbps } };
+    let rates = [(Codec::H264, rate(VideoCodec::H264)), (Codec::Hevc, rate(VideoCodec::Hevc)), (Codec::Av1, rate(VideoCodec::Av1))];
+    let luid = rune_media::Gpu::new(None).map_err(|e| e.to_string())?.luid;
+    let mut meter = perf::CardMeter::new(luid);
+    rune_media::selftest::weigh(&clips, &rates, folder, &mut |t| put(t), &mut || meter.read()).map_err(|e| e.to_string())
+}
 fn system(r: &mut Report, s: &Settings, folder: &Path) {
     use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
     let nt = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";

@@ -73,18 +73,30 @@ fn refused(call: &str, status: NVENCSTATUS, more: &str) -> Error {
 /// An error whose reason is in the log.
 fn because(code: HRESULT, why: &str) -> Error { info!("NVENC: {why}"); code.into() }
 
-/// How hard the encoder works: NVENC's p1 (fastest) to p5, and whether a small first pass looks at each picture before.
+/// How hard the encoder works: NVENC's p1 (fastest) to p5, whether a small first pass looks at each picture before, and by how
+/// many tenths of a step the quality is asked for finer than chosen.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Rung { pub preset: u8, pub two_pass: bool }
+pub(crate) struct Rung { pub preset: u8, pub two_pass: bool, pub finer: u8 }
+impl Rung { pub const fn new(preset: u8, two_pass: bool) -> Rung { Rung { preset, two_pass, finer: 0 } } }
 impl std::fmt::Display for Rung {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { write!(f, "p{}{}", self.preset, if self.two_pass { ", two passes" } else { ", one pass" }) }
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { write!(f, "p{}{}", self.preset, if self.two_pass { ", two passes" } else { ", one pass" })?; if self.finer > 0 { write!(f, ", {}.{} finer", self.finer / 10, self.finer % 10) } else { Ok(()) } }
 }
 /// Up to this preset nothing that costs a game is asked of the encoder: no first pass, no adaptive quantisation, no B pictures.
 const LIGHT: u8 = 2;
 /// From what is wished for down to the fastest: the first pass goes first, then the preset.
 pub(crate) fn ladder(preset: u8) -> impl Iterator<Item = Rung> {
     let preset = preset.clamp(1, 5);
-    (preset > LIGHT).then_some(Rung { preset, two_pass: true }).into_iter().chain((1..=preset).rev().map(|preset| Rung { preset, two_pass: false }))
+    (preset > LIGHT).then_some(Rung::new(preset, true)).into_iter().chain((1..=preset).rev().map(|preset| Rung::new(preset, false)))
+}
+/// The same for a recording. Weighed on real clips at 1440p60 (`--self-test --only weigh`): p5 takes 30 % of an RTX 5070's encoder for
+/// H.264, p3 takes 12 % and is a little less like the original (0.2 to 0.6 dB). So where a quality is asked for, p3 does the work and the best speed
+/// asks it for the difference in quality; a few more bits stand in for the encoder's time. With a fixed bitrate there are none to
+/// give: there the speed is what was chosen.
+pub(crate) fn recording(c: &EncoderConfig, wish: u8) -> Vec<Rung> {
+    const WORKS: u8 = 3;
+    if wish < WORKS || !matches!(c.rate, RateMode::Quality { .. }) { return ladder(wish).collect(); }
+    let finer = if wish < 5 { 0 } else { match c.codec { Codec::Hevc => 4, Codec::Av1 => 0, _ => 7 } };
+    std::iter::once(Rung { finer, ..Rung::new(WORKS, false) }).chain((1..WORKS).rev().map(|p| Rung::new(p, false))).collect()
 }
 
 /// How long this way is left alone after it failed.
@@ -106,7 +118,7 @@ pub(crate) fn start(gpu: &Arc<Gpu>, c: &EncoderConfig, how: &How, out: &mut Opti
     let trial = probe::Trial::begin(gpu);
     let wish = how.preset.unwrap_or([1, 3, 5][c.speed.min(2) as usize]).clamp(1, 5);
     let api = api()?;
-    let (rung, note) = if how.leisure { (Rung { preset: wish, two_pass: wish > LIGHT }, None) } else { probe::rung(gpu, c, wish, |rung, out| Direct::start(api, gpu, c, rung, &mut Some(out), None)) };
+    let (rung, note) = if how.leisure { (Rung::new(wish, wish > LIGHT), None) } else { probe::rung(gpu, c, wish, |rung, out| Direct::start(api, gpu, c, rung, &mut Some(out), None)) };
     let mut d = Direct::start(api, gpu, c, rung, out, trial)?;
     if let Some(n) = note { info!("encoder: {n}"); d.notes.push(n); }
     Ok(d)
@@ -175,7 +187,7 @@ impl Drop for Session { fn drop(&mut self) { self.close(); } }
 
 /// What is asked of the driver beside size, rate, codec and quality; each may be refused.
 #[derive(Clone, Copy, PartialEq, Debug)]
-struct Extras { b: u32, b_ref: bool, aq: bool, two_pass: bool, high_tier: bool }
+struct Extras { b: u32, b_ref: bool, aq: bool, two_pass: bool, high_tier: bool, finer: u8 }
 
 /// A session set up; `config` belongs to `init`.
 struct Opened { session: Session, init: Box<NV_ENC_INITIALIZE_PARAMS>, config: Box<NV_ENC_CONFIG>, b: u32, notes: Vec<String> }
@@ -201,12 +213,12 @@ fn open(api: &'static Api, gpu: &Gpu, c: &EncoderConfig, rung: Rung) -> Result<O
     // From everything down to nothing: a card that says it can and then refuses still records. The two fastest speeds are for a
     // game that needs all of the card: they begin with nothing, which costs it half as much.
     let light = rung.preset <= LIGHT;
-    let all = if light { Extras { b: 0, b_ref: false, aq: false, two_pass: false, high_tier: false } } else { Extras { b, b_ref, aq: true, two_pass: rung.two_pass, high_tier: false } };
+    let all = if light { Extras { b: 0, b_ref: false, aq: false, two_pass: false, high_tier: false, finer: rung.finer } } else { Extras { b, b_ref, aq: true, two_pass: rung.two_pass, high_tier: false, finer: rung.finer } };
     let mut tries = vec![all];
     if c.codec != Codec::H264 { tries.push(Extras { high_tier: true, ..all }); }
     tries.push(Extras { b_ref: false, ..all });
     tries.push(Extras { b_ref: false, aq: false, two_pass: false, ..all });
-    tries.push(Extras { b: 0, b_ref: false, aq: false, two_pass: false, high_tier: false });
+    tries.push(Extras { b: 0, b_ref: false, aq: false, two_pass: false, high_tier: false, finer: rung.finer });
     tries.dedup();
     let mut last = Error::from(E_FAIL);
     for (i, x) in tries.into_iter().enumerate() {
@@ -274,7 +286,7 @@ fn fill(config: &mut NV_ENC_CONFIG, c: &EncoderConfig, x: Extras, vbv: bool) {
     rc.lookaheadDepth = 0;
     if x.aq { rc.flags |= RC_enableAQ | bits(RC_aqStrength, 8); }
     rc.multiPass = if x.two_pass { NV_ENC_TWO_PASS_QUARTER_RESOLUTION } else { NV_ENC_MULTI_PASS_DISABLED };
-    set_rate(rc, c.rate, vbv);
+    set_rate(rc, c.rate, vbv, x.finer);
 
     let (primaries, transfer, matrix) = if c.hdr { (9, 16, 9) } else { (1, 1, 1) };
     let vui = |v: &mut NV_ENC_CONFIG_H264_VUI_PARAMETERS| {
@@ -313,12 +325,14 @@ fn fill(config: &mut NV_ENC_CONFIG, c: &EncoderConfig, x: Extras, vbv: bool) {
         }
     }
 }
-fn set_rate(rc: &mut NV_ENC_RC_PARAMS, rate: RateMode, vbv: bool) {
+fn set_rate(rc: &mut NV_ENC_RC_PARAMS, rate: RateMode, vbv: bool, finer: u8) {
     match rate {
         // One quality, as OBS's CQVBR: no average, only the cap.
         RateMode::Quality { cq, max_kbps } => {
             (rc.rateControlMode, rc.averageBitRate, rc.maxBitRate) = (NV_ENC_PARAMS_RC_VBR, 0, max_kbps.saturating_mul(1000));
-            (rc.targetQuality, rc.targetQualityLSB) = (cq.clamp(1, 63) as u8, 0);
+            // Whole steps and 256ths; 0 would mean none at all.
+            let fine = (cq.clamp(1, 63) * 256).saturating_sub(finer as u32 * 256 / 10).max(256);
+            (rc.targetQuality, rc.targetQualityLSB) = ((fine >> 8) as u8, (fine & 255) as u8);
             (rc.vbvBufferSize, rc.vbvInitialDelay) = (0, 0);
         }
         // A second's room, the length of a group: it lands on the average without starving the key pictures.
@@ -416,7 +430,7 @@ struct State {
     alive: Instant,
 }
 struct Inner {
-    c: EncoderConfig, gpu: Arc<Gpu>, b: u32, vbv: bool, session: Session,
+    c: EncoderConfig, gpu: Arc<Gpu>, b: u32, vbv: bool, /** `Rung::finer`, for other numbers on the way. */ finer: u8, session: Session,
     /// Taken before `state` where both are.
     feed: Mutex<Feed>,
     state: Mutex<State>,
@@ -445,7 +459,7 @@ impl Direct {
 
         let room = session.outputs.len();
         let inner = Arc::new(Inner {
-            b, vbv: config.rcParams.vbvBufferSize != 0, session, wake: unsafe { CreateEventW(None, false, false, None)? }, key: AtomicBool::new(false), changed: Condvar::new(), gpu: gpu.clone(),
+            b, vbv: config.rcParams.vbvBufferSize != 0, finer: rung.finer, session, wake: unsafe { CreateEventW(None, false, false, None)? }, key: AtomicBool::new(false), changed: Condvar::new(), gpu: gpu.clone(),
             feed: Mutex::new(Feed { picture: NV_ENC_PIC_PARAMS::boxed(), init, config, known: Vec::with_capacity(16), inside: VecDeque::with_capacity(room + b as usize + 1), fixed: false, full: None }),
             state: Mutex::new(State { queue: VecDeque::with_capacity(WAITING), sent: VecDeque::with_capacity(room + 1), submitted: 0, done: 0, draining: false, flushed: false, stop: false, grid: Grid::new(c.fps), asked: c.rate, rate: None, light: None, kbps: None, ended: None, gone: false, used: None, alive: Instant::now() }),
             c: c.clone(),
@@ -630,7 +644,7 @@ impl Inner {
     /// Other numbers from the next picture on.
     fn reconfigure(&self, f: &mut Feed, rate: RateMode) {
         if f.fixed { return; }
-        set_rate(&mut f.config.rcParams, rate, self.vbv);
+        set_rate(&mut f.config.rcParams, rate, self.vbv, self.finer);
         if let Err(e) = self.tell(f) { warn!("encoder: goes on with the old rate: {e}"); f.fixed = true; }
     }
 

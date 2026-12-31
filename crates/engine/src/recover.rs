@@ -151,9 +151,9 @@ mod tests {
             data.push(if i % 30 == 0 { 0x65 } else { 0x41 });
             data.resize(40_000, (i % 251) as u8);
             r.push(&Packet { track: 0, pts: at, dts: at, duration: SECOND / 30, key: i % 30 == 0, data: data.into() });
-            if i % 25 == 0 { std::thread::sleep(Duration::from_millis(150)); }
+            // As slow as the drive is: what waits for it is lost in a crash.
+            while r.waiting() > 0 { std::thread::sleep(Duration::from_millis(5)); }
         }
-        std::thread::sleep(Duration::from_millis(600));
         let note = notes.now(&r, 5, game).unwrap();
         notes.write(note);
         assert!(notes.now(&r, 5, game).is_none() && notes.now(&r, 5, names::DESKTOP).is_none(), "nothing new");

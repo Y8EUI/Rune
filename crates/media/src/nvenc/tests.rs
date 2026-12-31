@@ -243,7 +243,7 @@ impl Run {
     }
     fn start(&self, c: &EncoderConfig) -> Result<VideoEncoder> {
         let to = self.got.clone();
-        Direct::start(fake(), &self.gpu, c, Rung { preset: 5, two_pass: true }, &mut Some(Box::new(move |p| lock(&to).push(p))), None).map(VideoEncoder::direct)
+        Direct::start(fake(), &self.gpu, c, Rung::new(5, true), &mut Some(Box::new(move |p| lock(&to).push(p))), None).map(VideoEncoder::direct)
     }
     /// Pictures of a pool that is just large enough.
     fn feed(&self, e: &VideoEncoder, n: std::ops::Range<i64>) {
@@ -314,6 +314,23 @@ fn the_rate_is_what_was_chosen() {
     r.clean();
 }
 #[test]
+fn a_recording_works_lightly_and_asks_for_the_difference() {
+    let quality = |codec| EncoderConfig { codec, rate: RateMode::Quality { cq: 18, max_kbps: 90_000 }, ..config(2) };
+    let first = |c: &EncoderConfig, wish| recording(c, wish)[0];
+    for (codec, finer) in [(Codec::H264, 7), (Codec::Hevc, 4), (Codec::Av1, 0)] {
+        assert_eq!((first(&quality(codec), 5), first(&quality(codec), 3)), (Rung { finer, ..Rung::new(3, false) }, Rung::new(3, false)));
+        // A game that needs the card still finds the two fastest behind it.
+        assert_eq!(recording(&quality(codec), 5).iter().map(|r| r.preset).collect::<Vec<_>>(), [3, 2, 1]);
+    }
+    assert_eq!((first(&quality(Codec::H264), 2), first(&quality(Codec::H264), 1)), (Rung::new(2, false), Rung::new(1, false)));
+    // Nothing to give in exchange with a fixed bitrate.
+    let fixed = EncoderConfig { rate: RateMode::Bitrate { kbps: 25_000 }, ..config(2) };
+    assert_eq!(recording(&fixed, 5), ladder(5).collect::<Vec<_>>());
+    let mut rc = unsafe { std::mem::zeroed::<NV_ENC_RC_PARAMS>() };
+    let mut got = |cq, finer| { set_rate(&mut rc, RateMode::Quality { cq, max_kbps: 1000 }, false, finer); (rc.targetQuality, rc.targetQualityLSB) };
+    assert_eq!((got(18, 0), got(18, 7), got(18, 10), got(1, 7)), ((18, 0), (17, 77), (17, 0), (1, 0)));
+}
+#[test]
 fn it_goes_easy_and_comes_back() {
     for keeps in [false, true] {
         let r = Run::new(Manners::default());
@@ -354,7 +371,7 @@ fn helpers_may_go_but_size_and_depth_not() {
     notes(|n| n.manners = Manners { refuses_all: true, ..Default::default() });
     // The way out is still there for the one who comes next.
     let mut out: Option<Out> = Some(Box::new(|_| {}));
-    assert!(Direct::start(fake(), &r.gpu, &config(2), Rung { preset: 1, two_pass: false }, &mut out, None).is_err() && out.is_some());
+    assert!(Direct::start(fake(), &r.gpu, &config(2), Rung::new(1, false), &mut out, None).is_err() && out.is_some());
     r.clean();
 }
 #[test]

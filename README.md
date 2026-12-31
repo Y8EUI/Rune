@@ -11,6 +11,8 @@
 
 <p align="center"><a href="https://discord.gg/ELE">Discord</a> Â· <a href="https://creators.sa/rir0">Support us</a></p>
 
+https://github.com/user-attachments/assets/01c82b6f-c3fc-46d8-bf1d-2079602b6cc1
+
 Rune is a recorder, an instant replay and a full editor for Windows, written in Rust. No libobs, no FFmpeg, no .NET: it talks to Windows and your graphics card directly,
 and leaves the rest of the PC to your game.
 
@@ -37,7 +39,7 @@ On a Core i7-12700K with an RTX 5070, Windows 11, recording the desktop at 2560Ã
 |---|---|
 | CPU | 0.2 to 0.5 % of the whole CPU (4 to 10 % of one core) |
 | Graphics card, 3D | 1.3 to 1.7 % |
-| Graphics card, video encoder | 29 % (a separate part of the card) |
+| Graphics card, video encoder | 14 % at *Best quality* (a separate part of the card) |
 | Memory in use | 55 to 90 MB as Task Manager counts it (some 400 MB are reserved, nearly all by the graphics driver) |
 | A game that already fills the card (some 225 FPS) | runs about 4 % slower at *Best quality*, about 3 % while Rune holds back (`--self-test --only cost`) |
 | Pictures lost | 0 of 602, and 0 of 1,282 in a real game at 100 % of the card |

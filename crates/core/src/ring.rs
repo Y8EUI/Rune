@@ -258,6 +258,8 @@ impl Ring {
         s.release();
     }
 
+    /// Blocks on their way to the drive.
+    pub fn waiting(&self) -> usize { lock(&self.shared.state).queue.len() }
     /// How much a save would hold now.
     pub fn seconds(&self) -> f64 {
         let s = lock(&self.shared.state);

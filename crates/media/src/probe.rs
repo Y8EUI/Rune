@@ -67,7 +67,7 @@ pub(crate) fn deaths(gpu: &Gpu) -> u32 { get(&format!("direct|{}", card(gpu))).a
 
 /// The slowest speed from `wish` down that keeps up, and what to say when it is not `wish` itself.
 pub(crate) fn rung(gpu: &Arc<Gpu>, c: &EncoderConfig, wish: u8, start: impl Fn(Rung, Out) -> Result<Direct>) -> (Rung, Option<String>) {
-    let rungs: Vec<Rung> = nvenc::ladder(wish).collect();
+    let rungs: Vec<Rung> = nvenc::recording(c, wish);
     let (i, note) = choose(gpu, c, "nvenc", rungs.len(), |i| rungs[i].to_string(), |i, out| start(rungs[i], out).map(VideoEncoder::direct));
     (rungs[i], note)
 }
