@@ -1,5 +1,5 @@
 //! RuneKey.exe, for the project's owner alone and in no setup: makes the keys updates are signed with, and signs a release.
-//! `RuneKey new <public.txt>` · `RuneKey sign <Rune-Setup.exe> <notes.json> <folder for what it writes>`. It exits with 0 when it is done.
+//! `RuneKey new <public.txt>` · `RuneKey sign <Rune-Setup.exe> <notes.json> <folder for what it writes> <version>`. It exits with 0 when it is done.
 #![windows_subsystem = "windows"]
 mod keys;
 use rune_uikit::*;
@@ -15,7 +15,8 @@ fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let (job, version) = match a.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["new", public] => (Job::New { public: public.into() }, String::new()),
-        ["sign", setup, notes, out] => (Job::Sign { setup: setup.into(), notes: notes.into(), out: out.into() }, rune_core::info::VERSION.into()),
+        // The setup's version is said by whoever signs: this tool may be older than what it signs.
+        ["sign", setup, notes, out, version] => (Job::Sign { setup: setup.into(), notes: notes.into(), out: out.into() }, version.to_string()),
         _ => std::process::exit(2),
     };
     rune_core::text::set_language("ar");
@@ -77,9 +78,9 @@ impl Key {
         let work: Box<dyn FnOnce() -> std::io::Result<()> + Send> = match &self.job {
             Job::New { public } => { let p = public.clone(); Box::new(move || keys::make(&keys::folder(), &p, &password)) }
             Job::Sign { setup, notes, out } => {
-                let (setup, notes, out) = (setup.clone(), notes.clone(), out.clone());
+                let (setup, notes, out, version) = (setup.clone(), notes.clone(), out.clone(), self.version.clone());
                 Box::new(move || {
-                    let manifest = rune_share::update::manifest(&setup, &std::fs::read_to_string(notes)?)?;
+                    let manifest = rune_share::update::manifest(&setup, &version, &std::fs::read_to_string(notes)?)?;
                     let file = [keys::MAIN, keys::BACKUP].map(|n| keys::folder().join(n)).into_iter().find(|f| f.exists()).ok_or(std::io::ErrorKind::NotFound)?;
                     let s = keys::sign(&file, &password, manifest.as_bytes())?;
                     // Rune itself must take it: a key that is not in this version would shut everyone out.

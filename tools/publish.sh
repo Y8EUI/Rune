@@ -11,14 +11,19 @@ win() { command -v cygpath > /dev/null && cygpath -w "$1" || echo "$1"; }
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 say "1/4  أشيك على الريبو... (Rune $version)"
 git ls-remote "$repo" > "$work/refs" 2> "$work/err" || { cat "$work/err"; stop "ما لقيت الريبو $user/$name، أو ما في إنترنت"; }
-[ "$1" != page ] && grep -q "refs/tags/$tag$" "$work/refs" && stop "الإصدار $version منشور من قبل"
+# A tag whose release never came out (its files were refused there) is put again; one that is out stays as it is.
+again=""; if [ "$1" != page ] && grep -q "refs/tags/$tag$" "$work/refs"; then
+  code_="$(curl -sL -o /dev/null -w '%{http_code}' "${RUNE_OUT:-https://github.com/$user/$name/releases/download/$tag/Rune-Update.json}")"
+  case "$code_" in 404) again=1;; 200) stop "الإصدار $version منشور من قبل";; *) stop "ما قدرت أتأكد من الإصدار ($code_). جرب مرة ثانية";; esac
+fi
 id="${RUNE_ID:-$(curl -fsS "https://api.github.com/users/$user" 2>/dev/null | sed -n 's/^ *"id": *\([0-9]*\),.*/\1/p' | head -1)}"
 [ -n "$id" ] || stop "GitHub ما رد. شيك على الإنترنت وجرب مرة ثانية"
 export GIT_AUTHOR_NAME="$user" GIT_COMMITTER_NAME="$user" GIT_AUTHOR_EMAIL="$id+$user@users.noreply.github.com" GIT_COMMITTER_EMAIL="$id+$user@users.noreply.github.com"
 if [ "$1" != page ]; then
 say "2/4  التوقيع: اكتب كلمة المرور في النافذة اللي طلعت"
 export RUNE_KEYS="$(win "$here/keys")" RUNE_ASSETS="$(win "$code/assets")"
-"${RUNE_KEYTOOL:-$here/RuneKey.exe}" sign "$(win "$here/setup/Rune-Setup.exe")" "$(win "$code/release/notes.json")" "$(win "$work/out")" && [ -s "$work/out/Rune-Update.json.minisig" ] || stop "ما انوقع، فما نشرت شي"
+"${RUNE_KEYTOOL:-$here/RuneKey.exe}" sign "$(win "$here/setup/Rune-Setup.exe")" "$(win "$code/release/notes.json")" "$(win "$work/out")" "$version" && [ -s "$work/out/Rune-Update.json.minisig" ] || stop "ما انوقع، فما نشرت شي"
+grep -q "\"version\": *\"$version\"" "$work/out/Rune-Update.json" || stop "التوقيع لإصدار ثاني، فما نشرت شي. قول لـ Claude"
 fi
 say "3/4  أرفع الكود... (ممكن GitHub يطلب تسجيل دخول)"
 if grep -q "refs/heads/main" "$work/refs"; then
@@ -41,7 +46,7 @@ if [ "$1" = page ]; then echo "ok page" > "$here/publish.txt"; say "******  تم
 if ! grep -q "refs/tags/captions-1$" "$work/refs"; then git tag captions-1 && git push -q origin captions-1 || stop "ما انرفعت ملفات الكابشن"; fi
 say "4/4  أرفع الإصدار الموقّع..."
 # The setup is in the tag's own commit: main stays small.
-mkdir -p release/out && cp "$work/out/"* "$here/setup/Rune-Setup.exe" release/out/ && git add -f release/out && git commit -q -m "Rune $version, signed" && git tag "$tag" && git push -q origin "$tag" || stop "ما انرفع الإصدار"
+mkdir -p release/out && cp "$work/out/"* "$here/setup/Rune-Setup.exe" release/out/ && git add -f release/out && git commit -q -m "Rune $version, signed" && git tag -f "$tag" > /dev/null && { [ -z "$again" ] || git push -q origin ":refs/tags/$tag"; } && git push -q origin "$tag" || stop "ما انرفع الإصدار"
 echo "ok $tag" > "$here/publish.txt"
 say "******  تم. الإصدار يطلع بعد دقيقتين تقريباً: https://github.com/$user/$name/releases  ******"
 read -n 1 -s -r -p ""

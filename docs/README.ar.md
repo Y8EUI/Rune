@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://discord.gg/ELE">ديسكورد</a> · <a href="https://creators.sa/rir0">ادعمنا</a></p>
 
-https://github.com/user-attachments/assets/01c82b6f-c3fc-46d8-bf1d-2079602b6cc1
+https://github.com/user-attachments/assets/d8b8e716-37b7-41b7-a792-a3f850422eda
 
 <div dir="rtl">
 

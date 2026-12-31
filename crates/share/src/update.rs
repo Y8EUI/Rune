@@ -56,10 +56,10 @@ impl Manifest {
         (m.product == info::NAME && is_sha(&m.sha256) && m.size > 0 && newer(&m.version, current)).then_some(m)
     }
 }
-/// The manifest of an installer, to be signed (the owner's `RuneKey`).
-pub fn manifest(setup: &Path, notes: &str) -> std::io::Result<String> {
+/// The manifest of an installer of this version, to be signed (the owner's `RuneKey`, which may itself be older).
+pub fn manifest(setup: &Path, version: &str, notes: &str) -> std::io::Result<String> {
     let mut f = std::fs::File::open(setup)?;
-    let m = Manifest { product: info::NAME.into(), version: info::VERSION.into(), size: f.metadata()?.len(), sha256: digest(&mut f)?, notes: serde_json::from_str(notes)? };
+    let m = Manifest { product: info::NAME.into(), version: version.into(), size: f.metadata()?.len(), sha256: digest(&mut f)?, notes: serde_json::from_str(notes)? };
     Ok(serde_json::to_string_pretty(&m)?)
 }
 
@@ -244,6 +244,14 @@ mod tests {
     fn versions() {
         assert!(newer("v2.10.0", "2.9.1") && newer("2.0.1", "2.0") && newer("2.1.0", "2.1.0-beta"));
         assert!(!newer("2.0.0", "2.0.0") && !newer("2.0", "2.0.0") && !newer("junk", "1.0") && !newer("1.2.3.4.5", "1.0") && !newer("2.1.0-beta", "2.1.0"));
+    }
+    #[test]
+    fn a_manifest_is_of_the_version_it_is_told() {
+        let f = std::env::temp_dir().join(format!("rune-manifest-{}", std::process::id()));
+        std::fs::write(&f, b"setup").unwrap();
+        let m: Value = serde_json::from_str(&manifest(&f, "9.8.7", include_str!("../../../release/notes.json")).unwrap()).unwrap();
+        let _ = std::fs::remove_file(&f);
+        assert!(m["version"] == "9.8.7" && m["product"] == info::NAME && m["size"] == 5);
     }
     #[test]
     fn a_release_is_read() {
