@@ -12,11 +12,11 @@ pub const RUN_VALUE: &str = "Rune";
 pub const ENGINE_EXE: &str = "RuneRecorder.exe";
 pub const UI_EXE: &str = "RuneStudio.exe";
 /// Where updates come from (owner/name on GitHub).
-pub const UPDATE_REPO: &str = "LORDSL360/Rune";
+pub const UPDATE_REPO: &str = "Y8EUI/Rune";
 /// Where people help each other, and where they can thank us.
 pub const DISCORD_URL: &str = "https://discord.gg/ELE";
 pub const SUPPORT_URL: &str = "https://creators.sa/rir0";
-pub const PROJECT_URL: &str = "https://github.com/LORDSL360/Rune";
+pub const PROJECT_URL: &str = "https://github.com/Y8EUI/Rune";
 
 /// The engine's pipe in this Windows session (RUNE_PIPE: a test run's own).
 pub fn pipe_name(session: u32) -> String {

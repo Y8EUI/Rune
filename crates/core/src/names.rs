@@ -101,6 +101,17 @@ fn unreserved(n: String) -> String {
 /// A name the user typed for a clip, fit for a file; None when nothing is left of it.
 pub fn typed(name: &str) -> Option<String> { Some(sanitize(name)).filter(|n| !n.is_empty()).map(unreserved) }
 
+/// The folder of each screen's clips, by its name; screens are given as (id, name). Two of the same name are told apart by a number,
+/// the same ones each time.
+pub fn screen_folders(screens: &[(&str, &str)]) -> Vec<String> {
+    let name = |s: &(&str, &str)| typed(s.1.trim_start_matches(['\\', '.'])).unwrap_or_else(|| "Screen".into());
+    screens.iter().map(|s| {
+        let n = name(s);
+        let before = screens.iter().filter(|o| o.0 < s.0 && name(o).eq_ignore_ascii_case(&n)).count();
+        if before == 0 { n } else { format!("{n} ({})", before + 1) }
+    }).collect()
+}
+
 /// A moment on the user's clock.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Stamp { pub year: i32, pub month: u8, pub day: u8, pub hour: u8, pub minute: u8, pub second: u8 }
@@ -183,6 +194,12 @@ mod tests {
     use super::*;
     fn name(exe: &str, product: Option<&str>, title: Option<&str>) -> String { folder_for(&App { exe, path: Some(""), product, title }) }
 
+    #[test]
+    fn a_folder_for_each_screen() {
+        assert_eq!(screen_folders(&[("b", "Odyssey G7"), ("a", "LG: Ultra/Gear"), (r"c", r"\\.\DISPLAY3"), ("d", "")]), ["Odyssey G7", "LG Ultra Gear", "DISPLAY3", "Screen"]);
+        assert_eq!(screen_folders(&[("b", "Odyssey G7"), ("a", "Odyssey G7")]), ["Odyssey G7 (2)", "Odyssey G7"]);
+        assert_eq!(screen_folders(&[("a", "Odyssey G7"), ("b", "Odyssey G7")]), ["Odyssey G7", "Odyssey G7 (2)"], "whatever order Windows tells them in");
+    }
     #[test]
     fn folders() {
         assert_eq!(name("eldenring", Some("ELDEN RING™"), Some("x")), "ELDEN RING™");

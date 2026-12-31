@@ -115,7 +115,7 @@ pub fn places(chosen: Option<&str>, clips: &Path) -> Vec<(PathBuf, bool)> {
 pub fn ours(f: &Path) -> Option<(&str, &str, &str)> {
     let (name, pid) = f.file_stem()?.to_str()?.rsplit_once('-')?;
     let ext = f.extension()?.to_str()?;
-    (matches!(name, "replay" | "camera" | "left") && !pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit()) && PARTS.contains(&ext)).then_some((name, pid, ext))
+    (matches!(name, "replay" | "camera" | "screen" | "left") && !pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit()) && PARTS.contains(&ext)).then_some((name, pid, ext))
 }
 /// Removes replay files an end without a goodbye left, once `recover::take` had its look. One in use stays, with what belongs to it.
 pub fn sweep(chosen: Option<&str>, clips: &Path) {

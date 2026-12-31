@@ -85,6 +85,8 @@
   "status.spatialSound": "Rumlyd (Windows Sonic, Dolby Atmos eller DTS) udelader stemmer fra en enkelt apps lyd. Slå det fra, eller optag al pc-lyd",
   "mode.screen": "Hele skærmen",
   "mode.window": "Apps",
+  "capture.everyScreen": "Optag alle skærme",
+  "capture.everyScreenTip": "Hver gang du gemmer, laves et klip af hver skærm i en mappe med dens navn",
   "capture.monitor": "Skærm",
   "capture.fresh": "Start forfra efter hver gemning",
   "capture.onDisk": "Reprisens placering",

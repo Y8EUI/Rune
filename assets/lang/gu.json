@@ -85,6 +85,8 @@
   "status.spatialSound": "સ્પેશિયલ સાઉન્ડ (Windows Sonic, Dolby Atmos કે DTS) એક ઍપના અવાજમાંથી વૉઇસ છોડી દે છે. તેને બંધ કરો, અથવા PC નો બધો અવાજ રેકોર્ડ કરો",
   "mode.screen": "આખી સ્ક્રીન",
   "mode.window": "ઍપ્સ",
+  "capture.everyScreen": "બધી સ્ક્રીન રેકોર્ડ કરો",
+  "capture.everyScreenTip": "દરેક સેવ દરેક સ્ક્રીનની ક્લિપ બનાવે છે, તેના નામના ફોલ્ડરમાં",
   "capture.monitor": "મોનિટર",
   "capture.fresh": "દરેક સેવ પછી નવેસરથી શરૂ કરો",
   "capture.onDisk": "રિપ્લેનું સ્થાન",

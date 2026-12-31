@@ -85,6 +85,8 @@
   "status.spatialSound": "Fágann fuaim spásúil (Windows Sonic, Dolby Atmos nó DTS) guthanna amach as fuaim aipe aonair. Múch í, nó taifead fuaim uile an ríomhaire",
   "mode.screen": "Scáileán iomlán",
   "mode.window": "Aipeanna",
+  "capture.everyScreen": "Taifead gach scáileán",
+  "capture.everyScreenTip": "Déanann gach sábháil gearrthóg de gach scáileán, i bhfillteán lena ainm",
   "capture.monitor": "Monatóir",
   "capture.fresh": "Tosaigh as an nua tar éis sábhála",
   "capture.onDisk": "Suíomh na hathimeartha",

@@ -85,6 +85,8 @@
   "status.spatialSound": "Priestorový zvuk (Windows Sonic, Dolby Atmos alebo DTS) vynecháva zo zvuku jednej aplikácie hlasy. Vypnite ho, alebo nahrávajte všetok zvuk počítača",
   "mode.screen": "Celá obrazovka",
   "mode.window": "Aplikácie",
+  "capture.everyScreen": "Nahrávať všetky obrazovky",
+  "capture.everyScreenTip": "Každé uloženie vytvorí klip z každej obrazovky v priečinku s jej názvom",
   "capture.monitor": "Monitor",
   "capture.fresh": "Po uložení začať odznova",
   "capture.onDisk": "Umiestnenie záznamu",

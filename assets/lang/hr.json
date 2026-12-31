@@ -85,6 +85,8 @@
   "status.spatialSound": "Prostorni zvuk (Windows Sonic, Dolby Atmos ili DTS) izostavlja glasove iz zvuka jedne aplikacije. Isključite ga ili snimajte sav zvuk računala",
   "mode.screen": "Cijeli zaslon",
   "mode.window": "Aplikacije",
+  "capture.everyScreen": "Snimaj sve zaslone",
+  "capture.everyScreenTip": "Svako spremanje stvara isječak svakog zaslona, u mapi s njegovim imenom",
   "capture.monitor": "Monitor",
   "capture.fresh": "Počni ispočetka nakon spremanja",
   "capture.onDisk": "Mjesto reprize",

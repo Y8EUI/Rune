@@ -85,6 +85,8 @@
   "status.spatialSound": "Sunetul spațial (Windows Sonic, Dolby Atmos sau DTS) lasă vocile în afara sunetului unei singure aplicații. Dezactivează-l sau înregistrează tot sunetul PC-ului",
   "mode.screen": "Tot ecranul",
   "mode.window": "Aplicații",
+  "capture.everyScreen": "Înregistrează toate ecranele",
+  "capture.everyScreenTip": "Fiecare salvare face un clip din fiecare ecran, într-un dosar cu numele lui",
   "capture.monitor": "Monitor",
   "capture.fresh": "Ia-o de la zero după fiecare salvare",
   "capture.onDisk": "Locul reluării",

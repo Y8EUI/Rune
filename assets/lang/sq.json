@@ -85,6 +85,8 @@
   "status.spatialSound": "Zëri hapësinor (Windows Sonic, Dolby Atmos ose DTS) i lë zërat jashtë tingullit të një aplikacioni. Çaktivizoje ose regjistro gjithë zërin e PC-së",
   "mode.screen": "Gjithë ekrani",
   "mode.window": "Aplikacione",
+  "capture.everyScreen": "Regjistro të gjitha ekranet",
+  "capture.everyScreenTip": "Çdo ruajtje bën një klip të çdo ekrani, në një dosje me emrin e tij",
   "capture.monitor": "Monitori",
   "capture.fresh": "Nis nga e para pas çdo ruajtjeje",
   "capture.onDisk": "Vendi i riluajtjes",

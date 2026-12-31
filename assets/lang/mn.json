@@ -85,6 +85,8 @@
   "status.spatialSound": "Орон зайн дуу (Windows Sonic, Dolby Atmos, DTS) нэг аппын дуунаас яриаг орхидог. Унтраах эсвэл компьютерийн бүх дууг бичнэ үү",
   "mode.screen": "Бүтэн дэлгэц",
   "mode.window": "Аппууд",
+  "capture.everyScreen": "Бүх дэлгэцийг бичих",
+  "capture.everyScreenTip": "Хадгалах бүрд дэлгэц бүрийн клип өөрийн нэртэй хавтсанд үүснэ",
   "capture.monitor": "Дэлгэц",
   "capture.fresh": "Хадгалах бүрийн дараа шинээр эхлэх",
   "capture.onDisk": "Давталтын байршил",

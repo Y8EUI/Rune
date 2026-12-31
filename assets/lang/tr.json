@@ -85,6 +85,8 @@
   "status.spatialSound": "Uzamsal ses (Windows Sonic, Dolby Atmos veya DTS) tek uygulama sesinde konuşmaları dışarıda bırakır. Kapatın ya da tüm bilgisayar sesini kaydedin",
   "mode.screen": "Tam ekran",
   "mode.window": "Uygulamalar",
+  "capture.everyScreen": "Tüm ekranları kaydet",
+  "capture.everyScreenTip": "Her kayıt, her ekranın bir klibini kendi adındaki klasöre yapar",
   "capture.monitor": "Monitör",
   "capture.fresh": "Her kayıttan sonra sıfırdan başla",
   "capture.onDisk": "Tekrar konumu",

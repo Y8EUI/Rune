@@ -85,6 +85,8 @@
   "status.spatialSound": "Suara spasial (Windows Sonic, Dolby Atmos, atau DTS) menghilangkan suara orang dari audio satu aplikasi. Matikan, atau rekam semua suara PC",
   "mode.screen": "Layar penuh",
   "mode.window": "Aplikasi",
+  "capture.everyScreen": "Rekam semua layar",
+  "capture.everyScreenTip": "Setiap penyimpanan membuat klip dari tiap layar, di folder dengan namanya",
   "capture.monitor": "Monitor",
   "capture.fresh": "Mulai dari awal setelah menyimpan",
   "capture.onDisk": "Lokasi replay",

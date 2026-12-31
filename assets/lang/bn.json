@@ -85,6 +85,8 @@
   "status.spatialSound": "স্পেশিয়াল সাউন্ড (Windows Sonic, Dolby Atmos বা DTS) একটি অ্যাপের শব্দ থেকে কথার কণ্ঠ বাদ দেয়। এটি বন্ধ করুন, বা PC-র সব শব্দ রেকর্ড করুন",
   "mode.screen": "পুরো স্ক্রিন",
   "mode.window": "অ্যাপ",
+  "capture.everyScreen": "সব স্ক্রিন রেকর্ড করুন",
+  "capture.everyScreenTip": "প্রতিবার সংরক্ষণে প্রতিটি স্ক্রিনের একটি ক্লিপ হয়, তার নামের ফোল্ডারে",
   "capture.monitor": "মনিটর",
   "capture.fresh": "প্রতিবার সেভের পর নতুন করে শুরু",
   "capture.onDisk": "রিপ্লে কোথায় থাকবে",

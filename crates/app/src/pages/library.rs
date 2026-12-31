@@ -79,7 +79,7 @@ impl Here {
         let all = ctx.clips.items();
         let find = &key.4;
         // The kinds' numbers count what the other filters leave.
-        let fits = |i: &&Item| (self.game.is_empty() || i.game.eq_ignore_ascii_case(&self.game)) && (!self.starred || i.starred) && (find.is_empty() || i.title.to_lowercase().contains(find) || i.game.to_lowercase().contains(find));
+        let fits = |i: &&Item| (self.game.is_empty() || i.game.eq_ignore_ascii_case(&self.game)) && (!self.starred || i.starred) && (find.is_empty() || i.title.to_lowercase().contains(find) || i.game.to_lowercase().contains(find) || i.screen.as_ref().is_some_and(|s| s.to_lowercase().contains(find)));
         let there: Vec<&Item> = all.iter().filter(fits).collect();
         let videos = there.iter().filter(|i| i.kind == Kind::Video).count();
         self.counts = [all.len(), videos, there.len() - videos];
@@ -549,7 +549,7 @@ mod tests {
         let mut s = Stage::new(1120.0, 740.0, 1.0, Theme::own()).unwrap();
         let mut ctx = Ctx::new(Default::default(), false, s.ui.waker(), true);
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64;
-        let item = |n: usize| Item { path: format!(r"C:\demo\{n}.mp4").into(), title: format!("clip {n}"), game: "Game".into(), time: now - n as i64 * 1000, size: 1 << 20, kind: Kind::Video, seconds: Some(5.0), starred: false, marks: vec![], camera: None, local: true };
+        let item = |n: usize| Item { path: format!(r"C:\demo\{n}.mp4").into(), title: format!("clip {n}"), game: "Game".into(), screen: None, time: now - n as i64 * 1000, size: 1 << 20, kind: Kind::Video, seconds: Some(5.0), starred: false, marks: vec![], camera: None, local: true };
         ctx.clips.pretend((0..5000).map(item).collect());
         struct One(Ctx, Here);
         impl App for One { fn frame(&mut self, ui: &mut Ui) { let One(ctx, page) = self; ui.col(lay().fill(), |ui| page.show(ui, ctx)); } }

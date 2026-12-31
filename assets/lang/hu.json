@@ -85,6 +85,8 @@
   "status.spatialSound": "A térhangzás (Windows Sonic, Dolby Atmos vagy DTS) kihagyja a beszédhangokat egyetlen app hangjából. Kapcsold ki, vagy vedd fel a gép összes hangját",
   "mode.screen": "Teljes képernyő",
   "mode.window": "Appok",
+  "capture.everyScreen": "Minden képernyő felvétele",
+  "capture.everyScreenTip": "Minden mentés klipet készít minden képernyőről, a nevét viselő mappába",
   "capture.monitor": "Monitor",
   "capture.fresh": "Tiszta lappal minden mentés után",
   "capture.onDisk": "Visszajátszás helye",

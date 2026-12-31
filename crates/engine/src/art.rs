@@ -8,6 +8,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::PCWSTR;
 
 pub const PLATE: u32 = 0x14202F;
+pub const INK: u32 = 0x0B131F;
 pub const LINE: u32 = 0x33475C;
 pub const TEXT: u32 = 0xEEF3F6;
 pub const QUIET: u32 = 0xB0C0CD;
@@ -19,6 +20,8 @@ pub const YELLOW: u32 = 0xF4D35E;
 pub const RED: u32 = 0xFF8A6E;
 pub const GREY: u32 = 0x93A6B6;
 
+/// A colour between two, 0 to 1.
+pub fn between(from: u32, to: u32, k: f32) -> u32 { (0..3).fold(0, |c, n| { let v = |c: u32| (c >> (8 * n) & 255) as f32; c | ((v(from) + (v(to) - v(from)) * k + 0.5) as u32) << (8 * n) }) }
 /// Premultiplied BGRA, from the top.
 pub struct Canvas { pub w: i32, pub h: i32, pub px: Vec<u8> }
 impl Canvas {
@@ -38,6 +41,17 @@ impl Canvas {
     pub fn round_rect(&mut self, rgb: u32, alpha: f32, (x, y, w, h): (f32, f32, f32, f32), r: f32) { self.fill(rgb, alpha, move |px, py| rounded(px, py, x, y, w, h, r)); }
     pub fn round_frame(&mut self, rgb: u32, alpha: f32, (x, y, w, h): (f32, f32, f32, f32), r: f32, line: f32) { self.fill(rgb, alpha, move |px, py| (rounded(px, py, x, y, w, h, r) + line / 2.0).abs() - line / 2.0); }
     pub fn disc(&mut self, rgb: u32, cx: f32, cy: f32, r: f32) { self.fill(rgb, 1.0, move |x, y| (x - cx).hypot(y - cy) - r); }
+    /// Darker towards the bottom, from the height `from` on.
+    pub fn shade(&mut self, rgb: u32, from: f32, to: f32, most: f32) { for y in 0..self.h { let k = ((y as f32 - from) / (to - from)).clamp(0.0, 1.0); for x in 0..self.w { self.mix(x, y, rgb, k * most); } } }
+    pub fn dot(&mut self, i: usize, rgb: u32, a: f32) { let w = self.w as usize; self.mix((i % w) as i32, (i / w) as i32, rgb, a); }
+    /// Takes away what is outside of round corners.
+    pub fn cut(&mut self, r: f32) {
+        let (w, h) = (self.w as f32, self.h as f32);
+        for (i, p) in self.px.chunks_exact_mut(4).enumerate() {
+            let k = (0.5 - rounded((i as i32 % self.w) as f32 + 0.5, (i as i32 / self.w) as f32 + 0.5, 0.0, 0.0, w, h, r)).clamp(0.0, 1.0);
+            if k < 1.0 { for c in p { *c = (*c as f32 * k) as u8; } }
+        }
+    }
     /// A line through the points with round ends.
     pub fn stroke(&mut self, rgb: u32, points: &[(f32, f32)], width: f32) {
         let points = points.to_vec();
@@ -45,7 +59,7 @@ impl Canvas {
     }
     /// The mark: a ring of light, `r` to the middle of its line; `sun`: with the sun showing at its upper right.
     pub fn ring(&mut self, from: u32, to: u32, cx: f32, cy: f32, r: f32, width: f32, sun: bool) {
-        let mix = |k: f32| (0..3).fold(0, |c, n| { let v = |c: u32| (c >> (8 * n) & 255) as f32; c | ((v(from) + (v(to) - v(from)) * k + 0.5) as u32) << (8 * n) });
+        let mix = |k: f32| between(from, to, k);
         for y in 0..self.h { for x in 0..self.w {
             let (dx, dy) = (x as f32 + 0.5 - cx, y as f32 + 0.5 - cy);
             let a = (0.5 - ((dx.hypot(dy) - r).abs() - width / 2.0)).clamp(0.0, 1.0);
@@ -83,7 +97,7 @@ impl Canvas {
             SelectObject(d.dc, f.0.into());
             SetBkMode(d.dc, TRANSPARENT);
             SetTextColor(d.dc, COLORREF(0xFFFFFF));
-            let mut t: Vec<u16> = words.encode_utf16().collect();
+            let mut t = letters(words, style.contains(DT_RTLREADING));
             DrawTextW(d.dc, &mut t, &mut RECT { left: 0, top: 0, right: w, bottom: h }, style | DT_NOPREFIX);
             let _ = GdiFlush();
         }
@@ -101,7 +115,7 @@ impl Canvas {
         }
     }
 }
-fn rounded(px: f32, py: f32, x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
+pub fn rounded(px: f32, py: f32, x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
     let (qx, qy) = ((px - x - w / 2.0).abs() - w / 2.0 + r, (py - y - h / 2.0).abs() - h / 2.0 + r);
     qx.max(0.0).hypot(qy.max(0.0)) + qx.max(qy).min(0.0) - r
 }
@@ -173,7 +187,7 @@ impl Font {
         unsafe {
             let dc = CreateCompatibleDC(None);
             let old = SelectObject(dc, self.0.into());
-            let mut t: Vec<u16> = words.encode_utf16().collect();
+            let mut t = letters(words, false);
             let mut r = RECT { right: width.unwrap_or(i32::MAX / 4), ..Default::default() };
             DrawTextW(dc, &mut t, &mut r, DT_CALCRECT | DT_NOPREFIX | if width.is_some() { DT_WORDBREAK } else { DT_SINGLELINE });
             SelectObject(dc, old);
@@ -182,6 +196,9 @@ impl Font {
         }
     }
 }
+/// What GDI is given to draw. The marks that keep a number's direction inside Arabic words (`text::ltr`) are not all known to it: it shows
+/// the newer ones as boxes. The old mark stays where it is needed, in a line that reads from the right.
+pub fn letters(words: &str, rtl: bool) -> Vec<u16> { words.chars().filter(|c| !matches!(c, '\u{2066}'..='\u{2069}') && (rtl || !matches!(c, '\u{200E}' | '\u{200F}'))).collect::<String>().encode_utf16().collect() }
 /// GDI looks nowhere else for a letter that a font lacks: the first word in another script decides.
 fn family(words: &str, language: &str) -> &'static str {
     let ours = matches!(language, "ar" | "ur");
@@ -221,6 +238,13 @@ mod tests {
         c.picture(&Image { width: 2, height: 1, pixels: vec![255, 255, 255, 255, 0, 0, 0, 0] }, (0.0, 0.0, 20.0, 20.0), 1.0);
         assert_eq!(at(&c, 3, 10), [255; 4]);
         assert_eq!(at(&c, 16, 10), [0, 0, 255, 255]);
+    }
+    #[test]
+    fn no_mark_is_drawn() {
+        let kept = "\u{2066}\u{200E}0:11 ×2\u{200E}\u{2069}";
+        assert_eq!(String::from_utf16(&letters(kept, false)).unwrap(), "0:11 ×2");
+        assert_eq!(String::from_utf16(&letters(&format!("توقف {kept}"), true)).unwrap(), "توقف \u{200E}0:11 ×2\u{200E}");
+        assert_eq!(Font::new("0:11", 12.0, true).measure(kept, None), Font::new("0:11", 12.0, true).measure("0:11 ×2", None));
     }
     #[test]
     fn words_leave_ink() {

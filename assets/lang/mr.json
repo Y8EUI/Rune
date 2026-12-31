@@ -85,6 +85,8 @@
   "status.spatialSound": "स्पेशल साउंड (Windows Sonic, Dolby Atmos किंवा DTS) मुळे एकाच अ‍ॅपच्या आवाजातून बोलण्याचे आवाज सुटतात. ते बंद करा, किंवा PC चा सर्व आवाज रेकॉर्ड करा",
   "mode.screen": "पूर्ण स्क्रीन",
   "mode.window": "अ‍ॅप्स",
+  "capture.everyScreen": "सर्व स्क्रीन रेकॉर्ड करा",
+  "capture.everyScreenTip": "प्रत्येक सेव्ह प्रत्येक स्क्रीनची क्लिप तिच्या नावाच्या फोल्डरमध्ये बनवते",
   "capture.monitor": "मॉनिटर",
   "capture.fresh": "प्रत्येक सेव्हनंतर नव्याने सुरू",
   "capture.onDisk": "रिप्लेचे ठिकाण",

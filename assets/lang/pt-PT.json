@@ -85,6 +85,8 @@
   "status.spatialSound": "O som espacial (Windows Sonic, Dolby Atmos ou DTS) deixa as vozes fora do som de uma só app. Desligue-o ou grave todo o som do PC",
   "mode.screen": "Ecrã inteiro",
   "mode.window": "Apps",
+  "capture.everyScreen": "Gravar todos os ecrãs",
+  "capture.everyScreenTip": "Cada gravação cria um clipe de cada ecrã, numa pasta com o nome dele",
   "capture.monitor": "Monitor",
   "capture.fresh": "Recomeçar após cada gravação",
   "capture.onDisk": "Local da repetição",

@@ -85,6 +85,8 @@
   "status.spatialSound": "اسپیشل ساؤنڈ (Windows Sonic، Dolby Atmos یا DTS) اکیلی ایپ کی آواز سے گفتگو نکال دیتا ہے۔ اسے بند کریں، یا PC کی ساری آواز ریکارڈ کریں",
   "mode.screen": "پوری اسکرین",
   "mode.window": "ایپس",
+  "capture.everyScreen": "تمام اسکرینیں ریکارڈ کریں",
+  "capture.everyScreenTip": "ہر بار محفوظ کرنے پر ہر اسکرین کا کلپ اس کے نام کے فولڈر میں بنتا ہے",
   "capture.monitor": "مانیٹر",
   "capture.fresh": "ہر محفوظ کے بعد نئے سرے سے",
   "capture.onDisk": "ری پلے کا مقام",

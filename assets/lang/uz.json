@@ -85,6 +85,8 @@
   "status.spatialSound": "Fazoviy ovoz (Windows Sonic, Dolby Atmos yoki DTS) bitta ilova ovozida nutqni tashlab ketadi. Uni o‘chiring yoki kompyuterning butun ovozini yozing",
   "mode.screen": "To‘liq ekran",
   "mode.window": "Ilovalar",
+  "capture.everyScreen": "Barcha ekranlarni yozish",
+  "capture.everyScreenTip": "Har bir saqlash har bir ekranning klipini uning nomidagi papkada yaratadi",
   "capture.monitor": "Monitor",
   "capture.fresh": "Har saqlashdan so‘ng yangidan boshlash",
   "capture.onDisk": "Takror joyi",

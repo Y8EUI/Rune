@@ -85,6 +85,8 @@
   "status.spatialSound": "Dźwięk przestrzenny (Windows Sonic, Dolby Atmos lub DTS) pomija głosy w dźwięku pojedynczej aplikacji. Wyłącz go lub nagrywaj cały dźwięk komputera",
   "mode.screen": "Cały ekran",
   "mode.window": "Aplikacje",
+  "capture.everyScreen": "Nagrywaj wszystkie ekrany",
+  "capture.everyScreenTip": "Każdy zapis tworzy klip z każdego ekranu, w folderze z jego nazwą",
   "capture.monitor": "Monitor",
   "capture.fresh": "Od nowa po każdym zapisie",
   "capture.onDisk": "Miejsce powtórki",

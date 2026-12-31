@@ -85,6 +85,8 @@
   "status.spatialSound": "Telpiskā skaņa (Windows Sonic, Dolby Atmos vai DTS) vienas lietotnes skaņā neiekļauj balsis. Izslēdziet to vai ierakstiet visu datora skaņu",
   "mode.screen": "Pilnekrāns",
   "mode.window": "Lietotnes",
+  "capture.everyScreen": "Ierakstīt visus ekrānus",
+  "capture.everyScreenTip": "Katra saglabāšana izveido klipu no katra ekrāna mapē ar tā nosaukumu",
   "capture.monitor": "Monitors",
   "capture.fresh": "Sākt no jauna pēc saglabāšanas",
   "capture.onDisk": "Atkārtojuma vieta",

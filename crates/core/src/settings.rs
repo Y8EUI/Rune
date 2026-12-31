@@ -82,6 +82,10 @@ section!(Capture {
     mode: CaptureMode = CaptureMode::Screen,
     /// The monitor's device path (`ipc::Monitor::id`); empty: the game's screen, else the primary one.
     monitor_id: String = String::new(),
+    /// Every screen is recorded, each into a folder of its own name.
+    every_screen: bool = false,
+    /// Those that are left out of it, by their ids: a new screen is recorded until it is turned off.
+    screens_off: Vec<String> = vec![],
     /// Window mode's apps, "title:class:exe", five at most: the one in front is recorded.
     apps: Vec<String> = vec![],
     capture_cursor: bool = true,
@@ -253,6 +257,10 @@ impl Voice {
     pub const SECOND_TRY: f64 = 1.0;
 }
 
+impl Capture {
+    /// `every_screen` takes this one in.
+    pub fn takes(&self, screen: &str) -> bool { !self.screens_off.iter().any(|s| s.eq_ignore_ascii_case(screen)) }
+}
 impl Settings {
     /// A new install's: Windows's language (`locale`) and the default clips folder.
     pub fn new_install(locale: &str) -> Settings {
@@ -353,6 +361,7 @@ impl Settings {
         let imported = crate::paths::original_settings_file().and_then(|p| read(&p)).map(|mut s| {
             // What the original put into a game's folder stays the original's.
             s.more.remove("filters");
+            s.output.folder = own_folder(&s.output.folder);
             if let Some(from) = crate::paths::original_settings_file().and_then(|p| p.parent().map(PathBuf::from)) { take_over(&from, &crate::paths::roaming()); }
             s
         });
@@ -382,7 +391,12 @@ fn is_full(p: &str) -> bool {
     let b = p.as_bytes();
     p.starts_with(r"\\") || (b.len() > 2 && b[1] == b':' && matches!(b[2], b'\\' | b'/')) || p.starts_with('/')
 }
-/// Videos\Rune, where the original Kairos's clips are too. (Windows's real Videos folder: `rune_win::videos_folder`,
+/// The original's folder of its own name stays its own: Rune's clips go to Rune's. One the user chose is taken over.
+fn own_folder(original: &str) -> String {
+    let last = original.trim_end_matches(['\\', '/']).rsplit(['\\', '/']).next().unwrap_or_default();
+    if last.to_lowercase().starts_with("kairos") { default_clips().to_string_lossy().into_owned() } else { original.into() }
+}
+/// Videos\Rune. (Windows's real Videos folder: `rune_win::videos_folder`,
 /// set at start through KNOWN_VIDEOS.)
 pub static KNOWN_VIDEOS: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 /// Where clips go when neither the chosen folder nor Videos can be written: outside what security programs guard.
@@ -423,6 +437,13 @@ mod tests {
         let read = |f: &str| std::fs::read_to_string(b.join(f)).ok();
         assert_eq!((read("kept.txt").as_deref(), read("marks.txt").as_deref(), read("clips.txt")), (Some("old"), Some("new"), None));
         let _ = std::fs::remove_dir_all(d);
+    }
+    #[test]
+    fn clips_go_to_runes_own_folder() {
+        assert!(default_clips().ends_with("Rune") && last_clips().ends_with("Rune"));
+        for old in [r"C:\Users\a\Videos\KAIROS", r"D:\Kairos\", r"C:\Users\a\Videos\KairosRust"] { assert_eq!(PathBuf::from(own_folder(old)), default_clips(), "{old}"); }
+        assert_eq!(own_folder(r"D:\My clips"), r"D:\My clips");
+        assert_eq!(PathBuf::from(Settings::new_install("ar-KW").output.folder), default_clips());
     }
     #[test]
     fn pause_follows_record() {

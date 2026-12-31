@@ -85,6 +85,8 @@
   "status.spatialSound": "الصوت المكاني (Windows Sonic أو Dolby Atmos أو DTS) يحذف الكلام من صوت التطبيق الواحد. أوقفه، أو سجل صوت الجهاز كله",
   "mode.screen": "الشاشة كاملة",
   "mode.window": "التطبيقات",
+  "capture.everyScreen": "تسجيل كل الشاشات",
+  "capture.everyScreenTip": "كل حفظ يعطيك مقطعا لكل شاشة تختارها، في مجلد باسمها",
   "capture.monitor": "الشاشة",
   "capture.fresh": "البدء من جديد بعد كل حفظ",
   "capture.onDisk": "مكان حفظ الإعادة",

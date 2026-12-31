@@ -7,7 +7,7 @@ use rune_core::ring::Ring;
 use rune_win::now;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::Storage::FileSystem::*;
@@ -20,6 +20,8 @@ const MIX: u16 = 1;
 struct Ways {
     ring: Option<Arc<Ring>>, camera_ring: Option<Arc<Ring>>, record: Option<Arc<Recorder>>, camera_record: Option<Arc<Recorder>>,
     video: Option<TrackInfo>, camera: Option<TrackInfo>, sound: Vec<TrackInfo>,
+    /// Other screens' own ways: they get the same sound.
+    others: Vec<Weak<Router>>,
     /// How far the picture and the sound have come without a hole.
     seen: (Ticks, Ticks),
 }
@@ -93,16 +95,23 @@ impl Router {
     pub fn sound(self: &Arc<Self>) -> Box<dyn FnMut(Packet) + Send> {
         let r = self.clone();
         Box::new(move |p| {
-            let mut w = r.ways();
-            if let Some(ring) = &w.ring { ring.push(&p); }
-            if let Some(record) = &w.record { record.push(&p); }
-            if p.track == MIX {
-                if let Some(ring) = &w.camera_ring { ring.push(&p); }
-                if let Some(record) = &w.camera_record { record.push(&p); }
-                w.seen.1 = p.pts + p.duration;
-            }
+            r.heard(&p);
+            let others = { let mut w = r.ways(); if w.others.is_empty() { return; } w.others.retain(|o| o.strong_count() > 0); w.others.clone() };
+            for o in others.iter().filter_map(Weak::upgrade) { o.heard(&p); }
         })
     }
+    fn heard(&self, p: &Packet) {
+        let mut w = self.ways();
+        if let Some(ring) = &w.ring { ring.push(p); }
+        if let Some(record) = &w.record { record.push(p); }
+        if p.track == MIX {
+            if let Some(ring) = &w.camera_ring { ring.push(p); }
+            if let Some(record) = &w.camera_record { record.push(p); }
+            w.seen.1 = p.pts + p.duration;
+        }
+    }
+    /// Another screen's way gets the sound that comes here from now on.
+    pub fn share_sound(&self, with: &Arc<Router>) { let mut w = self.ways(); with.sound_tracks(w.sound.clone()); w.others.push(Arc::downgrade(with)); }
 
     /// Waits until everything up to `t` came out of the encoders: the picture has a few frames in them, the sound a tenth of
     /// a second.

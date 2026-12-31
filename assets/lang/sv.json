@@ -85,6 +85,8 @@
   "status.spatialSound": "Rumsligt ljud (Windows Sonic, Dolby Atmos eller DTS) utelämnar röster ur en enskild apps ljud. Stäng av det, eller spela in allt datorljud",
   "mode.screen": "Helskärm",
   "mode.window": "Appar",
+  "capture.everyScreen": "Spela in alla skärmar",
+  "capture.everyScreenTip": "Varje gång du sparar skapas ett klipp av varje skärm, i en mapp med dess namn",
   "capture.monitor": "Skärm",
   "capture.fresh": "Börja om efter varje sparning",
   "capture.onDisk": "Reprisens plats",

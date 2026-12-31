@@ -85,6 +85,8 @@
   "status.spatialSound": "Прасторавы гук (Windows Sonic, Dolby Atmos ці DTS) прыбірае галасы з гуку асобнай праграмы. Выключыце яго або запісвайце ўвесь гук ПК",
   "mode.screen": "Увесь экран",
   "mode.window": "Праграмы",
+  "capture.everyScreen": "Запісваць усе экраны",
+  "capture.everyScreenTip": "Кожнае захаванне стварае кліп кожнага экрана ў папцы з яго назвай",
   "capture.monitor": "Манітор",
   "capture.fresh": "Нанова пасля кожнага захавання",
   "capture.onDisk": "Дзе трымаць паўтор",

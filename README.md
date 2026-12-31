@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://discord.gg/ELE">Discord</a> · <a href="https://creators.sa/rir0">Support us</a></p>
 
-https://github.com/user-attachments/assets/01c82b6f-c3fc-46d8-bf1d-2079602b6cc1
+https://github.com/user-attachments/assets/127f08a9-8902-4fee-a1ba-eb445b878bb5
 
 Rune is a recorder, an instant replay and a full editor for Windows, written in Rust. No libobs, no FFmpeg, no .NET: it talks to Windows and your graphics card directly,
 and leaves the rest of the PC to your game.
@@ -54,6 +54,7 @@ With no game in front and *Only record while gaming* on, nothing is captured or 
 - **Recording** with pause, and **screenshots**. A recording survives a crash or a power cut
 - H.264, HEVC and AV1, up to 4K and 240 fps, HDR
 - **Sound**: microphone, game, Discord, other sounds and any app or device, each on its own track, with noise suppression
+- **All screens at once**, or the ones you pick: each save makes a clip of every one, in a folder with its name
 - **Camera** in a corner or on top of a 9:16 picture
 - **Smart Save**: say your own phrase to save, offline
 - **Library** by day and by game, with a player
@@ -65,11 +66,10 @@ With no game in front and *Only record while gaming* on, nothing is captured or 
 
 ## Install
 
-Download **Rune-Setup.exe** from the [latest release](https://github.com/LORDSL360/Rune/releases/latest) and run it. No administrator rights needed.
+Download **Rune-Setup.exe** from the [latest release](https://github.com/Y8EUI/Rune/releases/latest) and run it. No administrator rights needed.
 Windows may warn about an unknown publisher, because the setup has no Windows certificate: **More info**, then **Run anyway**.
 
 Needs Windows 10 (2004) or newer, 64-bit, and a graphics card with a video encoder. Without one, Rune offers to record on the CPU, at 1080p and 30 fps at most.
-It takes the place of Kairos-rust (its first name) by itself: settings, starred clips and Smart Save phrases come along, and your clips stay where they are. From the original Kairos they are carried over too; quit that one first, since both use the same keys.
 
 | Key | Does |
 |---|---|
@@ -92,7 +92,7 @@ tools/dist.sh                             # dist/Rune-Setup.exe
 
 On Windows: `cargo build --release --target x86_64-pc-windows-msvc`. How it is put together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Licence and thanks
+## Licence
 
-[GPL-2.0-or-later](LICENSE). Rune began as a rewrite of [Kairos by BasilForge](https://github.com/BasilForge/Kairos): the idea, the first eight languages and part of the artwork come from there, under the same licence.
+[GPL-2.0-or-later](LICENSE).
 Other components are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

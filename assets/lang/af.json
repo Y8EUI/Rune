@@ -85,6 +85,8 @@
   "status.spatialSound": "Ruimtelike klank (Windows Sonic, Dolby Atmos of DTS) laat stemme uit een toep se klank weg. Skakel dit af, of neem al die rekenaar se klank op",
   "mode.screen": "Volle skerm",
   "mode.window": "Toeps",
+  "capture.everyScreen": "Neem alle skerms op",
+  "capture.everyScreenTip": "Elke stoor maak 'n snit van elke skerm, in 'n vouer met sy naam",
   "capture.monitor": "Monitor",
   "capture.fresh": "Begin vars ná elke stoor",
   "capture.onDisk": "Herhaling se ligging",

@@ -85,6 +85,8 @@
   "status.spatialSound": "Tilaääni (Windows Sonic, Dolby Atmos tai DTS) jättää puheäänet pois yksittäisen sovelluksen äänestä. Poista se käytöstä tai tallenna kaikki tietokoneen ääni",
   "mode.screen": "Koko näyttö",
   "mode.window": "Sovellukset",
+  "capture.everyScreen": "Tallenna kaikki näytöt",
+  "capture.everyScreenTip": "Jokainen tallennus tekee leikkeen jokaisesta näytöstä sen nimiseen kansioon",
   "capture.monitor": "Näyttö",
   "capture.fresh": "Aloita alusta tallennuksen jälkeen",
   "capture.onDisk": "Uusinnan sijainti",

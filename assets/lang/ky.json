@@ -85,6 +85,8 @@
   "status.spatialSound": "Мейкиндик үнү (Windows Sonic, Dolby Atmos же DTS) бир колдонмонун үнүнөн добуштарды калтырып коёт. Аны өчүрүңүз же компьютердин бардык үнүн жаздырыңыз",
   "mode.screen": "Толук экран",
   "mode.window": "Колдонмолор",
+  "capture.everyScreen": "Бардык экрандарды жазуу",
+  "capture.everyScreenTip": "Ар бир сактоо ар бир экрандын клибин анын аты бар папкага түзөт",
   "capture.monitor": "Монитор",
   "capture.fresh": "Ар сактоодон кийин жаңыдан баштоо",
   "capture.onDisk": "Кайталоо орду",

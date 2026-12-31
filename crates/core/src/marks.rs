@@ -50,6 +50,8 @@ impl PathList {
     pub fn new(path: PathBuf) -> Self { PathList { path } }
     /// The clips Rune itself saved: all that the size limit may remove.
     pub fn saved() -> Self { Self::new(crate::paths::roaming().join("clips.txt")) }
+    /// The folders of screens (`Capture::every_screen`): games are looked for inside them.
+    pub fn screens() -> Self { Self::new(crate::paths::roaming().join("screens.txt")) }
     /// The starred ones: it never removes these.
     pub fn kept() -> Self { Self::new(crate::paths::roaming().join("kept.txt")) }
 

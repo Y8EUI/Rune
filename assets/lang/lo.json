@@ -85,6 +85,8 @@
   "status.spatialSound": "ສຽງຮອບທິດ (Windows Sonic, Dolby Atmos ຫຼື DTS) ຕັດສຽງເວົ້າອອກຈາກສຽງຂອງແອັບດຽວ. ປິດມັນ ຫຼື ອັດສຽງຄອມທັງໝົດ",
   "mode.screen": "ເຕັມຈໍ",
   "mode.window": "ແອັບ",
+  "capture.everyScreen": "ບັນທຶກທຸກໜ້າຈໍ",
+  "capture.everyScreenTip": "ທຸກຄັ້ງທີ່ບັນທຶກຈະສ້າງຄລິບຂອງແຕ່ລະໜ້າຈໍ ໃນໂຟນເດີຊື່ຂອງມັນ",
   "capture.monitor": "ຈໍພາບ",
   "capture.fresh": "ເລີ່ມໃໝ່ຫຼັງບັນທຶກແຕ່ລະຄັ້ງ",
   "capture.onDisk": "ບ່ອນເກັບຣີເພລ",

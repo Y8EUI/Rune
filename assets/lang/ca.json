@@ -85,6 +85,8 @@
   "status.spatialSound": "El so espacial (Windows Sonic, Dolby Atmos o DTS) deixa les veus fora del so d'una sola app. Desactiveu-lo o graveu tot el so del PC",
   "mode.screen": "Pantalla completa",
   "mode.window": "Apps",
+  "capture.everyScreen": "Grava totes les pantalles",
+  "capture.everyScreenTip": "Cada desament crea un clip de cada pantalla, en una carpeta amb el seu nom",
   "capture.monitor": "Monitor",
   "capture.fresh": "Comença de nou després de desar",
   "capture.onDisk": "Ubicació de la repetició",

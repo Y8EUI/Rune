@@ -85,6 +85,8 @@
   "status.spatialSound": "Romlig lyd (Windows Sonic, Dolby Atmos eller DTS) utelater stemmer fra lyden til en enkeltapp. Slå den av, eller ta opp all PC-lyd",
   "mode.screen": "Full skjerm",
   "mode.window": "Apper",
+  "capture.everyScreen": "Ta opp alle skjermer",
+  "capture.everyScreenTip": "Hver lagring lager et klipp av hver skjerm, i en mappe med navnet dens",
   "capture.monitor": "Skjerm",
   "capture.fresh": "Start på nytt etter hver lagring",
   "capture.onDisk": "Plassering av reprisen",

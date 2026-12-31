@@ -85,6 +85,8 @@
   "status.spatialSound": "Sauti ya anga (Windows Sonic, Dolby Atmos au DTS) huacha sauti za watu nje ya sauti ya programu moja. Izime, au rekodi sauti yote ya kompyuta",
   "mode.screen": "Skrini nzima",
   "mode.window": "Programu",
+  "capture.everyScreen": "Rekodi skrini zote",
+  "capture.everyScreenTip": "Kila uhifadhi hutengeneza klipu ya kila skrini, katika folda yenye jina lake",
   "capture.monitor": "Skrini",
   "capture.fresh": "Anza upya baada ya kila kuhifadhi",
   "capture.onDisk": "Mahali pa marudio",

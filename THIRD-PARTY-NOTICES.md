@@ -1,7 +1,6 @@
 # Third-party notices
 
-Rune is based on [Kairos](https://github.com/BasilForge/Kairos) by BasilForge: it began as a rewrite of it in Rust, and carries over words, artwork and rules of it.
-Its source code is licensed under the GNU General Public License, version 2 or (at your option) any later version, like that of Kairos. See [LICENSE](LICENSE).
+Rune's source code is licensed under the GNU General Public License, version 2 or (at your option) any later version. See [LICENSE](LICENSE), which also names what it is based on.
 
 It records, encodes and plays with the parts of Windows itself (Direct3D 11, Direct2D, DirectWrite, Media Foundation, WASAPI);
 libobs, FFmpeg, .NET and ONNX Runtime are not used and not shipped.

@@ -85,6 +85,8 @@
   "status.spatialSound": "Inaalis ng spatial sound (Windows Sonic, Dolby Atmos o DTS) ang mga boses sa tunog ng iisang app. I-off ito, o i-record ang lahat ng tunog ng PC",
   "mode.screen": "Buong screen",
   "mode.window": "Mga app",
+  "capture.everyScreen": "I-record ang lahat ng screen",
+  "capture.everyScreenTip": "Bawat pag-save ay gumagawa ng clip ng bawat screen, sa folder na may pangalan nito",
   "capture.monitor": "Monitor",
   "capture.fresh": "Magsimula ulit pagka-save",
   "capture.onDisk": "Lokasyon ng replay",

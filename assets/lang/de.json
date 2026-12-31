@@ -85,6 +85,8 @@
   "status.spatialSound": "Räumlicher Sound (Windows Sonic, Dolby Atmos oder DTS) entfernt Stimmen aus dem Ton einer einzelnen App. Schalte ihn aus oder nimm den ganzen PC-Ton auf",
   "mode.screen": "Vollbild",
   "mode.window": "Apps",
+  "capture.everyScreen": "Alle Bildschirme aufnehmen",
+  "capture.everyScreenTip": "Jedes Speichern erstellt einen Clip von jedem Bildschirm, in einem Ordner mit dessen Namen",
   "capture.monitor": "Monitor",
   "capture.fresh": "Nach jedem Speichern neu beginnen",
   "capture.onDisk": "Speicherort des Replays",

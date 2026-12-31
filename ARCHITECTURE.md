@@ -1,6 +1,6 @@
 # How Rune is built
 
-Rust on Windows's own APIs. It began as a rewrite of Kairos by BasilForge (C#/.NET, libobs, FFmpeg; GPL-2.0-or-later). No libobs, no FFmpeg, no .NET, no Electron.
+Rust on Windows's own APIs. No libobs, no FFmpeg, no .NET, no Electron.
 
 ## The one rule
 **The user must never notice Rune while a heavy game runs.** Budget for `RuneRecorder.exe` while recording 1440p60:

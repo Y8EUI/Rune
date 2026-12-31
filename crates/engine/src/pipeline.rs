@@ -36,6 +36,8 @@ pub struct Want {
     pub clips: PathBuf,
     /// Smart Save listens: a microphone is opened for it even with none recorded.
     pub voice: bool,
+    /// Beside the main session, another screen's: the sound comes from that one.
+    pub beside: Option<Arc<Router>>,
 }
 /// What the status page shows of it.
 #[derive(Clone, Debug, Default)]
@@ -104,7 +106,8 @@ impl Pipeline {
         perf::raise_gpu(&gpu);
         let s = &want.settings;
         let v = &s.video.recorded();
-        CARD_CANNOT.store(false, Relaxed);
+        let main = want.beside.is_none();
+        if main { CARD_CANNOT.store(false, Relaxed); }
         let size = size_of(v, &s.camera, want.screen.shown());
         // HDR is a matter of HEVC and AV1, and of a screen that shows it.
         let hdr = v.hdr && want.screen.hdr && v.codec != VideoCodec::H264;
@@ -112,10 +115,10 @@ impl Pipeline {
         let sound_config = sound_config(s, want.voice);
         let router = Arc::new(Router::default());
         // A PC with no sound service still records its picture.
-        let sound = match Sound::start(sound_config.clone(), want.game, Some(router.sound()), hooks.ear) {
+        let sound = if let Some(from) = &want.beside { from.share_sound(&router); None } else { match Sound::start(sound_config.clone(), want.game, Some(router.sound()), hooks.ear) {
             Ok((sound, tracks)) => { router.sound_tracks(tracks); Some(sound) }
             Err(e) => { warn!("sound: cannot start: {e}"); None }
-        };
+        } };
         let camera_file = s.camera.enabled && s.camera.separate_file;
         let lost = Arc::new(Mutex::new(Some(hooks.lost)));
         let r = router.clone();
@@ -128,7 +131,7 @@ impl Pipeline {
         })).map_err(|e| {
             // Nothing else is recorded in its place: the user decides.
             warn!("the encoder did not start: {e}");
-            CARD_CANNOT.store(!v.on_cpu, Relaxed);
+            if main { CARD_CANNOT.store(!v.on_cpu, Relaxed); }
             if gpu.vendor == 0x10DE && !v.on_cpu && driver_is_new() { return text::t("status.nvidiaRestart"); }
             if gpu.vendor == 0x10DE && !v.on_cpu && rune_media::driver_too_old() { return text::t("status.nvidiaDriver"); }
             let name = format!("{}{}", Codec::from(v.codec).label(), if hdr { " HDR" } else { "" });
@@ -152,7 +155,7 @@ impl Pipeline {
         if !on { return; }
         let r = self.want.settings.replay.clone();
         let seconds = r.seconds.max(if r.quick_enabled { r.quick_seconds } else { 0 }) + KEY_SECONDS + 2;
-        let ring = self.ring("replay", seconds, self.seconds_kbps, self.tracks());
+        let ring = self.ring(if self.want.beside.is_none() { "replay" } else { "screen" }, seconds, self.seconds_kbps, self.tracks());
         self.facts.on_disk = ring.as_ref().is_some_and(|r| r.1);
         if r.on_disk && !self.facts.on_disk && self.facts.notice.is_none() { self.facts.notice = Some(text::t("status.diskReplayFailed")); }
         let camera = if self.camera_file { self.ring("camera", seconds, 20_000, self.tracks().into_iter().take(2).collect()).map(|r| r.0) } else { None };
@@ -184,10 +187,10 @@ impl Pipeline {
     }
 
     fn short(&mut self) { self.facts.notice.get_or_insert(text::tf("status.replayShort", &[&text::duration(self.want.settings.replay.seconds as u64)])); }
-    /// What a crash must leave to have the replay again, when that is something new. `name`: the folder of what is recorded now.
-    pub fn note(&self, name: &str) -> Option<(Arc<Notes>, Note)> {
+    /// What a crash must leave to have the replay again, when that is something new. `name`: the folder of what is recorded now; `screen`: the screen's.
+    pub fn note(&self, name: &str, screen: &str) -> Option<(Arc<Notes>, Note)> {
         let n = self.notes.as_ref()?;
-        Some((n.clone(), n.now(&*self.router.ring()?, self.want.settings.replay.seconds, name)?))
+        Some((n.clone(), n.now(&*self.router.ring()?, self.want.settings.replay.seconds, name, screen)?))
     }
     /// The last run's replay took the room this one's needed, and is gone now.
     pub fn more_room(&mut self) { if self.want.replay && self.facts.notice.take().is_some() { self.replay(true); } }
@@ -238,13 +241,14 @@ impl Pipeline {
     pub fn stats(&self) -> &video::Stats { self.video.stats() }
     pub fn newest(&self) -> i64 { self.router.newest() }
     pub fn want(&self) -> &Want { &self.want }
+    pub fn router(&self) -> Arc<Router> { self.router.clone() }
 
     /// Whether other settings need another session; else they are taken over now.
     pub fn apply(&mut self, s: &Settings, voice: bool) -> bool {
         let old = &self.want.settings;
         let video = |s: &Settings| { let mut v = s.video.clone(); (v.more, v.ease) = Default::default(); v };
         let camera = |s: &Settings| (s.camera.enabled, s.camera.device.clone(), s.camera.layout, s.camera.separate_file);
-        let mode = |s: &Settings| (s.capture.mode, s.capture.monitor_id.clone());
+        let mode = |s: &Settings| (s.capture.mode, s.capture.monitor_id.clone(), s.capture.every_screen);
         let sound = sound_config(s, voice);
         if video(s) != video(old) || camera(s) != camera(old) && (s.camera.enabled || old.camera.enabled) || mode(s) != mode(old)
             || sound.plan().tracks != self.sound_config.plan().tracks || s.audio.bitrate_kbps != old.audio.bitrate_kbps { return true; }

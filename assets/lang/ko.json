@@ -85,6 +85,8 @@
   "status.spatialSound": "공간 음향(Windows Sonic, Dolby Atmos, DTS)은 앱 하나의 소리에서 음성이 빠지게 해요. 끄거나 PC 전체 소리를 녹음하세요",
   "mode.screen": "전체 화면",
   "mode.window": "앱",
+  "capture.everyScreen": "모든 화면 녹화",
+  "capture.everyScreenTip": "저장할 때마다 화면별 클립이 그 이름의 폴더에 만들어집니다",
   "capture.monitor": "모니터",
   "capture.fresh": "저장할 때마다 새로 시작",
   "capture.onDisk": "리플레이 저장 위치",

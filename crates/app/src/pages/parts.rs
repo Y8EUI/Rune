@@ -94,8 +94,9 @@ pub fn screen(ctx: &Ctx) -> Option<Monitor> {
     pick_screen(&c.monitors, &ctx.settings.capture).cloned()
 }
 pub fn pick_screen<'a>(all: &'a [Monitor], s: &Capture) -> Option<&'a Monitor> {
-    let chosen = if s.mode == CaptureMode::Screen { all.iter().find(|m| m.id == s.monitor_id) } else { None };
-    chosen.or_else(|| all.iter().find(|m| m.primary)).or_else(|| all.first())
+    let chosen = if s.mode == CaptureMode::Screen && !s.every_screen { all.iter().find(|m| m.id == s.monitor_id) } else { None };
+    let taken = |m: &&Monitor| s.mode == CaptureMode::Screen && s.every_screen && s.takes(&m.id);
+    chosen.or_else(|| all.iter().find(|m| m.primary && taken(m))).or_else(|| all.iter().find(taken)).or_else(|| all.iter().find(|m| m.primary)).or_else(|| all.first())
 }
 pub fn size_words(w: u32, h: u32) -> String { ltr(&format!("{w}×{h}")) }
 

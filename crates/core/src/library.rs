@@ -20,6 +20,8 @@ pub struct Item {
     pub title: String,
     /// The folder under the clips folder, or the game in its name.
     pub game: String,
+    /// The screen whose folder it is in.
+    pub screen: Option<String>,
     /// When it was last written, in milliseconds since 1970.
     pub time: i64,
     pub size: u64,
@@ -80,7 +82,14 @@ fn find(root: &Path) -> Vec<Found> {
 }
 
 /// The first folder under the root; right in the root, the game in Rune's own names, else the root's name.
-fn game_of(root: &Path, path: &Path) -> String {
+fn game_of(root: &Path, path: &Path, screens: &HashMap<String, String>) -> (String, Option<String>) {
+    let folder = path.strip_prefix(root).ok().and_then(|p| { let mut c = p.components(); let first = c.next()?; c.next()?; Some(root.join(first)) });
+    match folder.filter(|f| screens.contains_key(&key(f))) {
+        Some(f) => (in_folder(&f, path), f.file_name().map(|n| n.to_string_lossy().into_owned())),
+        None => (in_folder(root, path), None),
+    }
+}
+fn in_folder(root: &Path, path: &Path) -> String {
     let mut parts = path.strip_prefix(root).unwrap_or(path).components();
     if let (Some(first), Some(_)) = (parts.next(), parts.next()) { return first.as_os_str().to_string_lossy().into_owned(); }
     let stem = path.file_stem().unwrap_or_default().to_string_lossy();
@@ -88,7 +97,7 @@ fn game_of(root: &Path, path: &Path) -> String {
 }
 
 /// The clips folder and what is known of it between two looks: lengths are read from each file once.
-pub struct Library { lengths: HashMap<String, Length>, file: Option<PathBuf>, changed: bool, saved: PathList, kept: PathList, marks: Marks }
+pub struct Library { lengths: HashMap<String, Length>, file: Option<PathBuf>, changed: bool, saved: PathList, kept: PathList, screens: PathList, marks: Marks }
 #[derive(Clone, Copy)]
 struct Length { size: u64, time: i64, seconds: f32 }
 
@@ -103,7 +112,7 @@ impl Library {
             let (size, time, seconds) = (p.next()?.parse().ok()?, p.next()?.parse().ok()?, p.next()?.parse::<f32>().ok().filter(|s| s.is_finite())?);
             Some((p.next()?.to_string(), Length { size, time, seconds }))
         }).collect();
-        Library { lengths: known, file: lengths, changed: false, saved: PathList::new(lists.join("clips.txt")), kept: PathList::new(lists.join("kept.txt")), marks: Marks::new(lists.join("marks.txt")) }
+        Library { lengths: known, file: lengths, changed: false, saved: PathList::new(lists.join("clips.txt")), kept: PathList::new(lists.join("kept.txt")), screens: PathList::new(lists.join("screens.txt")), marks: Marks::new(lists.join("marks.txt")) }
     }
     pub fn saved(&self) -> &PathList { &self.saved }
     pub fn kept(&self) -> &PathList { &self.kept }
@@ -118,14 +127,15 @@ impl Library {
         let owned: HashMap<String, PathBuf> = if cameras.is_empty() { HashMap::new() } else {
             found.iter().filter(|f| f.kind == Kind::Video && !is_camera(&f.path)).map(|f| camera_of(&f.path)).map(|c| (key(&c), c)).filter(|c| cameras.contains(&c.0)).collect()
         };
-        let (kept, mut marks) = (self.kept.load().unwrap_or_default(), self.marks.load());
+        let (kept, screens, mut marks) = (self.kept.load().unwrap_or_default(), self.screens.load().unwrap_or_default(), self.marks.load());
         let mut items: Vec<Item> = found.into_iter().filter_map(|f| {
             let k = key(&f.path);
             if owned.contains_key(&k) { return None; }
             let stem = f.path.file_stem().unwrap_or_default().to_string_lossy();
+            let (game, screen) = game_of(root, &f.path, &screens);
             let camera = if owned.is_empty() || f.kind == Kind::Picture { None } else { owned.get(&key(&camera_of(&f.path))).cloned() };
             Some(Item {
-                title: names::title(&stem), game: game_of(root, &f.path), time: f.time, size: f.size, kind: f.kind,
+                title: names::title(&stem), game, screen, time: f.time, size: f.size, kind: f.kind,
                 seconds: self.lengths.get(&k).filter(|l| l.size == f.size && l.time == f.time).map(|l| l.seconds),
                 starred: kept.contains_key(&k), marks: marks.remove(&k).unwrap_or_default(), camera, local: f.local, path: f.path,
             })
@@ -259,6 +269,17 @@ mod tests {
     }
     impl Drop for Folder { fn drop(&mut self) { let _ = std::fs::remove_dir_all(self.0.parent().unwrap()); } }
 
+    #[test]
+    fn a_screens_folder_is_no_game() {
+        let f = Folder::new("screens");
+        for (i, n) in ["Odyssey G7/ELDEN RING/ELDEN RING 2026-10-15 21-00-00.mp4", "Odyssey G7/ELDEN RING/named.mp4", "Odyssey G7/VALORANT 2026-10-15 20-00-00.mp4", "ELDEN RING/ELDEN RING 2026-10-15 19-00-00.mp4"].iter().enumerate() { f.put(n, 9 - i as u64, 3); }
+        let told = |v: &[Item]| v.iter().map(|i| (i.game.clone(), i.screen.clone())).collect::<Vec<_>>();
+        let mut l = f.library();
+        assert_eq!(told(&l.scan(&f.0))[0], ("Odyssey G7".into(), None), "a folder of the user's own");
+        l.screens.set(&f.0.join("Odyssey G7"), true).unwrap();
+        let odyssey = Some("Odyssey G7".to_string());
+        assert_eq!(told(&l.scan(&f.0)), [("ELDEN RING".into(), odyssey.clone()), ("ELDEN RING".into(), odyssey.clone()), ("VALORANT".into(), odyssey), ("ELDEN RING".into(), None)]);
+    }
     #[test]
     fn lists_what_is_there() {
         let f = Folder::new("scan");

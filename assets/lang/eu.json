@@ -85,6 +85,8 @@
   "status.spatialSound": "Soinu espazialak (Windows Sonic, Dolby Atmos edo DTS) ahotsak kanpoan uzten ditu aplikazio bakarraren soinuan. Desaktibatu, edo grabatu ordenagailuko soinu guztia",
   "mode.screen": "Pantaila osoa",
   "mode.window": "Aplikazioak",
+  "capture.everyScreen": "Grabatu pantaila guztiak",
+  "capture.everyScreenTip": "Gordetze bakoitzak pantaila bakoitzaren klip bat egiten du, haren izeneko karpetan",
   "capture.monitor": "Monitorea",
   "capture.fresh": "Hasi hutsetik gorde ondoren",
   "capture.onDisk": "Errepikapenaren kokalekua",

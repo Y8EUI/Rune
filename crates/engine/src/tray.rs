@@ -164,9 +164,9 @@ pub fn draw_item(d: &DRAWITEMSTRUCT) {
             }
             let old = SelectObject(dc, l.font.0.into());
             SetBkMode(dc, TRANSPARENT);
-            let write = |t: &str, rgb, style| {
+            let write = |t: &str, rgb, style: DRAW_TEXT_FORMAT| {
                 SetTextColor(dc, colour(rgb));
-                let mut t: Vec<u16> = t.encode_utf16().collect();
+                let mut t = crate::art::letters(t, style.contains(DT_RTLREADING));
                 DrawTextW(dc, &mut t, &mut RECT { left: r.left + side, right: r.right - side, ..r }, style | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
             };
             // Whatever way the mirrored place reads, a line with an English name in it stays in Arabic's order.

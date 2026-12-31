@@ -85,6 +85,8 @@
   "status.spatialSound": "Rýmishljóð (Windows Sonic, Dolby Atmos eða DTS) sleppir röddum úr hljóði staks forrits. Slökktu á því eða taktu upp allt hljóð tölvunnar",
   "mode.screen": "Allur skjárinn",
   "mode.window": "Forrit",
+  "capture.everyScreen": "Taka upp alla skjái",
+  "capture.everyScreenTip": "Hver vistun býr til klippu af hverjum skjá, í möppu með nafni hans",
   "capture.monitor": "Skjár",
   "capture.fresh": "Byrja upp á nýtt eftir vistun",
   "capture.onDisk": "Staðsetning upptöku",

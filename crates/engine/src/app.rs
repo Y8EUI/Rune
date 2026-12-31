@@ -54,6 +54,8 @@ const UPDATE: usize = 11;
 const UPDATE_MS: u32 = 6 * 3600 * 1000;
 /// The PC has been locked for a while.
 const LOCKED: usize = 10;
+/// The other screens are looked after.
+const SIDES: usize = 12;
 /// A lock shorter than this keeps the replay, as leaving a game for as long does.
 const LOCK_MS: u32 = 15_000;
 const TICK_MS: u32 = 5000;
@@ -72,6 +74,11 @@ pub enum Event {
     Recovered(Option<(Saved, String)>),
     Tip(Tip),
     Recorded(Done),
+    /// Of another screen than the main one (`Side`), by its id: its session, its end, its clip, its recording.
+    Side(u32, String, Result<Box<Pipeline>, String>),
+    SideLost(u32, String, String),
+    SideSaved(Result<Saved, String>, String),
+    SideRecorded(String, Done),
     Shot(Result<PathBuf, String>, String, bool),
     Action(String),
     Heard(Action, Ticks),
@@ -91,6 +98,10 @@ impl Bus {
 
 /// The session of recording there is. The number tells a late answer from the one waited for.
 enum Engine { Off, Busy, On(Box<Pipeline>) }
+/// Another screen recorded beside the main one (`Capture::every_screen`): a session with a picture of its own and the main one's sound.
+struct Side { id: String, folder: String, state: SideState, /** Built then. */ since: Ticks, failures: u32, /** Its part of the recording under way was begun. */ records: bool }
+enum SideState { Busy, On(Box<Pipeline>), /** Tried again then. */ Off(Ticks, String) }
+impl Side { fn on(&self) -> Option<&Pipeline> { match &self.state { SideState::On(p) => Some(p), _ => None } } }
 
 /// Set while a recording runs: a crash starts Rune again with one.
 pub static RECORDING: AtomicBool = AtomicBool::new(false);
@@ -102,10 +113,12 @@ struct App {
     paused: bool, asleep: bool, locked: bool, locked_long: bool, gone: bool, leaving: Option<bool>,
     /// The last build's trouble, and when it is tried again. `again`: something changed while a session was built or let go.
     error: Option<String>, retry: Ticks, failures: u32, again: bool,
-    saving: bool, /** When the save under way was asked for. */ asked: Ticks, record: Record, marks: Vec<Ticks>, last_clip: Option<PathBuf>, last_shot: Option<PathBuf>, pointer: Vec<(f64, f32, f32)>, undo: Option<PathBuf>, flash: bool,
+    saving: bool, /** When the save under way was asked for. */ asked: Ticks, record: Record, marks: Vec<Ticks>, last_clip: Option<PathBuf>, last_shot: Option<PathBuf>, pointer: Vec<(f64, f32, f32)>, undo: Option<PathBuf>, /** The same moment on the other screens. */ undo_more: Vec<PathBuf>, flash: bool,
     listener: Option<Sound>, asked_levels: Ticks, awake: bool, typing: bool, guard: lag::Guard, told_behind: bool, low_disk: Ticks, stopped_pictures: u32, folder_note: Option<String>, trimmed: bool, settings_wait: bool,
     /// `alone`: since when the replay runs, for the one look at who else records (then 0). `spatial`: spatial sound is on; when it was looked at.
     ease: lag::Ease, card: Option<perf::CardMeter>,
+    /// `folders`: each screen's, by its id. `side_work`: clips and recordings of other screens still being written.
+    sides: Vec<Side>, folders: Vec<(String, String)>, side_work: usize,
     tips: Vec<Tip>, alone: Option<Ticks>, spatial: Arc<AtomicBool>, spatial_look: Ticks,
 }
 /// The full recording: asked for (the encoder's first picture is waited for), running, or ending.
@@ -223,7 +236,7 @@ impl App {
         App {
             window, hotkeys: Hotkeys::new(window, move |a| b.send(Event::Action(a))), tray: Tray::new(window), bus, events, settings, engine: Engine::Off, number: 0, games: Games::new(), looks: 0,
             voice: Arc::new(voice), vibrance: None, colours: false, trophies: None, cards: Default::default(), paused, asleep: false, locked: false, locked_long: false, gone: false, leaving: None, error: None, retry: 0, failures: 0, again: false, saving: false, asked: 0,
-            record: if record { Record::Asked(now()) } else { Record::No }, marks: vec![], last_clip: None, last_shot: None, pointer: vec![], undo: None, flash: false, listener: None, asked_levels: 0, awake: false, typing: false,
+            record: if record { Record::Asked(now()) } else { Record::No }, marks: vec![], last_clip: None, last_shot: None, pointer: vec![], undo: None, undo_more: vec![], sides: vec![], folders: vec![], side_work: 0, flash: false, listener: None, asked_levels: 0, awake: false, typing: false,
             guard: Default::default(), told_behind: false, low_disk: 0, stopped_pictures: 0, folder_note: None, trimmed: false, settings_wait: false, ease: Default::default(), card: None, tips: vec![], alone: None, spatial: Default::default(), spatial_look: 0,
         }
     }
@@ -288,6 +301,8 @@ impl App {
 
     fn window_mode(&self) -> bool { self.settings.capture.mode == CaptureMode::Window && !self.settings.capture.apps.is_empty() }
     fn waits_for_game(&self) -> bool { self.settings.capture.mode == CaptureMode::Screen && self.settings.general.only_when_gaming && self.games.now.is_none() }
+    /// Every screen is recorded: the primary one in the main session, each other one beside it.
+    fn every_screen(&self) -> bool { self.settings.capture.mode == CaptureMode::Screen && self.settings.capture.every_screen }
     fn away(&self) -> bool { self.asleep || self.locked_long || self.gone }
     fn wants_replay(&self) -> bool { self.settings.replay.enabled && !self.paused && !self.away() && !self.waits_for_game() && self.leaving.is_none() }
     fn records(&self) -> bool { !matches!(self.record, Record::No) }
@@ -299,6 +314,7 @@ impl App {
             Engine::Busy => self.again = true,
             Engine::On(p) if any => {
                 if p.replay_on() != replay { p.replay(replay); info!("replay: {}", if replay { "running" } else { "stopped" }); }
+                for s in &mut self.sides { if let SideState::On(p) = &mut s.state && p.replay_on() != replay { p.replay(replay); } }
             }
             Engine::On(_) => self.build(false),
             Engine::Off if any && now() >= self.retry => self.build(true),
@@ -317,13 +333,15 @@ impl App {
     /// Lets the session go, and builds a new one when asked to; on a thread of its own, as both take a while.
     fn build(&mut self, new: bool) {
         let old = match std::mem::replace(&mut self.engine, Engine::Busy) { Engine::On(p) => Some(*p), _ => None };
+        let sides = std::mem::take(&mut self.sides);
+        self.stop_timer(SIDES);
         self.number += 1;
         let (n, bus) = (self.number, self.bus.clone());
         self.again = false;
         self.guard.reset();
         self.told_behind = false;
         (self.ease, self.card) = Default::default();
-        if !new { spawn("Close", move || { drop(old); bus.send(Event::Closed(n)); }); return; }
+        if !new { spawn("Close", move || { drop(sides); drop(old); bus.send(Event::Closed(n)); }); return; }
         // Only one capture of the microphone at a time.
         self.listener = None;
         self.trimmed = false;
@@ -336,22 +354,173 @@ impl App {
             self.retry = now() + 5 * SECOND;
             return;
         };
-        let want = Want { settings: self.settings.clone(), screen, window, game, colours: self.vibrance.as_ref().map_or(0.0, Vibrance::recording), replay: self.wants_replay(), clips, voice: self.hears() };
+        let want = Want { settings: self.settings.clone(), window, game, colours: self.colours_on(screen.monitor, self.vibrance.as_ref().map_or(0.0, Vibrance::recording)), screen, replay: self.wants_replay(), clips, voice: self.hears(), beside: None };
         // It costs one look a packet while Smart Save does not listen, and spares a new session when it begins to.
         let v = self.voice.clone();
         let ear: crate::sound::Ear = Box::new(move |s: &[f32], t| v.feed(s, t));
         let b = bus.clone();
         spawn("Build", move || {
             rune_win::com(true);
+            drop(sides);
             let p = Pipeline::build(want, old, Hooks { lost: Box::new(move |e| b.send(Event::Lost(n, e))), ear: Some(ear) });
             bus.send(Event::Built(n, p.map(Box::new)));
         });
     }
     fn hears(&self) -> bool { self.settings.voice.enabled || self.voice.trying() }
     fn screen(&self) -> Option<displays::Screen> {
+        if self.every_screen() {
+            // The one in the main session stays there while it is chosen: what the replay holds is of it. Else the primary one, or any chosen one.
+            let (mut all, now) = (displays::all(), self.pipeline().map(|p| &p.want().screen.id));
+            let chosen = |s: &displays::Screen| self.settings.capture.takes(&s.id);
+            let n = all.iter().position(|s| chosen(s) && Some(&s.id) == now).or_else(|| all.iter().position(|s| chosen(s) && s.primary)).or_else(|| all.iter().position(chosen));
+            return match n { Some(n) => Some(all.swap_remove(n)), None => displays::pick("", None) };
+        }
         if self.settings.capture.mode == CaptureMode::Window { return displays::pick("", None); }
         displays::pick(&self.settings.capture.monitor_id, self.games.now.as_ref().map(|g| g.hwnd))
     }
+    /// A game's colours belong to the screen it is on.
+    fn colours_on(&self, monitor: isize, k: f64) -> f64 { if self.every_screen() && self.games.now.as_ref().is_some_and(|g| displays::on(g.hwnd) != monitor) { 0.0 } else { k } }
+    fn colour(&mut self, k: f64) {
+        let of = |a: &App, p: &Pipeline| a.colours_on(p.want().screen.monitor, k);
+        let main = self.pipeline().map_or(k, |p| of(self, p));
+        let sides: Vec<f64> = self.sides.iter().map(|s| s.on().map_or(0.0, |p| of(self, p))).collect();
+        if let Engine::On(p) = &mut self.engine { p.colours(main); }
+        for (s, k) in self.sides.iter_mut().zip(sides) { if let SideState::On(p) = &mut s.state { p.colours(k); } }
+    }
+
+    // ------------------------------------------------------------ every screen
+
+    /// Where a screen's clips go: the clips folder, or its own folder in it when each has one.
+    fn root(&mut self, clips: &Path, screen: &str) -> PathBuf { clips.join(self.screen_folder(screen)) }
+    /// "" when screens have none.
+    fn screen_folder(&mut self, screen: &str) -> String {
+        if !self.every_screen() { return String::new(); }
+        if !self.folders.iter().any(|f| f.0 == screen) { self.name_screens(&displays::all()); }
+        self.folders.iter().find(|f| f.0 == screen).map(|f| f.1.clone()).unwrap_or_default()
+    }
+    fn name_screens(&mut self, all: &[displays::Screen]) {
+        let names = names::screen_folders(&all.iter().map(|s| (s.id.as_str(), s.name.as_str())).collect::<Vec<_>>());
+        self.folders = all.iter().map(|s| s.id.clone()).zip(names).collect();
+        // The library looks for games inside them.
+        let clips = self.settings.clips();
+        let folders: Vec<PathBuf> = self.folders.iter().map(|f| clips.join(&f.1)).collect();
+        in_time(move || for f in folders { if let Err(e) = PathList::screens().set(&f, true) { warn!("screens list: {e}"); } });
+    }
+    /// Brings the other screens' sessions in line with the screens there are.
+    fn look_at_screens(&mut self) {
+        let Some(p) = self.pipeline() else { return };
+        let (main, router, t) = (p.want().screen.id.clone(), p.router(), now());
+        let mut gone = vec![];
+        if !self.every_screen() { gone.append(&mut self.sides); } else {
+            let all = displays::all();
+            self.name_screens(&all);
+            let mut i = 0;
+            while i < self.sides.len() { if self.sides[i].id == main || !self.settings.capture.takes(&self.sides[i].id) || !all.iter().any(|s| s.id == self.sides[i].id) { gone.push(self.sides.remove(i)); } else { i += 1; } }
+            for screen in all.into_iter().filter(|s| s.id != main && self.settings.capture.takes(&s.id)).collect::<Vec<_>>() {
+                let folder = self.screen_folder(&screen.id);
+                let n = self.sides.iter().position(|s| s.id == screen.id).unwrap_or_else(|| {
+                    self.sides.push(Side { id: screen.id.clone(), folder: String::new(), state: SideState::Off(0, String::new()), since: 0, failures: 0, records: false });
+                    self.sides.len() - 1
+                });
+                self.sides[n].folder = folder;
+                match &mut self.sides[n].state {
+                    SideState::On(p) => p.screen(screen),
+                    SideState::Off(when, _) if t >= *when => self.build_side(n, screen, router.clone()),
+                    _ => {}
+                }
+            }
+        }
+        if !gone.is_empty() { info!("screens: {} no longer recorded", gone.len()); spawn("Close", move || drop(gone)); }
+        // The next try of one that failed.
+        if let Some(when) = self.sides.iter().filter_map(|s| match s.state { SideState::Off(when, _) => Some(when), _ => None }).min() { self.timer_in(SIDES, ((when - t) / 10_000).clamp(100, 600_000) as u32); }
+    }
+    /// The user's settings without the camera: it is on the main screen's picture.
+    fn side_settings(&self) -> Settings { let mut s = self.settings.clone(); s.camera.enabled = false; s }
+    fn build_side(&mut self, n: usize, screen: displays::Screen, router: Arc<crate::replay::Router>) {
+        let clips = self.clips_folder();
+        let k = self.vibrance.as_ref().map_or(0.0, Vibrance::recording);
+        let want = Want { settings: self.side_settings(), window: None, game: 0, colours: self.colours_on(screen.monitor, k), screen, replay: self.wants_replay(), clips, voice: false, beside: Some(router) };
+        let old = std::mem::replace(&mut self.sides[n].state, SideState::Busy);
+        self.sides[n].records = false;
+        let (id, number, bus) = (self.sides[n].id.clone(), self.number, self.bus.clone());
+        spawn("Build", move || {
+            rune_win::com(true);
+            drop(old);
+            let (b, i) = (bus.clone(), id.clone());
+            let p = Pipeline::build(want, None, Hooks { lost: Box::new(move |e| b.send(Event::SideLost(number, i, e))), ear: None });
+            bus.send(Event::Side(number, id, p.map(Box::new)));
+        });
+    }
+    fn side_built(&mut self, id: String, r: Result<Box<Pipeline>, String>) {
+        let Some(n) = self.sides.iter().position(|s| s.id == id) else { return };
+        match r {
+            Ok(mut p) => {
+                // What changed while it was built.
+                if p.apply(&self.side_settings(), false) { drop(p); self.sides[n].state = SideState::Off(0, String::new()); return self.look_at_screens(); }
+                let replay = self.wants_replay();
+                if p.replay_on() != replay { p.replay(replay); }
+                (self.sides[n].state, self.sides[n].since) = (SideState::On(p), now());
+                self.record_sides();
+            }
+            Err(e) => self.side_failed(n, e),
+        }
+    }
+    /// One screen's trouble leaves the others alone.
+    fn side_failed(&mut self, n: usize, e: String) {
+        let s = &mut self.sides[n];
+        s.failures += 1;
+        s.records = false;
+        warn!("screen {}: {e}", s.folder);
+        let when = now() + match s.failures { 1 => 3, 2 => 15, 3 => 60, _ => 300 } * SECOND;
+        let told = s.failures == 3;
+        let old = std::mem::replace(&mut s.state, SideState::Off(when, format!("{}: {e}", text::ltr(&s.folder))));
+        if told && let SideState::Off(_, words) = &s.state { toast::show(&text::t("status.error"), words, Icon::Warning); }
+        spawn("Close", move || drop(old));
+        self.timer_in(SIDES, ((when - now()) / 10_000).max(100) as u32);
+    }
+    /// The recording under way takes in every screen that has pictures.
+    fn record_sides(&mut self) {
+        let Record::On { name, path, paused: false, .. } = &self.record else { return };
+        let (name, file) = (name.clone(), path.file_name().unwrap_or_default().to_os_string());
+        let (clips, per_app) = (self.clips_folder(), self.settings.output.per_app_folders);
+        let mut again = false;
+        for n in 0..self.sides.len() {
+            if self.sides[n].records || self.sides[n].on().is_none() { continue; }
+            let (id, mut to) = (self.sides[n].id.clone(), clips.join(&self.sides[n].folder));
+            if per_app { to.push(&name); }
+            let path = names::free(&to.join(&file), None);
+            let (meta, bus, i) = (self.meta(&path, &name), self.bus.clone(), id.clone());
+            let Some(p) = self.sides[n].on() else { continue };
+            match p.record(path, meta, move |d| bus.send(Event::SideRecorded(i, d))) {
+                Ok(()) => { info!("recording: {} too", self.sides[n].folder); self.sides[n].records = true; self.side_work += 1; }
+                // Its first picture is still to come.
+                Err(e) if p.newest() == 0 => { let _ = e; again = true; }
+                Err(e) => { warn!("recording: {}: {e}", self.sides[n].folder); self.sides[n].records = true; }
+            }
+        }
+        if again { self.timer_in(SIDES, 100); }
+    }
+    fn stop_recording(&mut self) {
+        if let Some(p) = self.pipeline() { p.stop_recording(); }
+        for s in &mut self.sides { if let Some(p) = s.on() { p.stop_recording(); } s.records = false; }
+    }
+    fn side_recorded(&mut self, id: &str, d: Done) {
+        self.side_work = self.side_work.saturating_sub(1);
+        if let Some(s) = self.sides.iter_mut().find(|s| s.id == id) && let Some(p) = s.on() && p.recorder().is_some_and(|r| r.path == d.path) { p.recording_done(); }
+        info!("recording: {} ({:.1} s, {} MB)", d.path.display(), d.seconds, d.bytes >> 20);
+        if d.seconds > 0.0 { self.keep(&d.path, &d.marks, vec![]); } else { let _ = std::fs::remove_file(&d.path); }
+        if let Some(e) = &d.error { warn!("recording: {e}"); toast::show(&text::t("toast.recordSaved"), &text::t(reason(e)), Icon::Warning); }
+        self.leave_when_done();
+    }
+    fn side_saved(&mut self, r: Result<Saved, String>, folder: String) {
+        self.side_work = self.side_work.saturating_sub(1);
+        match r {
+            Ok(s) => { info!("clip saved: {} ({:.1} s, {} MB)", s.path.display(), s.seconds, s.bytes >> 20); self.keep(&s.path, &s.marks, vec![]); self.undo_more.push(s.path); }
+            Err(why) => { warn!("not saved: {folder}: {why}"); toast::show(&text::t("toast.notSaved"), &format!("{}: {}", text::ltr(&folder), text::t(&why)), Icon::Warning); }
+        }
+        self.leave_when_done();
+    }
+
     /// A microphone or levels asked for while nothing records: sound alone, encoded nowhere.
     fn listen(&mut self) {
         let idle = matches!(self.engine, Engine::Off);
@@ -400,7 +569,7 @@ impl App {
         if changed {
             let (game, screen, window) = (self.games.now.as_ref().map_or(0, |g| g.pid), self.screen(), self.window_mode());
             if let Engine::On(p) = &mut self.engine {
-                if game != 0 && !window { p.game(game); if let Some(s) = screen { p.screen(s); } }
+                if game != 0 && !window { p.game(game); if let Some(s) = screen && !self.settings_wait { p.screen(s); } }
             } else if let Some(l) = &self.listener { l.game(game); }
             self.guard.reset();
             self.update();
@@ -412,7 +581,7 @@ impl App {
     /// The game played is on another screen than the one recorded, and no screen was chosen.
     fn game_moved(&self) -> bool {
         let (Some(g), Some(p)) = (&self.games.now, self.pipeline()) else { return false };
-        self.settings.capture.mode == CaptureMode::Screen && self.settings.capture.monitor_id.is_empty() && self.games.front().is_some_and(|f| f.pid == g.pid) && displays::on(g.hwnd) != p.want().screen.monitor
+        self.settings.capture.mode == CaptureMode::Screen && !self.every_screen() && self.settings.capture.monitor_id.is_empty() && self.games.front().is_some_and(|f| f.pid == g.pid) && displays::on(g.hwnd) != p.want().screen.monitor
     }
     fn look_again(&mut self) {
         const LATER: [u32; 4] = [1000, 2500, 6000, 15_000];
@@ -428,11 +597,13 @@ impl App {
                 self.stop_timer(SOON);
                 if let Some(v) = &self.vibrance { v.screens_changed(); }
                 let screen = self.screen();
-                if let (Engine::On(p), Some(s)) = (&mut self.engine, screen) { p.screen(s); }
+                if let (Engine::On(p), Some(s), false) = (&mut self.engine, screen, self.settings_wait) { p.screen(s); }
+                self.look_at_screens();
                 if matches!(self.record, Record::Asked(_)) { self.try_record(); }
                 self.update();
             }
             LOCKED => { self.stop_timer(LOCKED); self.locked_long = self.locked; self.update(); }
+            SIDES => { self.stop_timer(SIDES); self.look_at_screens(); self.record_sides(); }
             LISTEN => { self.stop_timer(LISTEN); self.listen(); }
             TYPED => { self.stop_timer(TYPED); self.typing(false); }
             FLASH => { self.stop_timer(FLASH); self.flash = false; self.show(); }
@@ -451,6 +622,7 @@ impl App {
                 (self.error, self.failures) = (None, 0);
                 self.timer_in(TICK, TICK_MS);
                 if self.again { self.again = false; self.apply_to_pipeline(); }
+                self.look_at_screens();
                 self.try_record();
                 self.update();
             }
@@ -473,7 +645,7 @@ impl App {
                 warn!("pipeline: lost: {e}");
                 // The file ends with what it has; a new one goes on when the card is back.
                 let on = matches!(self.record, Record::On { .. });
-                if let Some(p) = self.pipeline() { p.stop_recording(); }
+                self.stop_recording();
                 if on { self.record = Record::Asked(now()); }
                 // A locked PC shows nothing to record.
                 if self.locked { self.locked_long = true; self.build(self.records()); } else { self.build(true); }
@@ -483,6 +655,10 @@ impl App {
             Event::Recovered(r) => self.recovered(r),
             Event::Tip(t) => { self.tips.push(t); self.tell(); }
             Event::Recorded(d) => self.recorded(d),
+            Event::Side(n, id, r) => if n == self.number { self.side_built(id, r); },
+            Event::SideLost(n, id, e) => if n == self.number && let Some(i) = self.sides.iter().position(|s| s.id == id && s.on().is_some()) { self.side_failed(i, e); },
+            Event::SideSaved(r, folder) => self.side_saved(r, folder),
+            Event::SideRecorded(id, d) => self.side_recorded(&id, d),
             Event::Shot(r, name, voice) => self.shot_taken(r, name, voice),
             Event::Action(a) => self.action(&a, false),
             Event::Heard(Action::Clip, t) => self.save(Which::All, Some(t)),
@@ -492,7 +668,7 @@ impl App {
                 self.next_card();
                 if self.settings.trophies.save_clip && self.wants_replay() { self.timer_in(TROPHY_CLIP, trophies::CLIP_DELAY_MS as u32); }
             }
-            Event::Colours(k) => if let Engine::On(p) = &mut self.engine { p.colours(k); },
+            Event::Colours(k) => self.colour(k),
             Event::Ask(r, to) => { let _ = to.send(self.ask(r)); }
         }
     }
@@ -506,7 +682,7 @@ impl App {
     }
     fn power(&mut self, what: u32) {
         match what {
-            PBT_APMSUSPEND => { info!("the PC goes to sleep"); self.asleep = true; if let Some(p) = self.pipeline() { p.stop_recording(); } self.update(); }
+            PBT_APMSUSPEND => { info!("the PC goes to sleep"); self.asleep = true; self.stop_recording(); self.update(); }
             PBT_APMRESUMEAUTOMATIC | PBT_APMRESUMESUSPEND => if self.asleep {
                 info!("the PC is awake");
                 self.asleep = false;
@@ -536,10 +712,10 @@ impl App {
     /// Windows shuts down: the recording's file is ended in the time there is.
     fn windows_ends(&mut self) {
         info!("Windows ends the session");
-        if let Some(p) = self.pipeline() { p.stop_recording(); }
+        self.stop_recording();
         let until = now() + 4 * SECOND;
-        while (self.saving || matches!(self.record, Record::On { .. } | Record::Ending { .. })) && now() < until {
-            match self.events.recv_timeout(Duration::from_millis(100)) { Ok(Event::Recorded(d)) => self.recorded(d), Ok(Event::Saved(r, name, voice)) => self.saved(r, name, voice), _ => {} }
+        while (self.saving || self.side_work > 0 || matches!(self.record, Record::On { .. } | Record::Ending { .. })) && now() < until {
+            match self.events.recv_timeout(Duration::from_millis(100)) { Ok(Event::Recorded(d)) => self.recorded(d), Ok(Event::Saved(r, name, voice)) => self.saved(r, name, voice), Ok(Event::SideSaved(r, folder)) => self.side_saved(r, folder), Ok(Event::SideRecorded(id, d)) => self.side_recorded(&id, d), _ => {} }
         }
         // Windows ends the process as it is: that is no crash.
         if let Engine::On(p) = &mut self.engine { p.replay(false); }
@@ -554,7 +730,7 @@ impl App {
         if matches!(self.record, Record::On { .. }) { self.toggle_record(); } else if matches!(self.record, Record::Asked(_)) { self.record = Record::No; }
         self.leave_when_done();
     }
-    fn leave_when_done(&mut self) { if self.leaving.is_some() && !self.saving && !self.records() { self.update(); } }
+    fn leave_when_done(&mut self) { if self.leaving.is_some() && !self.saving && self.side_work == 0 && !self.records() { self.update(); } }
 
     // ------------------------------------------------------------ every five seconds while recording
 
@@ -569,6 +745,14 @@ impl App {
         let (due, bad) = (s.due.load(Relaxed), s.late.load(Relaxed) + s.lost.load(Relaxed));
         self.guard.look(t, bad, due);
         self.go_easy(t);
+        // Another screen's session that brings no pictures, or whose replay lost its drive.
+        for n in 0..self.sides.len() {
+            let s = &mut self.sides[n];
+            let SideState::On(p) = &mut s.state else { continue };
+            if t - s.since > 60 * SECOND { s.failures = 0; }
+            if let Some(e) = p.replay_failed() { warn!("replay: {e}"); p.replay_without_disk(); }
+            if p.newest() != 0 && t - p.newest() > 10 * SECOND && !self.asleep && !self.locked && !self.gone { self.side_failed(n, "no picture".into()); }
+        }
         let Engine::On(p) = &self.engine else { return };
         // No picture out of the encoder for ten seconds while it gets them: it hangs.
         let stuck = p.newest() != 0 && t - p.newest() > 10 * SECOND && !self.away() && !self.locked;
@@ -652,12 +836,20 @@ impl App {
         let want = match which { Which::All => self.settings.replay.seconds, Which::Quick => self.settings.replay.quick_seconds, Which::Last(s) => s.min(self.settings.replay.seconds) };
         let name = self.name(want);
         let clips = self.clips_folder();
+        let main = self.pipeline().map(|p| p.want().screen.id.clone()).unwrap_or_default();
+        let (root, stamp, per_app) = (self.root(&clips, &main), local_stamp(), self.settings.output.per_app_folders);
         self.marks.retain(|m| now() - m < 21 * 60 * SECOND);
-        let path = names::free(&names::clip_file(&clips, &name, local_stamp(), self.settings.output.per_app_folders, "mp4"), None);
+        let path = names::free(&names::clip_file(&root, &name, stamp, per_app, "mp4"), None);
         let Some(p) = self.pipeline() else { return };
-        if perf::free_bytes(&clips).is_some_and(|f| f < p.save_bytes(want.min(held as u32 + 1)) + (64 << 20)) { return self.not_saved("toast.notSaved.disk"); }
+        let bytes: u64 = std::iter::once(p).chain(self.sides.iter().filter_map(Side::on)).map(|p| p.save_bytes(want.min(held as u32 + 1))).sum();
+        if perf::free_bytes(&clips).is_some_and(|f| f < bytes + (64 << 20)) { return self.not_saved("toast.notSaved.disk"); }
         let t = now();
         let job = Job { until: heard.unwrap_or(t), last: want, meta: self.meta(&path, &name), marks: self.marks.clone(), camera: (camera && matches!(which, Which::All)).then(|| library::camera_of(&path)), path, fresh: self.settings.replay.fresh_after_save };
+        // The same moment on every other screen.
+        let sides: Vec<(usize, Job)> = self.sides.iter().enumerate().filter(|s| s.1.on().is_some_and(|p| p.replay_on() && p.replay_seconds() >= 1.0)).map(|(n, s)| {
+            let path = names::free(&names::clip_file(&clips.join(&s.folder), &name, stamp, per_app, "mp4"), None);
+            (n, Job { until: job.until, last: want, meta: self.meta(&path, &name), marks: self.marks.clone(), camera: None, path, fresh: job.fresh })
+        }).collect();
         let bus = self.bus.clone();
         // The pointer's way until now, before it is forgotten.
         self.pointer = trail::last(heard.unwrap_or(t), want as f64 + 1.0);
@@ -665,6 +857,12 @@ impl App {
         match p.save(job, move |r| bus.send(Event::Saved(r.map_err(|e| { warn!("save: {e}"); reason(&e).into() }), name, heard.is_some()))) {
             Ok(()) => {
                 (self.saving, self.asked) = (true, t);
+                self.undo_more.clear();
+                for (n, job) in sides {
+                    let (bus, folder) = (self.bus.clone(), self.sides[n].folder.clone());
+                    let Some(p) = self.sides[n].on() else { continue };
+                    match p.save(job, move |r| bus.send(Event::SideSaved(r.map_err(|e| { warn!("save: {e}"); reason(&e).into() }), folder))) { Ok(()) => self.side_work += 1, Err(e) => warn!("save: {}: {e}", self.sides[n].folder) }
+                }
                 // A save during a recording marks its moment too.
                 if let Record::On { paused: false, .. } = self.record && let Some(r) = self.pipeline().and_then(Pipeline::recorder) { r.mark(); }
             }
@@ -675,7 +873,7 @@ impl App {
         self.saving = false;
         match r {
             Ok(s) => {
-                info!("clip saved: {} ({:.1} s, {} MB)", s.path.display(), s.seconds, s.bytes >> 20);
+                info!("clip saved{}: {} ({:.1} s, {} MB)", if voice { " by voice" } else { "" }, s.path.display(), s.seconds, s.bytes >> 20);
                 let pointer = std::mem::take(&mut self.pointer);
                 let end = s.seconds + 0.05;
                 self.keep(&s.path, &s.marks, pointer.into_iter().filter(|p| p.0 <= end).collect());
@@ -684,11 +882,9 @@ impl App {
                 self.flash();
                 if self.settings.general.sound_on_save { self.chime(chime::saved); }
                 if self.settings.general.toast_on_save {
-                    let mut d = format!("{name} • {}", text::duration(s.seconds.round() as u64));
-                    if voice { d += &format!(" • {}", text::t("toast.byVoice")); }
                     let late = now() - self.asked;
                     let title = if late > 15 * SECOND { let t = rune_win::local(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64) - late / 10_000); text::tf("toast.savedLate", &[&text::ltr(&format!("{}:{:02}", t.hour, t.minute))]) } else { text::t("toast.saved") };
-                    self.toast_file(&title, &d, &s.path);
+                    self.toast_file(&title, &name, &text::duration(s.seconds.round() as u64), &s.path);
                 }
                 if let Some(free) = perf::free_bytes(&s.path) { self.low(free, &s.path); }
             }
@@ -702,13 +898,15 @@ impl App {
         let Some((s, name)) = r else { return };
         self.keep(&s.path, &[], vec![]);
         self.last_clip.get_or_insert(s.path.clone());
-        self.toast_file(&text::t("toast.recovered"), &text::tf("toast.recoveredDetail", &[&text::ltr(&name), &text::duration(s.seconds.round() as u64)]), &s.path);
+        self.toast_file(&text::t("toast.recovered"), &name, &text::duration(s.seconds.round() as u64), &s.path);
         self.show();
     }
     /// What the replay needs to come back after a crash.
     fn note(&mut self) {
         let name = self.name(0);
-        if let Some((notes, note)) = self.pipeline().and_then(|p| p.note(&name)) { behind(move || notes.write(note)); }
+        let Some(main) = self.pipeline().map(|p| p.want().screen.id.clone()) else { return };
+        let folder = self.screen_folder(&main);
+        if let Some((notes, note)) = self.pipeline().and_then(|p| p.note(&name, &folder)) { behind(move || notes.write(note)); }
     }
     /// Under pressure the game goes first; the chosen quality comes back with the end of it.
     fn go_easy(&mut self, t: Ticks) {
@@ -721,6 +919,7 @@ impl App {
         let Some(n) = to else { return };
         info!("pressure: step {n} (card {} %, {:.0} % of the pictures late)", card.map_or("?".into(), |c| c.to_string()), self.guard.share().unwrap_or(0.0) * 100.0);
         p.ease(n);
+        for p in self.sides.iter().filter_map(Side::on) { p.ease(n); }
         // What was lost before says nothing about now.
         self.guard.reset();
     }
@@ -750,9 +949,9 @@ impl App {
     /// A game, or anything that fills its screen, is in front.
     fn playing(&self) -> bool { rune_win::fore::front().is_some_and(|f| f.full_screen && f.class != "Progman" && f.class != "WorkerW" || self.games.now.as_ref().is_some_and(|g| g.pid == f.pid)) }
     /// A card for a file; away from games a click on it opens the file.
-    fn toast_file(&self, title: &str, detail: &str, file: &Path) {
+    fn toast_file(&self, title: &str, line: &str, badge: &str, file: &Path) {
         let play = self.playing();
-        toast::show_file(title, detail, Icon::Saved, (!play).then(|| file.to_path_buf()));
+        toast::show_saved(title, line, badge, file.to_path_buf(), !play);
     }
     /// Rune's own lists, the pointer's way inside the clip, the folder's limit, and the cloud's copy alone when the user wants that.
     fn keep(&mut self, path: &Path, marks: &[Ticks], pointer: Vec<(f64, f32, f32)>) {
@@ -797,7 +996,7 @@ impl App {
             Record::On { since, .. } if now() - since < SECOND && self.leaving.is_none() => {}
             Record::On { name, path, .. } => {
                 let (name, path) = (name.clone(), path.clone());
-                if let Some(p) = self.pipeline() { p.stop_recording(); }
+                self.stop_recording();
                 self.record = Record::Ending { name, path };
                 self.show();
             }
@@ -810,7 +1009,9 @@ impl App {
         if !matches!(self.engine, Engine::On(_)) { return; }
         let name = self.name(0);
         let clips = self.clips_folder();
-        let path = names::free(&names::clip_file(&clips, &name, local_stamp(), self.settings.output.per_app_folders, "mp4"), None);
+        let Some(main) = self.pipeline().map(|p| p.want().screen.id.clone()) else { return };
+        let root = self.root(&clips, &main);
+        let path = names::free(&names::clip_file(&root, &name, local_stamp(), self.settings.output.per_app_folders, "mp4"), None);
         let meta = self.meta(&path, &name);
         let Some(p) = self.pipeline() else { return };
         if perf::free_bytes(&clips).is_some_and(|f| f < FULL) { self.record = Record::No; self.not_saved("toast.notSaved.disk"); return self.update(); }
@@ -819,6 +1020,8 @@ impl App {
             Ok(()) => {
                 info!("recording: started");
                 self.record = Record::On { name, path, since: now(), paused: false };
+                for s in &mut self.sides { s.records = false; }
+                self.record_sides();
                 let key = &self.settings.hotkeys.record;
                 toast::show(&text::t("toast.recordStarted"), &if key.is_empty() { String::new() } else { text::tf("toast.recordHint", &[&text::ltr(key)]) }, Icon::Saved);
             }
@@ -833,8 +1036,10 @@ impl App {
         let on = *paused;
         let Some(p) = self.pipeline() else { return };
         p.pause_recording(on);
+        for p in self.sides.iter().filter(|s| s.records).filter_map(Side::on) { p.pause_recording(on); }
         let d = p.recorder().map(|r| detail(r.seconds(), r.bytes())).unwrap_or_default();
         toast::show(&text::t(if on { "toast.recordPaused" } else { "toast.recordResumed" }), &d, Icon::Saved);
+        if !on { self.record_sides(); }
         self.show();
     }
     fn recorded(&mut self, d: Done) {
@@ -851,7 +1056,7 @@ impl App {
             Some(e) => { warn!("recording: {e}"); toast::show(&text::t("toast.recordSaved"), &text::t(reason(e)), Icon::Warning); }
             None => {
                 self.flash();
-                if self.settings.general.toast_on_save { self.toast_file(&text::t("toast.recordSaved"), &format!("{name}{}{}", if name.is_empty() { "" } else { " • " }, detail(d.seconds, d.bytes)), &d.path); }
+                if self.settings.general.toast_on_save { self.toast_file(&text::t("toast.recordSaved"), &name, &text::duration(d.seconds as u64), &d.path); }
                 if self.settings.general.sound_on_save { self.chime(chime::saved); }
             }
         }
@@ -864,10 +1069,14 @@ impl App {
     fn shot(&mut self, voice: bool) {
         let name = self.name(0);
         let clips = self.clips_folder();
-        let path = names::free(&names::clip_file(&clips, &name, local_stamp(), self.settings.output.per_app_folders, "png"), None);
-        let copy = self.pipeline().map(Pipeline::shot);
+        // With every screen recorded: of the one the user is on.
+        let front = self.games.now.as_ref().map_or_else(|| unsafe { GetForegroundWindow() }.0 as isize, |g| g.hwnd);
+        let on = if self.every_screen() { displays::pick("", Some(front)).filter(|s| self.settings.capture.takes(&s.id)).or_else(|| self.screen()) } else { self.screen() };
+        let root = on.as_ref().map_or(clips.clone(), |s| self.root(&clips, &s.id));
+        let path = names::free(&names::clip_file(&root, &name, local_stamp(), self.settings.output.per_app_folders, "png"), None);
+        let copy = self.pipeline().into_iter().chain(self.sides.iter().filter_map(Side::on)).find(|p| !self.every_screen() || on.as_ref().is_some_and(|s| s.id == p.want().screen.id)).map(Pipeline::shot);
         let window = if self.window_mode() { games::chosen_window(&self.settings.capture.apps, None).map(|a| a.hwnd) } else { None };
-        let (screen, bus) = (self.screen(), self.bus.clone());
+        let (screen, bus) = (on, self.bus.clone());
         spawn("Screenshot", move || {
             rune_win::com(true);
             unsafe { let _ = windows::Win32::System::Threading::SetThreadPriority(windows::Win32::System::Threading::GetCurrentThread(), windows::Win32::System::Threading::THREAD_PRIORITY_LOWEST); }
@@ -888,13 +1097,14 @@ impl App {
     fn shot_taken(&mut self, r: Result<PathBuf, String>, name: String, voice: bool) {
         match r {
             Ok(p) => {
-                info!("screenshot: {}", p.display());
+                info!("screenshot{}: {}", if voice { " by voice" } else { "" }, p.display());
                 self.keep(&p, &[], vec![]);
                 self.last_shot = Some(p.clone());
                 self.undo = Some(p.clone());
+                self.undo_more.clear();
                 self.flash();
                 if self.settings.general.sound_on_save { self.chime(chime::shot); }
-                if self.settings.general.toast_on_save { self.toast_file(&text::t("toast.shot"), &if voice { format!("{name} • {}", text::t("toast.byVoice")) } else { name }, &p); }
+                if self.settings.general.toast_on_save { self.toast_file(&text::t("toast.shot"), &name, "", &p); }
             }
             Err(e) => { warn!("screenshot: {e}"); toast::show(&text::t("toast.shotFailed"), "", Icon::Warning); }
         }
@@ -910,7 +1120,8 @@ impl App {
     }
     fn delete_last(&mut self) {
         let Some(p) = self.undo.take() else { return };
-        let files = library::files_of(&p);
+        let mut files = library::files_of(&p);
+        files.append(&mut self.undo_more);
         info!("deleted: {}", p.display());
         in_time(move || { rune_win::recycle(&files); });
         if self.last_clip.as_ref() == Some(&p) { self.last_clip = None; }
@@ -938,10 +1149,17 @@ impl App {
     fn apply_to_pipeline(&mut self) {
         let hears = self.hears();
         let s = self.settings.clone();
-        let new = match &mut self.engine { Engine::On(p) => p.apply(&s, hears), Engine::Busy => { self.again = true; false } Engine::Off => false };
+        // The main session's screen was turned off: another takes its place.
+        let moved = self.every_screen() && self.pipeline().is_some_and(|p| !self.settings.capture.takes(&p.want().screen.id)) && self.screen().is_some_and(|s| self.settings.capture.takes(&s.id));
+        let new = match &mut self.engine { Engine::On(p) => p.apply(&s, hears) || moved, Engine::Busy => { self.again = true; false } Engine::Off => false };
         if let Some(l) = &self.listener { l.configure(pipeline::sound_config(&s, true)); }
         self.settings_wait = new && matches!(self.record, Record::On { .. } | Record::Ending { .. });
         if new && !self.settings_wait { info!("settings: a new session"); self.build(true); }
+        else if !new && self.every_screen() {
+            let s = self.side_settings();
+            for x in &mut self.sides { if let SideState::On(p) = &mut x.state && p.apply(&s, false) { x.state = SideState::Off(0, String::new()); x.records = false; } }
+            self.look_at_screens();
+        }
     }
     fn typing(&mut self, on: bool) {
         if on { self.typing = true; self.hotkeys.clear(); self.timer_in(TYPED, 6000); } else if std::mem::take(&mut self.typing) { self.stop_timer(TYPED); self.keys(); }
@@ -980,7 +1198,8 @@ impl App {
         if self.stopped_pictures >= 3 { return Some((text::t("status.error"), "")); }
         if self.guard.behind_for(now(), 60 * SECOND) { return Some((text::t("status.behind"), "quality")); }
         let capture = |key: &str| Some((text::t(key), "capture"));
-        note.or_else(|| p.facts.notice.clone().map(|n| (n, "quality"))).or_else(|| if s.camera_silent.load(Relaxed) { capture("status.cameraBusy") } else { None }).or_else(|| match self.settings.capture.mode {
+        let side = self.sides.iter().find_map(|s| match &s.state { SideState::Off(_, e) if s.failures > 2 => Some((e.clone(), "quality")), _ => None });
+        note.or(side).or_else(|| p.facts.notice.clone().map(|n| (n, "quality"))).or_else(|| if s.camera_silent.load(Relaxed) { capture("status.cameraBusy") } else { None }).or_else(|| match self.settings.capture.mode {
             CaptureMode::Window if self.settings.capture.apps.is_empty() => capture("status.captureNoApp"),
             CaptureMode::Window if p.want().window.is_none() => capture("status.captureGone"),
             CaptureMode::Window if s.window_gone.load(Relaxed) => capture(if p.want().window.is_some_and(|h| unsafe { IsWindow(Some(HWND(h as _))) }.as_bool()) { "status.captureNoPicture" } else { "status.captureGone" }),

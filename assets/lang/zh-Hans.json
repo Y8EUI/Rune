@@ -85,6 +85,8 @@
   "status.spatialSound": "空间音效（Windows Sonic、Dolby Atmos 或 DTS）会去掉单个应用声音中的人声。请关闭空间音效，或录制电脑的全部声音",
   "mode.screen": "全屏",
   "mode.window": "应用",
+  "capture.everyScreen": "录制所有屏幕",
+  "capture.everyScreenTip": "每次保存都会为每个屏幕生成一个剪辑，放在以其名称命名的文件夹中",
   "capture.monitor": "显示器",
   "capture.fresh": "每次保存后重新开始",
   "capture.onDisk": "回放缓冲位置",

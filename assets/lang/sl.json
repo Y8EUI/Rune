@@ -85,6 +85,8 @@
   "status.spatialSound": "Prostorski zvok (Windows Sonic, Dolby Atmos ali DTS) iz zvoka ene aplikacije izpusti glasove. Izklopite ga ali snemajte ves zvok računalnika",
   "mode.screen": "Cel zaslon",
   "mode.window": "Aplikacije",
+  "capture.everyScreen": "Snemaj vse zaslone",
+  "capture.everyScreenTip": "Vsako shranjevanje naredi posnetek vsakega zaslona, v mapi z njegovim imenom",
   "capture.monitor": "Monitor",
   "capture.fresh": "Po shranjevanju začni znova",
   "capture.onDisk": "Mesto ponovitve",

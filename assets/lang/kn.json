@@ -85,6 +85,8 @@
   "status.spatialSound": "ಸ್ಪೇಷಿಯಲ್ ಸೌಂಡ್ (Windows Sonic, Dolby Atmos ಅಥವಾ DTS) ಒಂದೇ ಆ್ಯಪ್ ಶಬ್ದದಲ್ಲಿ ಮಾತುಗಳನ್ನು ಬಿಡುತ್ತದೆ. ಅದನ್ನು ಆಫ್ ಮಾಡಿ, ಅಥವಾ PC ಯ ಎಲ್ಲ ಶಬ್ದ ರೆಕಾರ್ಡ್ ಮಾಡಿ",
   "mode.screen": "ಪೂರ್ಣ ಪರದೆ",
   "mode.window": "ಆ್ಯಪ್‌ಗಳು",
+  "capture.everyScreen": "ಎಲ್ಲಾ ಪರದೆಗಳನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ",
+  "capture.everyScreenTip": "ಪ್ರತಿ ಉಳಿಸುವಿಕೆಯು ಪ್ರತಿ ಪರದೆಯ ಕ್ಲಿಪ್ ಅನ್ನು ಅದರ ಹೆಸರಿನ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಮಾಡುತ್ತದೆ",
   "capture.monitor": "ಮಾನಿಟರ್",
   "capture.fresh": "ಪ್ರತಿ ಉಳಿಕೆಯ ನಂತರ ಹೊಸದಾಗಿ",
   "capture.onDisk": "ರೀಪ್ಲೇ ಸ್ಥಳ",

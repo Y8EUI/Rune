@@ -9,7 +9,7 @@ static PLAYING: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 /// A clip was saved: the user's own sound (its volume is theirs), else Rune's. How long it lasts, in milliseconds.
 pub fn saved() -> u32 {
     let own = rune_core::paths::roaming().join("save-sound.wav");
-    play(&own, None).or_else(|| play(&rune_core::paths::asset("sounds/pop.wav"), Some(0.3))).unwrap_or(0)
+    play(&own, None).or_else(|| play(&rune_core::paths::asset("sounds/save.wav"), Some(0.16))).unwrap_or(0)
 }
 pub fn shot() -> u32 { play(&rune_core::paths::asset("sounds/camera.wav"), Some(0.25)).unwrap_or(0) }
 /// An achievement was unlocked.
@@ -59,6 +59,6 @@ mod tests {
         assert_eq!(prepare(&mut w, Some(0.5)), Some(0));
         assert_eq!(i16::from_le_bytes([w[44], w[45]]), 16383);
         assert_eq!(prepare(&mut b"RIFF".to_vec(), None), None);
-        for f in ["pop", "camera"] { assert!(prepare(&mut std::fs::read(format!("{}/../../assets/sounds/{f}.wav", env!("CARGO_MANIFEST_DIR"))).unwrap_or_default(), None).is_none_or(|ms| ms < 2000)); }
+        for f in ["save", "camera"] { assert!(prepare(&mut std::fs::read(format!("{}/../../assets/sounds/{f}.wav", env!("CARGO_MANIFEST_DIR"))).expect("its sound"), None).is_some_and(|ms| ms < 2000)); }
     }
 }

@@ -26,6 +26,9 @@ pub struct Note {
     seconds: u32,
     /// The folder of the last game (or chosen app), and when it was seen, in seconds since 1970.
     game: String,
+    /// The folder of the screen it was on, when each has one.
+    #[serde(default)]
+    screen: String,
     seen: i64,
 }
 fn unix(t: SystemTime) -> i64 { t.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64) }
@@ -37,14 +40,14 @@ struct State { written: Option<Note>, closed: bool }
 impl Notes {
     pub fn new(ring: &Path) -> Notes { Notes { file: ring.with_extension("note"), state: Default::default() } }
     /// `name`: the folder of what is recorded now. The work, if there is any, is for a thread that may wait for the drive.
-    pub fn now(&self, ring: &Ring, seconds: u32, name: &str) -> Option<Note> {
+    pub fn now(&self, ring: &Ring, seconds: u32, name: &str, screen: &str) -> Option<Note> {
         let tracks = ring.tracks();
         // The picture's track is not known before the first picture.
         if tracks.first().is_none_or(|t| t.config.is_empty()) { return None; }
         let s = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let old = s.written.as_ref();
         let (game, seen) = if name != names::DESKTOP { (name.to_string(), unix(SystemTime::now())) } else { old.map_or((String::new(), 0), |n| (n.game.clone(), n.seen)) };
-        let new = Note { secret: ring.secret(), tracks, seconds, game, seen };
+        let new = Note { secret: ring.secret(), tracks, seconds, game, screen: screen.into(), seen };
         if s.closed || old.is_some_and(|o| new.seen - o.seen < AGAIN && *o == Note { seen: o.seen, ..new.clone() }) { None } else { Some(new) }
     }
     pub fn write(&self, note: Note) {
@@ -122,7 +125,7 @@ impl Left {
         let start = snapshot.start().max(end - last);
         if end - start < SECOND { return Err(io::Error::other("it is too short")); }
         if crate::perf::free_bytes(clips).is_some_and(|f| f < snapshot.bytes() + (64 << 20)) { return Err(io::ErrorKind::StorageFull.into()); }
-        let path = names::free(&names::clip_file(clips, &name, rune_win::local(unix(self.stopped) * 1000), per_app, "mp4"), None);
+        let path = names::free(&names::clip_file(&clips.join(&note.screen), &name, rune_win::local(unix(self.stopped) * 1000), per_app, "mp4"), None);
         let meta = FileMeta { title: path.file_stem().unwrap_or_default().to_string_lossy().into_owned(), game: name.clone(), created_unix: unix(self.stopped), marks: vec![] };
         let bytes = whole(&path, ring.tracks(), meta, Some((start, end)), |m| snapshot.read(&mut |p| m.write(&p)))?;
         // Lists sort by it: it belongs where it was played.
@@ -154,9 +157,9 @@ mod tests {
             // As slow as the drive is: what waits for it is lost in a crash.
             while r.waiting() > 0 { std::thread::sleep(Duration::from_millis(5)); }
         }
-        let note = notes.now(&r, 5, game).unwrap();
+        let note = notes.now(&r, 5, game, "").unwrap();
         notes.write(note);
-        assert!(notes.now(&r, 5, game).is_none() && notes.now(&r, 5, names::DESKTOP).is_none(), "nothing new");
+        assert!(notes.now(&r, 5, game, "").is_none() && notes.now(&r, 5, names::DESKTOP, "").is_none(), "nothing new");
         assert!(take_in(dir).is_empty(), "it runs");
         // What a dead process holds goes, its files do not.
         store::ABANDON.store(true, std::sync::atomic::Ordering::Relaxed);

@@ -85,6 +85,8 @@
   "status.spatialSound": "Âm thanh không gian (Windows Sonic, Dolby Atmos hoặc DTS) làm mất giọng nói trong âm thanh của riêng một ứng dụng. Hãy tắt nó, hoặc ghi toàn bộ âm thanh máy",
   "mode.screen": "Toàn màn hình",
   "mode.window": "Ứng dụng",
+  "capture.everyScreen": "Quay mọi màn hình",
+  "capture.everyScreenTip": "Mỗi lần lưu tạo một clip cho từng màn hình, trong thư mục mang tên màn hình đó",
   "capture.monitor": "Màn hình",
   "capture.fresh": "Bắt đầu mới sau mỗi lần lưu",
   "capture.onDisk": "Nơi giữ bản phát lại",

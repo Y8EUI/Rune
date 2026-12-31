@@ -85,6 +85,8 @@
   "status.spatialSound": "Sautin sararin samaniya (Windows Sonic, Dolby Atmos ko DTS) yana cire muryoyi daga sautin manhaja ɗaya. Kashe shi, ko naɗa dukan sautin kwamfuta",
   "mode.screen": "Cikakken allo",
   "mode.window": "Manhajoji",
+  "capture.everyScreen": "Yi rikodin duk allon fuska",
+  "capture.everyScreenTip": "Kowace ajiya tana yin bidiyon kowane allo, a cikin babban fayil mai sunansa",
   "capture.monitor": "Allo",
   "capture.fresh": "Fara sabo bayan kowace ajiya",
   "capture.onDisk": "Wurin maimaici",

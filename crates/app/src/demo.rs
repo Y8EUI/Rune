@@ -57,6 +57,7 @@ fn clips() -> Vec<Item> {
         let ago = match n { 0..=6 => n as i64 * 47, 7..=13 => 1500 + n as i64 * 31, _ => 1440 * (n as i64 / 6) + 90 * (n as i64 % 6) };
         let game = games[(n * 7 / 3) % games.len()];
         Item {
+            screen: None,
             path: PathBuf::from(format!(r"C:\demo\{n}.{}", if picture { "png" } else { "mp4" })), title: if n == 3 { "Last round, two seconds left".into() } else { game.into() }, game: game.into(), time: now - ago * 60_000,
             size: if picture { 1_900_000 + n as u64 * 90_000 } else { (20 + n as u64 * 13 % 190) << 20 }, kind: if picture { Kind::Picture } else { Kind::Video }, seconds: (!picture).then_some([75.0, 45.0, 30.0, 300.0, 18.0][n % 5]),
             starred: n % 7 == 1, marks: if n % 4 == 1 { vec![9.0, 21.0, 33.0] } else { vec![] }, camera: None, local: n != 11,

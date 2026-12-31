@@ -85,6 +85,8 @@
   "status.spatialSound": "අවකාශීය හඬ (Windows Sonic, Dolby Atmos හෝ DTS) තනි යෙදුමක හඬින් කටහඬ අත්හරී. එය අක්‍රිය කරන්න, නැතහොත් PC හි සියලු හඬ පටිගත කරන්න",
   "mode.screen": "සම්පූර්ණ තිරය",
   "mode.window": "යෙදුම්",
+  "capture.everyScreen": "සියලු තිර පටිගත කරන්න",
+  "capture.everyScreenTip": "සෑම සුරැකීමක්ම එක් එක් තිරයේ ක්ලිපයක් එහි නම ඇති ෆෝල්ඩරයක සාදයි",
   "capture.monitor": "මොනිටරය",
   "capture.fresh": "සෑම සුරැකීමකටම පසු අලුතින් අරඹන්න",
   "capture.onDisk": "රිප්ලේ ස්ථානය",

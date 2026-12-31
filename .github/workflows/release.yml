@@ -17,7 +17,7 @@ jobs:
         run: tools/check-release.sh "$GITHUB_REF_NAME"
       # All its files are there before it is public: it can be made unchangeable from then on.
       - run: |
-          gh release create "$GITHUB_REF_NAME" release/out/Rune-Setup.exe release/out/Rune-Update.json release/out/Rune-Update.json.minisig --draft --title "Rune ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --verify-tag
+          gh release create "$GITHUB_REF_NAME" release/out/Rune-Setup.exe --draft --title "Rune ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --verify-tag
           gh release edit "$GITHUB_REF_NAME" --draft=false --latest
         env:
           GH_TOKEN: ${{ github.token }}

@@ -85,6 +85,8 @@
   "status.spatialSound": "Erdvinis garsas (Windows Sonic, Dolby Atmos ar DTS) neįtraukia balsų į vienos programos garsą. Išjunkite jį arba įrašykite visą kompiuterio garsą",
   "mode.screen": "Visas ekranas",
   "mode.window": "Programos",
+  "capture.everyScreen": "Įrašyti visus ekranus",
+  "capture.everyScreenTip": "Kiekvienas išsaugojimas sukuria kiekvieno ekrano klipą aplanke jo vardu",
   "capture.monitor": "Monitorius",
   "capture.fresh": "Po išsaugojimo pradėti iš naujo",
   "capture.onDisk": "Pakartojimo vieta",

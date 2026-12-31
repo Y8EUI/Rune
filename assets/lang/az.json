@@ -85,6 +85,8 @@
   "status.spatialSound": "Fəza səsi (Windows Sonic, Dolby Atmos və ya DTS) tək tətbiqin səsində danışıqları kənarda qoyur. Onu söndürün və ya bütün kompüter səsini yazın",
   "mode.screen": "Tam ekran",
   "mode.window": "Tətbiqlər",
+  "capture.everyScreen": "Bütün ekranları yaz",
+  "capture.everyScreenTip": "Hər yadda saxlama hər ekranın klipini öz adındakı qovluğa yazır",
   "capture.monitor": "Monitor",
   "capture.fresh": "Hər saxlamadan sonra sıfırdan başla",
   "capture.onDisk": "Təkrarın yeri",

@@ -44,7 +44,8 @@ pub fn all() -> Vec<Screen> {
     let mut found: Vec<HMONITOR> = vec![];
     unsafe { let _ = EnumDisplayMonitors(None, None, Some(each), LPARAM(&mut found as *mut _ as isize)); }
     let targets = targets();
-    found.into_iter().filter_map(|m| {
+    #[allow(unused_mut)]
+    let mut all: Vec<Screen> = found.into_iter().filter_map(|m| {
         let mut i = MONITORINFOEXW::default();
         i.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
         if !unsafe { GetMonitorInfoW(m, &mut i.monitorInfo) }.as_bool() { return None; }
@@ -58,7 +59,11 @@ pub fn all() -> Vec<Screen> {
         });
         Some(Screen { monitor: m.0 as isize, rect: (r.left, r.top, r.right, r.bottom), hz: mode.dmDisplayFrequency, primary: i.monitorInfo.dwFlags & 1 != 0,
             id: if t.id.is_empty() { device.clone() } else { t.id }, name: if t.name.is_empty() { device.clone() } else { t.name }, device, ..t })
-    }).collect()
+    }).collect();
+    // A development run's other screens: the same one under other names.
+    #[cfg(debug_assertions)]
+    if let Ok(names) = std::env::var("RUNE_SCREENS") && let Some(s) = all.first().cloned() { all.extend(names.split(',').filter(|n| !n.is_empty()).map(|n| Screen { id: n.into(), name: n.into(), primary: false, ..s.clone() })); }
+    all
 }
 
 /// By GDI device: the path, the maker's name, HDR and its white, the panel.

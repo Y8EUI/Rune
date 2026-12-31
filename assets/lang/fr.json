@@ -85,6 +85,8 @@
   "status.spatialSound": "Le son spatial (Windows Sonic, Dolby Atmos ou DTS) retire les voix du son d’une seule application. Désactive-le ou enregistre tout le son du PC",
   "mode.screen": "Plein écran",
   "mode.window": "Applications",
+  "capture.everyScreen": "Enregistrer tous les écrans",
+  "capture.everyScreenTip": "Chaque sauvegarde crée un clip de chaque écran, dans un dossier à son nom",
   "capture.monitor": "Écran",
   "capture.fresh": "Repartir de zéro après chaque sauvegarde",
   "capture.onDisk": "Emplacement du replay",

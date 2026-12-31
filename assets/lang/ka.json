@@ -85,6 +85,8 @@
   "status.spatialSound": "სივრცითი ხმა (Windows Sonic, Dolby Atmos ან DTS) ცალკე აპის ხმიდან საუბარს ტოვებს. გამორთეთ ან ჩაწერეთ კომპიუტერის მთელი ხმა",
   "mode.screen": "მთელი ეკრანი",
   "mode.window": "აპები",
+  "capture.everyScreen": "ყველა ეკრანის ჩაწერა",
+  "capture.everyScreenTip": "ყოველი შენახვა ქმნის თითოეული ეკრანის კლიპს, მისი სახელის საქაღალდეში",
   "capture.monitor": "მონიტორი",
   "capture.fresh": "ყოველი შენახვის შემდეგ თავიდან",
   "capture.onDisk": "გამეორების ადგილი",

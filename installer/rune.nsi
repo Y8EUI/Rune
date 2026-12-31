@@ -29,6 +29,10 @@ VIProductVersion "${VERSION}.0"
 VIAddVersionKey ProductName "Rune"
 VIAddVersionKey FileDescription "Rune Setup"
 VIAddVersionKey FileVersion "${VERSION}"
+VIAddVersionKey ProductVersion "${VERSION}"
+VIAddVersionKey CompanyName "Rune"
+VIAddVersionKey OriginalFilename "Rune-Setup.exe"
+VIAddVersionKey Comments "Free and open source: https://github.com/Y8EUI/Rune"
 VIAddVersionKey LegalCopyright "GPL-2.0-or-later"
 
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuneRecorder"
@@ -313,6 +317,7 @@ Section "$(SecMain)" Main
   WriteRegStr HKCU "${UNINST}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINST}" "DisplayIcon" "$INSTDIR\RuneStudio.exe"
   WriteRegStr HKCU "${UNINST}" "Publisher" "Rune"
+  WriteRegStr HKCU "${UNINST}" "URLInfoAbout" "https://github.com/Y8EUI/Rune"
   WriteRegStr HKCU "${UNINST}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINST}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegStr HKCU "${UNINST}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'

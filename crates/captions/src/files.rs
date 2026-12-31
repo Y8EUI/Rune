@@ -18,7 +18,7 @@ pub enum Part {
 /// All of it lies in a release of Rune's own (`.github/workflows/captions.yml` put it there), its bytes as their makers released them.
 /// `pieces`: a file longer than GitHub takes (2 GB) lies there cut, "<file>.0" and so on, each this long but the last.
 struct Source { file: &'static str, bytes: u64, sha256: &'static str, pieces: Option<u64> }
-const PLACE: &str = "https://github.com/LORDSL360/Rune/releases/download/captions-1/";
+const PLACE: &str = "https://github.com/Y8EUI/Rune/releases/download/captions-1/";
 const PIECE: u64 = 1_600_000_000;
 const ENGINE: Source = Source {
     file: "rune-captions-engine-0.8.55.zip",

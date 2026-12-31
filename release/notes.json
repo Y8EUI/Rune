@@ -1,23 +1,39 @@
 {
   "en": [
     {
+      "title": "New",
+      "icon": "sparkle",
+      "lines": [
+        "Record all screens: turn it on under Capture, and pick your screens, and each save makes a clip of every one, in a folder with its name. With a folder for each game, that one is inside it",
+        "Recordings do the same, and a screenshot is of the screen you are on"
+      ]
+    },
+    {
       "title": "Better",
       "icon": "lightning",
       "lines": [
-        "Recording takes half as much of an NVIDIA card's video encoder at the same quality: from 29% to 14% on our test PC, in H.264 at 1440p and 60 FPS",
-        "H.264 and HEVC clips come out about a tenth larger in exchange",
-        "With a bitrate of your own nothing changes"
+        "A saved clip shows itself: its picture at the top right, in a frame of light",
+        "A sound of Rune's own when a clip is saved, soft and quiet",
+        "Your clips go to a folder called Rune"
       ]
     }
   ],
   "ar": [
     {
+      "title": "جديد",
+      "icon": "sparkle",
+      "lines": [
+        "تسجيل كل الشاشات: فعله من صفحة الالتقاط واختر شاشاتك، وكل حفظ يعطيك مقطعا لكل شاشة في مجلد باسمها، وإن كان لكل لعبة مجلد فهو داخله",
+        "والتسجيل الكامل كذلك، ولقطة الشاشة تكون للشاشة التي أنت عليها"
+      ]
+    },
+    {
       "title": "أفضل",
       "icon": "lightning",
       "lines": [
-        "التسجيل يشغل نصف ما كان يشغله من مرمز الفيديو في بطاقات NVIDIA وبالجودة نفسها: من 29% إلى 14% على جهاز التجربة، بترميز H.264 ودقة 1440p و60 إطارا",
-        "في المقابل تكبر مقاطع H.264 وHEVC نحو العشر",
-        "إن اخترت معدل بت خاصا بك فلا يتغير شيء"
+        "إشعار الحفظ صار صورة المقطع نفسه أعلى يمين الشاشة، بإطار ذهبي",
+        "صوت خاص برون عند حفظ المقطع، هادئ وناعم",
+        "مقاطعك في مجلد اسمه Rune"
       ]
     }
   ]

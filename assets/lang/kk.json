@@ -85,6 +85,8 @@
   "status.spatialSound": "Кеңістіктік дыбыс (Windows Sonic, Dolby Atmos не DTS) бір қолданба дыбысында сөздерді қалдырып кетеді. Оны өшіріңіз немесе компьютердің бүкіл дыбысын жазыңыз",
   "mode.screen": "Толық экран",
   "mode.window": "Қолданбалар",
+  "capture.everyScreen": "Барлық экранды жазу",
+  "capture.everyScreenTip": "Әр сақтау әр экранның клипін оның атымен аталған қалтаға жасайды",
   "capture.monitor": "Монитор",
   "capture.fresh": "Әр сақтаудан кейін басынан бастау",
   "capture.onDisk": "Қайталау орны",

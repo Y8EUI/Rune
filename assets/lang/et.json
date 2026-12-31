@@ -85,6 +85,8 @@
   "status.spatialSound": "Ruumiline heli (Windows Sonic, Dolby Atmos või DTS) jätab ühe rakenduse helist hääled välja. Lülita see välja või salvesta kogu arvuti heli",
   "mode.screen": "Kogu ekraan",
   "mode.window": "Rakendused",
+  "capture.everyScreen": "Salvesta kõik ekraanid",
+  "capture.everyScreenTip": "Iga salvestus teeb igast ekraanist klipi, selle nimega kausta",
   "capture.monitor": "Monitor",
   "capture.fresh": "Alusta pärast salvestamist otsast",
   "capture.onDisk": "Korduse asukoht",

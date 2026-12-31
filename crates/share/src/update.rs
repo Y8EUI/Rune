@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const INSTALLER: &str = "Rune-Setup.exe";
-/// Beside the installer in a release: what it is, and the signature of that.
+/// In the source under a release's tag, not beside the installer: what it is, and the signature of that.
 pub const MANIFEST: &str = "Rune-Update.json";
 pub const SIGNATURE: &str = "Rune-Update.json.minisig";
 /// The public halves of the keys that may sign: the one in use, and the one kept aside for when that is lost or stolen.
@@ -101,6 +101,15 @@ fn site() -> String {
     if let Ok(s) = std::env::var("RUNE_UPDATE_SITE") { return s; }
     "https://github.com".into()
 }
+/// Where a tag's own files are read.
+fn signed(tag: &str) -> Option<[String; 2]> {
+    if tag.is_empty() || !tag.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-')) || tag.contains("..") { return None; }
+    #[allow(unused_mut)]
+    let mut site = String::from("https://raw.githubusercontent.com");
+    #[cfg(debug_assertions)]
+    if let Ok(s) = std::env::var("RUNE_UPDATE_SITE") { site = s; }
+    Some([MANIFEST, SIGNATURE].map(|n| format!("{site}/{}/{tag}/release/out/{n}", info::UPDATE_REPO)))
+}
 fn api() -> String {
     #[cfg(debug_assertions)]
     if let Ok(s) = std::env::var("RUNE_UPDATE_SITE") { return s; }
@@ -123,17 +132,14 @@ pub fn known() -> Option<Update> { Kept::read().found?.update(info::VERSION) }
 
 pub use rune_core::info::newer;
 
-/// The addresses of a newer release's manifest and signature, as GitHub's API tells them; None: not newer, or a release without them.
+/// The addresses of a newer release's manifest and signature; None: not newer, or a release without its installer.
 fn read_release(v: &Value, current: &str) -> Option<[String; 2]> {
     let version = v["tag_name"].as_str()?;
     if v["draft"] == true || v["prerelease"] == true || !newer(version, current) { return None; }
     let assets = v["assets"].as_array()?;
-    let url = |n: &str| {
-        let a = assets.iter().find(|a| a["name"].as_str() == Some(n))?;
-        a["browser_download_url"].as_str().filter(|u| u.starts_with(&releases()) && !u.contains("..")).map(String::from)
-    };
-    url(INSTALLER)?;
-    Some([url(MANIFEST)?, url(SIGNATURE)?])
+    let setup = assets.iter().find(|a| a["name"].as_str() == Some(INSTALLER))?;
+    setup["browser_download_url"].as_str().filter(|u| u.starts_with(&releases()) && !u.contains(".."))?;
+    signed(version)
 }
 fn is_sha(s: &str) -> bool { s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit()) }
 
@@ -256,11 +262,11 @@ mod tests {
     #[test]
     fn a_release_is_read() {
         let base = format!("https://github.com/{}/releases/download/v9.0.0/", info::UPDATE_REPO);
-        let assets = |base: &str| -> Vec<Value> { [INSTALLER, MANIFEST, SIGNATURE].iter().map(|n| json!({ "name": n, "browser_download_url": format!("{base}{n}") })).collect() };
+        let assets = |base: &str| -> Vec<Value> { vec![json!({ "name": INSTALLER, "browser_download_url": format!("{base}{INSTALLER}") })] };
         let make = |base: &str| json!({ "tag_name": "v9.0.0", "assets": assets(base) });
-        assert_eq!(read_release(&make(&base), "2.0.0").unwrap(), [format!("{base}{MANIFEST}"), format!("{base}{SIGNATURE}")]);
+        assert_eq!(read_release(&make(&base), "2.0.0").unwrap(), [MANIFEST, SIGNATURE].map(|n| format!("https://raw.githubusercontent.com/{}/v9.0.0/release/out/{n}", info::UPDATE_REPO)));
         assert!(read_release(&make(&base), "9.0.0").is_none() && read_release(&make("https://evil.com/"), "2.0.0").is_none(), "another place's file");
-        for bad in [Value::Null, json!([]), json!({ "tag_name": 3 }), json!({ "tag_name": "v9.0.0", "assets": [{ "name": "Rune-Setup.exe" }] })] { assert!(read_release(&bad, "2.0.0").is_none()); }
+        for bad in [Value::Null, json!([]), json!({ "tag_name": 3 }), json!({ "tag_name": "v9.0.0", "assets": [{ "name": "Rune-Setup.exe" }] }), json!({ "tag_name": "v9.0.0/../../x", "assets": assets(&base) })] { assert!(read_release(&bad, "2.0.0").is_none()); }
     }
     #[test]
     fn only_a_signed_word_counts() {

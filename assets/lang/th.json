@@ -85,6 +85,8 @@
   "status.spatialSound": "เสียงรอบทิศทาง (Windows Sonic, Dolby Atmos หรือ DTS) ทำให้เสียงพูดหายจากเสียงของแอปเดียว ปิดมัน หรืออัดเสียงทั้งหมดของพีซี",
   "mode.screen": "เต็มจอ",
   "mode.window": "แอป",
+  "capture.everyScreen": "บันทึกทุกหน้าจอ",
+  "capture.everyScreenTip": "ทุกครั้งที่บันทึกจะได้คลิปของแต่ละหน้าจอ ในโฟลเดอร์ชื่อของหน้าจอนั้น",
   "capture.monitor": "จอภาพ",
   "capture.fresh": "เริ่มใหม่หลังบันทึกทุกครั้ง",
   "capture.onDisk": "ที่เก็บรีเพลย์",

@@ -85,6 +85,8 @@
   "status.spatialSound": "L’audio spaziale (Windows Sonic, Dolby Atmos o DTS) esclude le voci dall’audio di una singola app. Disattivalo o registra tutto l’audio del PC",
   "mode.screen": "Schermo intero",
   "mode.window": "App",
+  "capture.everyScreen": "Registra tutti gli schermi",
+  "capture.everyScreenTip": "Ogni salvataggio crea una clip di ogni schermo, in una cartella con il suo nome",
   "capture.monitor": "Monitor",
   "capture.fresh": "Ricomincia dopo ogni salvataggio",
   "capture.onDisk": "Dove tenere il replay",

@@ -85,6 +85,8 @@
   "status.spatialSound": "空間オーディオ(Windows Sonic、Dolby Atmos、DTS)を使うと、アプリ単体の音声から声が抜けます。オフにするか、PCの全音声を録音してください",
   "mode.screen": "全画面",
   "mode.window": "アプリ",
+  "capture.everyScreen": "すべての画面を録画",
+  "capture.everyScreenTip": "保存するたびに、画面ごとのクリップがその名前のフォルダーに作られます",
   "capture.monitor": "モニター",
   "capture.fresh": "保存のたびに最初から録画",
   "capture.onDisk": "リプレイの保存場所",

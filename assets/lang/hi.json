@@ -85,6 +85,8 @@
   "status.spatialSound": "स्पेशल साउंड (Windows Sonic, Dolby Atmos या DTS) में किसी एक ऐप की आवाज़ से बोलने वालों की आवाज़ छूट जाती है। इसे बंद करें, या PC की सारी आवाज़ रिकॉर्ड करें",
   "mode.screen": "पूरी स्क्रीन",
   "mode.window": "ऐप",
+  "capture.everyScreen": "सभी स्क्रीन रिकॉर्ड करें",
+  "capture.everyScreenTip": "हर बार सहेजने पर हर स्क्रीन की क्लिप उसके नाम वाले फ़ोल्डर में बनती है",
   "capture.monitor": "मॉनिटर",
   "capture.fresh": "हर बार सहेजने के बाद नए सिरे से",
   "capture.onDisk": "रीप्ले की जगह",

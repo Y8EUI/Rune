@@ -85,6 +85,8 @@
   "status.spatialSound": "Просторовий звук (Windows Sonic, Dolby Atmos чи DTS) прибирає голоси зі звуку окремої програми. Вимкніть його або записуйте весь звук ПК",
   "mode.screen": "Весь екран",
   "mode.window": "Програми",
+  "capture.everyScreen": "Записувати всі екрани",
+  "capture.everyScreenTip": "Кожне збереження створює кліп кожного екрана в папці з його назвою",
   "capture.monitor": "Монітор",
   "capture.fresh": "Заново після кожного збереження",
   "capture.onDisk": "Де тримати повтор",

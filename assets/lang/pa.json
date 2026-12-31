@@ -85,6 +85,8 @@
   "status.spatialSound": "ਸਪੇਸ਼ੀਅਲ ਸਾਊਂਡ (Windows Sonic, Dolby Atmos ਜਾਂ DTS) ਇੱਕ ਐਪ ਦੀ ਆਵਾਜ਼ ਵਿੱਚੋਂ ਬੋਲ ਛੱਡ ਦਿੰਦਾ ਹੈ। ਇਸਨੂੰ ਬੰਦ ਕਰੋ, ਜਾਂ PC ਦੀ ਸਾਰੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ",
   "mode.screen": "ਪੂਰੀ ਸਕ੍ਰੀਨ",
   "mode.window": "ਐਪਾਂ",
+  "capture.everyScreen": "ਸਾਰੀਆਂ ਸਕ੍ਰੀਨਾਂ ਰਿਕਾਰਡ ਕਰੋ",
+  "capture.everyScreenTip": "ਹਰ ਸੇਵ ਹਰ ਸਕ੍ਰੀਨ ਦੀ ਕਲਿੱਪ ਉਸਦੇ ਨਾਮ ਵਾਲੇ ਫੋਲਡਰ ਵਿੱਚ ਬਣਾਉਂਦੀ ਹੈ",
   "capture.monitor": "ਮਾਨੀਟਰ",
   "capture.fresh": "ਹਰ ਸੇਵ ਮਗਰੋਂ ਨਵੇਂ ਸਿਰੇ ਤੋਂ",
   "capture.onDisk": "ਰੀਪਲੇਅ ਦੀ ਥਾਂ",

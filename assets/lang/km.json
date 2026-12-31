@@ -85,6 +85,8 @@
   "status.spatialSound": "សំឡេងជុំទិស (Windows Sonic, Dolby Atmos ឬ DTS) ធ្វើឲ្យបាត់សំឡេងនិយាយពីកម្មវិធីតែមួយ។ បិទវា ឬថតសំឡេងកុំព្យូទ័រទាំងអស់",
   "mode.screen": "ពេញអេក្រង់",
   "mode.window": "កម្មវិធី",
+  "capture.everyScreen": "ថតអេក្រង់ទាំងអស់",
+  "capture.everyScreenTip": "រាល់ការរក្សាទុកបង្កើតឃ្លីបនៃអេក្រង់នីមួយៗ ក្នុងថតដែលមានឈ្មោះរបស់វា",
   "capture.monitor": "ម៉ូនីទ័រ",
   "capture.fresh": "ចាប់ផ្ដើមថ្មីបន្ទាប់ពីរក្សាទុករាល់ដង",
   "capture.onDisk": "ទីតាំងការចាក់ឡើងវិញ",

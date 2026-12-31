@@ -36,8 +36,8 @@ impl CapturePage {
             });
             ui.divider();
             if ctx.settings.capture.mode == CaptureMode::Screen {
-                changed |= monitor(ui, ctx);
-                ui.divider();
+                if !ctx.settings.capture.every_screen { changed |= monitor(ui, ctx); ui.divider(); }
+                changed |= every_screen(ui, ctx);
                 changed |= ui.setting_toggle(&t("general.onlyGames"), "", &mut ctx.settings.general.only_when_gaming).changed;
             } else {
                 changed |= self.apps(ui, ctx);
@@ -88,6 +88,31 @@ impl CapturePage {
 /// Windows 10 draws a yellow frame around a captured window; 11 takes it off when asked.
 fn frame_shown() -> bool { rune_win::build().is_some_and(|b| b < 22000) }
 
+/// Offered where there is more than one: which screens, and the folder of each one's clips.
+fn every_screen(ui: &mut Ui, ctx: &mut Ctx) -> bool {
+    let all = caps(ctx).map(|c| c.monitors.clone()).unwrap_or_default();
+    if all.len() < 2 && !ctx.settings.capture.every_screen { return false; }
+    let mut changed = ui.setting_toggle(&t("capture.everyScreen"), &t("capture.everyScreenTip"), &mut ctx.settings.capture.every_screen).changed;
+    if ctx.settings.capture.every_screen {
+        let root = ctx.settings.clips();
+        let folders = rune_core::names::screen_folders(&all.iter().map(|m| (m.id.as_str(), m.name.as_str())).collect::<Vec<_>>());
+        let c = &mut ctx.settings.capture;
+        // One at least stays on.
+        let alone = all.iter().filter(|m| c.takes(&m.id)).count() < 2;
+        ui.col(lay().pads(22.0, 0.0, 0.0, 0.0), |ui| for (m, folder) in all.iter().zip(folders) {
+            let mut on = c.takes(&m.id);
+            let words = format!("{} · {}×{} · {} Hz", root.join(&folder).display(), m.width, m.height, m.hz);
+            if ui.key(&m.id, |ui| ui.setting_toggle(&ltr(&folder), &ltr(&words), &mut on)).changed && (on || !alone) {
+                c.screens_off.retain(|s| !s.eq_ignore_ascii_case(&m.id));
+                if !on { c.screens_off.push(m.id.clone()); }
+                changed = true;
+            }
+        });
+        ui.space(8.0);
+    }
+    ui.divider();
+    changed
+}
 fn monitor(ui: &mut Ui, ctx: &mut Ctx) -> bool {
     let mut items = vec![(String::new(), t("capture.monitorAuto"), t("capture.monitorAutoTip"))];
     for m in caps(ctx).map(|c| c.monitors.as_slice()).unwrap_or_default() {

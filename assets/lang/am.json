@@ -85,6 +85,8 @@
   "status.spatialSound": "የቦታ ድምጽ (Windows Sonic፣ Dolby Atmos ወይም DTS) ከአንድ መተግበሪያ ድምጽ ውስጥ ንግግርን ያስቀራል። አጥፋው፣ ወይም የPCውን ድምጽ ሁሉ ቅረጽ",
   "mode.screen": "ሙሉ ማያ ገጽ",
   "mode.window": "መተግበሪያዎች",
+  "capture.everyScreen": "ሁሉንም ማያ ገጾች ቅረጽ",
+  "capture.everyScreenTip": "እያንዳንዱ ማስቀመጥ ከእያንዳንዱ ማያ ገጽ ቅንጥብ ይሠራል፣ በስሙ በተሰየመ አቃፊ ውስጥ",
   "capture.monitor": "ሞኒተር",
   "capture.fresh": "ከእያንዳንዱ ማስቀመጥ በኋላ አዲስ ጀምር",
   "capture.onDisk": "የድጋሚ ማጫወት ቦታ",

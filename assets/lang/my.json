@@ -85,6 +85,8 @@
   "status.spatialSound": "Spatial sound (Windows Sonic၊ Dolby Atmos သို့မဟုတ် DTS) က အက်ပ်တစ်ခုတည်း၏ အသံမှ စကားသံများကို ဖယ်ထုတ်သည်။ ပိတ်ပါ သို့မဟုတ် ကွန်ပျူတာအသံအားလုံး ဖမ်းပါ",
   "mode.screen": "ဖန်သားပြင်အပြည့်",
   "mode.window": "အက်ပ်များ",
+  "capture.everyScreen": "မျက်နှာပြင်အားလုံးကို ရိုက်ကူးရန်",
+  "capture.everyScreenTip": "သိမ်းတိုင်း မျက်နှာပြင်တစ်ခုစီ၏ ကလစ်ကို ၎င်းအမည်ဖြင့် ဖိုင်တွဲထဲတွင် ပြုလုပ်သည်",
   "capture.monitor": "မော်နီတာ",
   "capture.fresh": "သိမ်းပြီးတိုင်း အသစ်ပြန်စရန်",
   "capture.onDisk": "ပြန်ကြည့်ဒေတာ နေရာ",

@@ -85,6 +85,8 @@
   "status.spatialSound": "Spatial sound (Windows Sonic, Dolby Atmos or DTS) leaves voices out of a single app's sound. Turn it off, or record all PC sound",
   "mode.screen": "Full screen",
   "mode.window": "Apps",
+  "capture.everyScreen": "Record all screens",
+  "capture.everyScreenTip": "Each save makes a clip of each screen you pick, in a folder with its name",
   "capture.monitor": "Monitor",
   "capture.fresh": "Start fresh after each save",
   "capture.onDisk": "Replay location",

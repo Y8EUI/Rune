@@ -85,6 +85,8 @@
   "status.spatialSound": "Садои фазоӣ (Windows Sonic, Dolby Atmos ё DTS) овозҳоро аз садои як барнома берун мегузорад. Онро хомӯш кунед ё тамоми садои компютерро сабт кунед",
   "mode.screen": "Тамоми экран",
   "mode.window": "Барномаҳо",
+  "capture.everyScreen": "Сабти ҳамаи экранҳо",
+  "capture.everyScreenTip": "Ҳар нигоҳдорӣ клипи ҳар экранро дар ҷузвдони бо номи он месозад",
   "capture.monitor": "Монитор",
   "capture.fresh": "Пас аз ҳар нигоҳдорӣ аз нав оғоз кардан",
   "capture.onDisk": "Ҷойи такрор",

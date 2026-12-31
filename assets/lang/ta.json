@@ -85,6 +85,8 @@
   "status.spatialSound": "ஸ்பேஷியல் ஒலி (Windows Sonic, Dolby Atmos, DTS) தனி ஆப் ஒலியில் குரல்களை விடுகிறது. அதை அணையுங்கள் அல்லது PC ஒலி முழுவதையும் பதியுங்கள்",
   "mode.screen": "முழுத் திரை",
   "mode.window": "ஆப்ஸ்",
+  "capture.everyScreen": "எல்லா திரைகளையும் பதிவு செய்",
+  "capture.everyScreenTip": "ஒவ்வொரு சேமிப்பும் ஒவ்வொரு திரையின் கிளிப்பை அதன் பெயருள்ள கோப்புறையில் உருவாக்கும்",
   "capture.monitor": "மானிட்டர்",
   "capture.fresh": "சேமித்தபின் புதிதாகத் தொடங்கு",
   "capture.onDisk": "ரீப்ளே இருப்பிடம்",

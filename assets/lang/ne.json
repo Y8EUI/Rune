@@ -85,6 +85,8 @@
   "status.spatialSound": "स्पेसियल साउन्ड (Windows Sonic, Dolby Atmos वा DTS) ले एउटै एपको आवाजबाट बोलीहरू छुटाउँछ। यसलाई बन्द गर्नुहोस्, वा PC को सबै आवाज रेकर्ड गर्नुहोस्",
   "mode.screen": "पूरा स्क्रिन",
   "mode.window": "एपहरू",
+  "capture.everyScreen": "सबै स्क्रिन रेकर्ड गर्नुहोस्",
+  "capture.everyScreenTip": "हरेक सेभले हरेक स्क्रिनको क्लिप त्यसको नामको फोल्डरमा बनाउँछ",
   "capture.monitor": "मनिटर",
   "capture.fresh": "हरेक सेभपछि नयाँ सुरु",
   "capture.onDisk": "रिप्लेको स्थान",

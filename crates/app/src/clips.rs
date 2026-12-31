@@ -336,6 +336,6 @@ pub fn item_of(path: &Path) -> Option<Item> {
     let time = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as i64);
     let stem = path.file_stem()?.to_string_lossy();
     let game = path.parent().and_then(|p| p.file_name()).unwrap_or_default().to_string_lossy().into_owned();
-    Some(Item { title: names::title(&stem), game, time, size: m.len(), kind: library::kind_of(path)?, seconds: None, starred: false, marks: vec![], camera: None, local: true, path: path.into() })
+    Some(Item { title: names::title(&stem), game, time, size: m.len(), kind: library::kind_of(path)?, screen: None, seconds: None, starred: false, marks: vec![], camera: None, local: true, path: path.into() })
 }
 pub use rune_win::local;

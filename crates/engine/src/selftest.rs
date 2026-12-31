@@ -39,11 +39,11 @@ impl Report {
 }
 
 /// Name, the most seconds it may take beside the recording's own, what it is.
-const STEPS: [(&str, u64, &str); 17] = [
+const STEPS: [(&str, u64, &str); 18] = [
     // These four only when they are asked for.
     ("weigh", 900, "what each way to encode costs and what it is worth, on your own clips"),
     ("pressure", 60, "a full card for forty seconds, for the Rune that runs"), ("cost", 260, "what recording costs a game that fills the card"), ("oncpu", 180, "the same settings, recorded on the CPU"),
-    ("system", 60, "this PC"), ("desktop", 180, "the screen and the sound with the chosen settings"), ("ways", 90, "both ways to copy the screen, and the live picture"), ("window", 90, "one window"), ("sound", 90, "one program's sound"), ("hdr", 150, "HDR"),
+    ("system", 60, "this PC"), ("desktop", 180, "the screen and the sound with the chosen settings"), ("ways", 90, "both ways to copy the screen, and the live picture"), ("screens", 90, "every screen at once"), ("window", 90, "one window"), ("sound", 90, "one program's sound"), ("hdr", 150, "HDR"),
     ("rates", 300, "every codec at the screen's size and higher rates"),
     ("colours", 90, "codecs and colours"), ("memory", 90, "what each part takes of the memory"), ("h264", 400, "the H.264 encoder"), ("hevc", 400, "the HEVC encoder"), ("av1", 400, "the AV1 encoder"), ("cpu", 300, "the CPU's encoder"),
 ];
@@ -180,6 +180,7 @@ fn step(mut settings: Settings, args: &[String]) -> i32 {
         "cost" => cost(&mut r, settings, &folder),
         "weigh" => weigh(settings, &folder),
         "ways" => ways(&mut r, settings, &folder),
+        "screens" => screens(&mut r, settings, &folder),
         "window" => window(&mut r, settings, &folder),
         "sound" => sound(&mut r, settings, &folder),
         "hdr" => hdr(&mut r, settings, &folder),
@@ -392,7 +393,7 @@ impl Session {
     fn start(r: &mut Report, s: &Settings, screen: &displays::Screen, window: Option<isize>, game: u32, folder: &Path) -> Result<Session, String> {
         let begun = now();
         let (lost, ended) = mpsc::channel();
-        let want = Want { settings: s.clone(), screen: screen.clone(), window, game, colours: 0.0, replay: true, clips: folder.into(), voice: false };
+        let want = Want { settings: s.clone(), screen: screen.clone(), window, game, colours: 0.0, replay: true, clips: folder.into(), voice: false, beside: None };
         let p = Pipeline::build(want, None, Hooks { lost: Box::new(move |e| { let _ = lost.send(e); }), ear: None }).map_err(|e| format!("the recording does not start: {e}"))?;
         let made = now() - begun;
         // The first picture out of the encoder.
@@ -448,7 +449,7 @@ fn cost(r: &mut Report, mut s: Settings, folder: &Path) -> Result<(), String> {
         let mut busy = None;
         let mut sum = [0.0; 4];
         for _ in 0..3 {
-            let want = Want { settings: s.clone(), screen: screen.clone(), window: None, game: 0, colours: 0.0, replay: true, clips: folder.into(), voice: false };
+            let want = Want { settings: s.clone(), screen: screen.clone(), window: None, game: 0, colours: 0.0, replay: true, clips: folder.into(), voice: false, beside: None };
             let p = Pipeline::build(want, None, Hooks { lost: Box::new(|_| {}), ear: None }).map_err(|e| format!("the recording does not start: {e}"))?;
             p.ease(ease);
             sleep(1.5);
@@ -499,6 +500,65 @@ fn opened(screen: &displays::Screen, p: rune_core::ipc::Preview) -> Result<f64, 
         }
     };
     read().map_err(|e| e.to_string())
+}
+/// Every screen at once, as `Capture::every_screen` has it: the main one's session with its sound, and one beside it for each other.
+fn screens(r: &mut Report, mut s: Settings, folder: &Path) -> Result<(), String> {
+    s.replay.enabled = true;
+    (s.capture.mode, s.capture.every_screen, s.camera.enabled) = (CaptureMode::Screen, true, false);
+    let all = displays::all();
+    let names = rune_core::names::screen_folders(&all.iter().map(|x| (x.id.as_str(), x.name.as_str())).collect::<Vec<_>>());
+    for (x, n) in all.iter().zip(&names) { r.line(format!("{n}: {}x{} at {} Hz{}{}", x.shown().0, x.shown().1, x.hz, if x.primary { ", the main one" } else { "" }, if x.hdr { ", HDR" } else { "" })); }
+    r.check(names.iter().collect::<HashSet<_>>().len() == all.len() && names.iter().all(|n| !n.is_empty()), "each screen has a folder of its own");
+    if all.len() < 2 { r.line("one screen only: nothing more to try"); return Ok(()); }
+    let main = displays::pick("", None).ok_or("no screen")?;
+    let stage = Stage::start(folder);
+    if let Err(e) = &stage { r.check(false, e); }
+    let x = Session::start(r, &s, &main, None, stage.as_ref().map_or(0, |s| s.child.id()), folder)?;
+    let alone = Cost::new(&x);
+    sleep(3.0);
+    r.line("-- one screen");
+    alone.lines(r, &x);
+    let mut sides = vec![];
+    for (screen, name) in all.into_iter().zip(names).filter(|a| a.0.id != main.id) {
+        let (lost, ended) = mpsc::channel();
+        let want = Want { settings: s.clone(), screen: screen.clone(), window: None, game: 0, colours: 0.0, replay: true, clips: folder.into(), voice: false, beside: Some(x.p.router()) };
+        let p = Pipeline::build(want, None, Hooks { lost: Box::new(move |e| { let _ = lost.send(e); }), ear: None }).map_err(|e| format!("{name} does not start: {e}"))?;
+        let begun = now();
+        while p.newest() == 0 && now() - begun < 8 * SECOND { sleep(0.01); }
+        r.check(p.newest() != 0, format!("{name}: {} on {}, through {}", p.facts.encoder, p.facts.gpu, p.facts.detail));
+        sides.push((name, screen, Session { p, ended }));
+    }
+    let paths: Vec<PathBuf> = (0..=sides.len()).map(|n| folder.join(format!("screen-{}.mp4", n + 1))).collect();
+    let each = || std::iter::once(&x).chain(sides.iter().map(|s| &s.2));
+    let recorded = each().zip(&paths).map(|(x, p)| x.record(p)).collect::<Result<Vec<_>, _>>()?;
+    let (start, cost, before) = (now(), Cost::new(&x), each().map(Session::counts).collect::<Vec<_>>());
+    sleep(6.0);
+    r.line(format!("-- {} screens", paths.len()));
+    cost.lines(r, &x);
+    for (n, (x, b)) in each().zip(before).enumerate() { x.pictures(r, b, &format!("screen {}", n + 1)); }
+    // A clip of the same moment from each.
+    let until = now();
+    let clips: Vec<_> = each().enumerate().map(|(n, x)| {
+        let path = folder.join(format!("screen-{}-clip.mp4", n + 1));
+        let _ = std::fs::remove_file(&path);
+        let (saved, answer) = mpsc::channel();
+        let job = Job { path, last: 4, until, meta: FileMeta { title: "Self-test clip".into(), ..Default::default() }, marks: vec![], camera: None, fresh: false };
+        x.p.save(job, move |a| { let _ = saved.send(a); }).map(|_| answer).map_err(|e| e.to_string())
+    }).collect();
+    for (n, c) in clips.into_iter().enumerate() {
+        let c = c.and_then(|a| a.recv_timeout(Duration::from_secs(60)).map_err(|_| "not ready within a minute".to_string())?.map_err(|e| e.to_string()));
+        r.check(c.as_ref().is_ok_and(|c| (c.seconds - 4.0).abs() < 0.05), format!("screen {}: a clip of the last 4 s: {:?}", n + 1, c.map(|c| c.seconds)));
+    }
+    let long = (now() - start) as f64 / SECOND as f64;
+    for (n, (x, recorded)) in each().zip(recorded).enumerate() {
+        r.line(format!("-- {}", paths[n].display()));
+        if !x.stop(r, recorded) { continue; }
+        let size = pipeline::size_of(&s.video, &s.camera, x.p.want().screen.shown());
+        let asked = Asked { codec: s.video.codec.into(), size, fps: s.video.fps, rate: pipeline::rate(&s.video, size), still: n > 0 || stage.is_err() };
+        if let Err(e) = check(r, &paths[n], &asked, long, 1.0) { r.check(false, e); }
+    }
+    for x in each() { x.alive()?; }
+    Ok(())
 }
 /// The other way to copy the screen, the way back, and what the Status page shows.
 fn ways(r: &mut Report, mut s: Settings, folder: &Path) -> Result<(), String> {
@@ -572,6 +632,9 @@ fn desktop(r: &mut Report, mut s: Settings, seconds: u32, folder: &Path) -> Resu
         Ok(()) => match answer.recv_timeout(Duration::from_secs(60)) { Ok(Ok(c)) => Ok(c.seconds), Ok(Err(e)) => Err(e.to_string()), Err(_) => Err("not ready within a minute".into()) },
     };
     r.check(clip_seconds.is_ok(), format!("a clip is saved, in {} ms{}", (now() - begun) / 10_000, clip_seconds.as_ref().err().map(|e| format!(": {e}")).unwrap_or_default()));
+    let begun = now();
+    let picture_made = crate::toast::picture_of(&clip, 184).map(|i| (i.width, i.height));
+    r.check(picture_made.is_some(), format!("the clip's picture for its card, in {} ms: {picture_made:?}", (now() - begun) / 10_000));
     let shot = x.p.shot().recv_timeout(Duration::from_secs(5)).map_err(|e| e.to_string()).and_then(|x| x.and_then(|x| x.image()).and_then(|i| rune_media::save_png(&picture, &i).map(|_| (i.width, i.height))).map_err(|e| e.to_string()));
     r.check(shot.as_ref().is_ok_and(|x| *x == screen.shown()), format!("a screenshot while recording: {shot:?}"));
     let stop = now();

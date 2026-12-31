@@ -85,6 +85,8 @@
   "status.spatialSound": "Ruimtelijk geluid (Windows Sonic, Dolby Atmos of DTS) laat stemmen weg uit het geluid van één app. Zet het uit, of neem al het pc-geluid op",
   "mode.screen": "Volledig scherm",
   "mode.window": "Apps",
+  "capture.everyScreen": "Alle schermen opnemen",
+  "capture.everyScreenTip": "Elke keer opslaan maakt een clip van elk scherm, in een map met de naam ervan",
   "capture.monitor": "Monitor",
   "capture.fresh": "Opnieuw beginnen na elke opslag",
   "capture.onDisk": "Locatie van herhaling",

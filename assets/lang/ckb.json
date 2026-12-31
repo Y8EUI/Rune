@@ -85,6 +85,8 @@
   "status.spatialSound": "دەنگی بۆشایی (Windows Sonic، Dolby Atmos یان DTS) قسەکان لە دەنگی تاکە بەرنامە دەردەکات. بیکوژێنەوە، یان هەموو دەنگی کۆمپیوتەر تۆمار بکە",
   "mode.screen": "هەموو شاشە",
   "mode.window": "بەرنامەکان",
+  "capture.everyScreen": "تۆمارکردنی هەموو شاشەکان",
+  "capture.everyScreenTip": "هەر پاشەکەوتکردنێک کلیپێک لە هەر شاشەیەک دروست دەکات، لە فۆڵدەرێک بە ناوی خۆی",
   "capture.monitor": "مۆنیتەر",
   "capture.fresh": "دوای هەر پاشەکەوتێک لە نوێوە",
   "capture.onDisk": "شوێنی لێدانەوە",

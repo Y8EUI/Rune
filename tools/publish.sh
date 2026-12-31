@@ -3,7 +3,7 @@
 # It lies beside: code/ (this source), setup/Rune-Setup.exe (built and tried), keys/ (the secret ones, never read by anything but
 # RuneKey) and RuneKey.exe. Safe to run again. `publish.sh page`: the source and the page alone, no new release.
 here="$(cd "$(dirname "$0")" && pwd)"; code="$here/code"
-user=LORDSL360; name=Rune; repo="${RUNE_REPO:-https://github.com/$user/$name.git}"
+user=Y8EUI; name=Rune; repo="${RUNE_REPO:-https://github.com/$user/$name.git}"
 version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$code/Cargo.toml" | head -1)"; tag="v$version"
 say() { echo; echo "$1"; }
 stop() { say "******  $1  ******"; echo "$1" > "$here/publish.txt"; read -n 1 -s -r -p ""; exit 1; }
@@ -13,7 +13,7 @@ say "1/4  أشيك على الريبو... (Rune $version)"
 git ls-remote "$repo" > "$work/refs" 2> "$work/err" || { cat "$work/err"; stop "ما لقيت الريبو $user/$name، أو ما في إنترنت"; }
 # A tag whose release never came out (its files were refused there) is put again; one that is out stays as it is.
 again=""; if [ "$1" != page ] && grep -q "refs/tags/$tag$" "$work/refs"; then
-  code_="$(curl -sL -o /dev/null -w '%{http_code}' "${RUNE_OUT:-https://github.com/$user/$name/releases/download/$tag/Rune-Update.json}")"
+  code_="$(curl -sL -o /dev/null -w '%{http_code}' "${RUNE_OUT:-https://github.com/$user/$name/releases/download/$tag/Rune-Setup.exe}")"
   case "$code_" in 404) again=1;; 200) stop "الإصدار $version منشور من قبل";; *) stop "ما قدرت أتأكد من الإصدار ($code_). جرب مرة ثانية";; esac
 fi
 id="${RUNE_ID:-$(curl -fsS "https://api.github.com/users/$user" 2>/dev/null | sed -n 's/^ *"id": *\([0-9]*\),.*/\1/p' | head -1)}"

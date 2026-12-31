@@ -85,6 +85,8 @@
   "status.spatialSound": "Codka goobta (Windows Sonic, Dolby Atmos ama DTS) wuxuu hadallada ka reebaa codka hal app. Dami, ama duub dhammaan codka PC-ga",
   "mode.screen": "Shaashad buuxda",
   "mode.window": "Apps",
+  "capture.everyScreen": "Duub dhammaan shaashadaha",
+  "capture.everyScreenTip": "Kayd kasta wuxuu sameeyaa muuqaal shaashad kasta, gal magaceeda leh",
   "capture.monitor": "Shaashadda",
   "capture.fresh": "Cusub bilow kaydin kasta kadib",
   "capture.onDisk": "Meesha dib-u-celinta",

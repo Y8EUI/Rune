@@ -85,6 +85,8 @@
   "status.spatialSound": "స్పేషియల్ సౌండ్ (Windows Sonic, Dolby Atmos లేదా DTS) ఒక్క యాప్ శబ్దంలో మాటలను వదిలేస్తుంది. దాన్ని ఆపండి, లేదా PC శబ్దం మొత్తం రికార్డ్ చేయండి",
   "mode.screen": "పూర్తి స్క్రీన్",
   "mode.window": "యాప్‌లు",
+  "capture.everyScreen": "అన్ని స్క్రీన్‌లను రికార్డ్ చేయి",
+  "capture.everyScreenTip": "ప్రతి సేవ్ ప్రతి స్క్రీన్ క్లిప్‌ను దాని పేరున్న ఫోల్డర్‌లో చేస్తుంది",
   "capture.monitor": "మానిటర్",
   "capture.fresh": "ప్రతి సేవ్ తర్వాత కొత్తగా మొదలు",
   "capture.onDisk": "రీప్లే స్థానం",
