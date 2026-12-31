@@ -1,0 +1,30 @@
+{
+  "product": "Rune",
+  "version": "1.0.1",
+  "size": 10005664,
+  "sha256": "00b52935f76de73ad4ec3ef016fb842c103a1ec4fae34348097a0ec096f17f5c",
+  "notes": {
+    "ar": [
+      {
+        "title": "أفضل",
+        "icon": "lightning",
+        "lines": [
+          "التسجيل يشغل نصف ما كان يشغله من مرمز الفيديو في بطاقات NVIDIA وبالجودة نفسها: من 29% إلى 14% على جهاز التجربة، بترميز H.264 ودقة 1440p و60 إطارا",
+          "في المقابل تكبر مقاطع H.264 وHEVC نحو العشر",
+          "إن اخترت معدل بت خاصا بك فلا يتغير شيء"
+        ]
+      }
+    ],
+    "en": [
+      {
+        "title": "Better",
+        "icon": "lightning",
+        "lines": [
+          "Recording takes half as much of an NVIDIA card's video encoder at the same quality: from 29% to 14% on our test PC, in H.264 at 1440p and 60 FPS",
+          "H.264 and HEVC clips come out about a tenth larger in exchange",
+          "With a bitrate of your own nothing changes"
+        ]
+      }
+    ]
+  }
+}
