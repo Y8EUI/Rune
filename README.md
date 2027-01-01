@@ -24,7 +24,11 @@ and leaves the rest of the PC to your game.
 
 | Library | Editor |
 |---|---|
-| ![The library, by day and by game](docs/media/screens/library-en.webp) | ![The editor with layers, captions and effects](docs/media/screens/editor-en.webp) |
+| ![The library, by day and by game](docs/media/screens/library-en.webp) | ![The editor, its tools on the sun's path](docs/media/screens/editor-en.webp) |
+
+| Your edits | It explains itself |
+|---|---|
+| ![Every edit by days, one of them big with what was done to it](docs/media/screens/edits-en.webp) | ![A light goes from one thing to the next and says what it is](docs/media/screens/tour-en.webp) |
 
 ## Why it is light
 
@@ -63,6 +67,8 @@ With no game in front and *Only record while gaming* on, nothing is captured or 
 - **Smart Save**: say your own phrase to save, offline
 - **Library** by day and by game, with a player
 - **Editor**: Simple for a quick cut, Advanced with layers, keyframes, effects, transitions, text and sounds
+- **Your edits**: every clip you edited, by days, with what you did to it and whether it is saved. Go on with any of them
+- **It explains itself**: a light walks over the first page after you install it, and the question mark on top does it again on any page
 - **Auto captions** for every voice, on your own PC, Arabic included
 - **Share** to X, TikTok, Instagram and YouTube, a link for Discord, or straight to your phone with a QR code
 - 75 languages, and right-to-left done properly

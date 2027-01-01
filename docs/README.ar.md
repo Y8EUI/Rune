@@ -23,7 +23,9 @@ https://github.com/user-attachments/assets/73a1c3ea-a1dd-40bf-be30-61ea6618b71d
 
 <p align="center"><img src="media/screens/home-ar.webp" alt="الصفحة الرئيسية: ما يسجله الآن، والحلقة التي تحفظه" width="820"></p>
 <p align="center"><img src="media/screens/library-ar.webp" alt="المكتبة" width="820"></p>
-<p align="center"><img src="media/screens/editor-ar.webp" alt="المحرر بطبقاته وتسمياته ومؤثراته" width="820"></p>
+<p align="center"><img src="media/screens/editor-ar.webp" alt="المحرر وأدواته على مسار الشمس" width="820"></p>
+<p align="center"><img src="media/screens/edits-ar.webp" alt="تعديلاتك بالأيام، وأحدها كبير وفيه ما فعلته به" width="820"></p>
+<p align="center"><img src="media/screens/tour-ar.webp" alt="ضوء ينتقل من شيء إلى شيء ويشرحه" width="820"></p>
 
 ## لماذا هو خفيف
 
@@ -62,6 +64,8 @@ https://github.com/user-attachments/assets/73a1c3ea-a1dd-40bf-be30-61ea6618b71d
 - **الحفظ الذكي**: قل عبارتك فيحفظ المقطع، دون إنترنت
 - **مكتبة** حسب اليوم واللعبة، مع مشغل
 - **محرر**: بسيط للقص السريع، ومتقدم بطبقات وحركة ومؤثرات وانتقالات ونصوص وأصوات
+- **تعديلاتك**: كل مقطع عدلته مرتب بالأيام، وفيه ما فعلته به وهل حفظ أم لا، وتكمل أيا منها
+- **يشرح نفسه**: ضوء يمشي على الصفحة الأولى بعد التثبيت ويشرحها، وعلامة الاستفهام في الأعلى تعيد ذلك في أي صفحة
 - **تسميات تلقائية** لكل صوت على جهازك، والعربية معها
 - **المشاركة** على X وتيك توك وإنستغرام ويوتيوب، أو رابط لديسكورد، أو إلى هاتفك برمز QR
 - 75 لغة
