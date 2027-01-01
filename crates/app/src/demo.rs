@@ -78,6 +78,8 @@ fn act(s: &mut Stage, app: &mut Shell, step: &str) {
         "lost" => for l in s.lost_presses(app) { println!("LOST {l}"); },
         "all" => s.key(app, b'A' as u16, Mods::CTRL),
         "enter" => { app.entrance = Some(crate::entrance::Entrance::at(a.parse().unwrap_or(1.0))); for _ in 0..90 { s.frame(app, 16.0); } }
+        // So many frames of 16 ms: in the middle of a movement.
+        "frames" => for _ in 0..a.parse().unwrap_or(10) { s.frame(app, 16.0); },
         "wait" => s.wait(app, a.parse().unwrap_or(500.0)),
         _ => {}
     }

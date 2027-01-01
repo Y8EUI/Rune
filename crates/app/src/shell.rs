@@ -2,7 +2,7 @@
 //! `Ctx` is all a page gets besides `Ui`.
 use crate::clips::Clips;
 use crate::engine_link::EngineLink;
-use crate::{pages, share};
+use crate::{pages, share, tour};
 use rune_core::settings::Settings;
 use rune_core::text::{self, t};
 use rune_core::{info, paths, warn};
@@ -87,7 +87,7 @@ impl Args {
     }
 }
 
-enum Ask { Go(PageId), Play(PathBuf), Edit(PathBuf), Share(Vec<PathBuf>), Over(Box<dyn Overlay>) }
+enum Ask { Go(PageId), /** The page under what lies over it. */ Under(PageId), Play(PathBuf), Edit(PathBuf), Share(Vec<PathBuf>), Over(Box<dyn Overlay>) }
 
 pub struct Ctx {
     /// Changed in place; call `saved()` after a change.
@@ -125,6 +125,7 @@ impl Ctx {
     pub fn there(&self, at: f32) -> f32 { crate::entrance::there(self.entering, at) }
     pub fn entering(&self) -> Option<f32> { self.entering }
     pub fn go(&mut self, page: PageId) { self.asks.push(Ask::Go(page)); }
+    pub fn under(&mut self, page: PageId) { self.asks.push(Ask::Under(page)); }
     /// A clip in the player, a screenshot in the picture viewer.
     pub fn open_player(&mut self, path: impl Into<PathBuf>) { self.asks.push(Ask::Play(path.into())); }
     pub fn open_editor(&mut self, path: impl Into<PathBuf>) { self.asks.push(Ask::Edit(path.into())); }
@@ -247,6 +248,7 @@ impl Shell {
             for a in std::mem::take(&mut self.ctx.asks) {
                 match a {
                     Ask::Go(p) => self.turn(ui, p),
+                    Ask::Under(p) => self.go(p),
                     Ask::Play(f) => {
                         let o = if rune_core::library::kind_of(&f) == Some(rune_core::library::Kind::Picture) { crate::picture::open(f) } else { crate::player::open(f) };
                         self.overlays.push(o);
@@ -282,12 +284,17 @@ impl Shell {
                 for (name, to) in [("nav.home", Some(PageId::Status)), ("nav.clips", Some(PageId::Library)), ("nav.editor", None), ("nav.settings", Some(set))] {
                     let on = over.map_or(to == Some(self.page), |o| o == name);
                     let r = ui.key(name, |ui| self.tab(ui, &t(name), on, narrow));
+                    ui.mark(r.id, &format!("#{name}"));
                     if r.clicked { match to { Some(p) => self.turn(ui, p), None => edit = over != Some("nav.editor") } }
                 }
             });
             if edit { self.leave(ui); self.edit_newest(ui); }
             ui.spacer();
             ui.row(lay().fit().gap(4.0), |ui| share::foot(ui, &mut self.ctx, narrow));
+            if let Some(what) = match over { None => Some(tour::What::Page(self.page)), Some("nav.editor") => Some(tour::What::Editor), _ => None } && tour::button(ui) {
+                ui.unfocus();
+                self.ctx.open(tour::open(what));
+            }
         });
     }
     fn tab(&self, ui: &mut Ui, words: &str, on: bool, narrow: bool) -> Response {

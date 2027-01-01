@@ -15,6 +15,7 @@ mod player;
 mod scene;
 mod share;
 mod shell;
+mod tour;
 mod welcome;
 
 use rune_core::settings::Settings;

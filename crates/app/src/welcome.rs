@@ -66,6 +66,7 @@ impl Overlay for Welcome {
             ctx.first_run = false;
             ctx.saved();
         }
+        if !on { ctx.open(crate::tour::first()); }
         on
     }
 }
