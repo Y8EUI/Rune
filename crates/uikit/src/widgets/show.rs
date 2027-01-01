@@ -84,6 +84,7 @@ impl Ui {
     #[track_caller]
     pub fn setting_icon<R>(&mut self, icon: &str, title: &str, about: &str, control: impl FnOnce(&mut Ui) -> R) -> R { let id = self.id(); self.setting_id(id, icon, title, about, control) }
     fn setting_id<R>(&mut self, id: Id, icon: &str, title: &str, about: &str, control: impl FnOnce(&mut Ui) -> R) -> R {
+        self.mark(id, title);
         self.boxed(id, Kind::Row, lay().min_h(56.0).pad_xy(0.0, 10.0).gap(20.0), Sense::NONE, |ui| {
             let c = ui.theme.text2;
             if !icon.is_empty() { ui.icon(icon, 20.0, c); }

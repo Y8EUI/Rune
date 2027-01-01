@@ -54,6 +54,8 @@ impl Response {
     pub fn local(&self) -> Vec2 { self.pointer - self.rect.pos() }
     /// Words shown after a short rest on it.
     pub fn tip(self, ui: &mut Ui, words: impl Into<String>) -> Response { ui.tip(&self, words); self }
+    /// `Ui::mark`, in passing.
+    pub fn marked(self, ui: &mut Ui, name: &str) -> Response { ui.mark(self.id, name); self }
 }
 
 #[derive(Clone, Copy)]
@@ -109,6 +111,8 @@ pub struct Ui {
     anims: HashMap<Id, Anim>,
     springs: HashMap<Id, Spring>,
     pub(crate) scrolls: HashMap<Id, ScrollState>,
+    /// The things that can be explained on what shows, by name; gathered only while something asks (`marks`).
+    marked: Vec<(String, Id)>, marking: u64,
     /// Sizes and places taken from the last frame: when they turn out different, the frame is written again before it shows.
     deps: Vec<(Id, Rect, bool)>,
     pub(crate) rows: Vec<(Id, usize, usize, usize, f32)>,
@@ -167,7 +171,7 @@ impl Ui {
         Ok(Ui {
             theme, rtl: rune_core::text::rtl(), f: crate::gpu::factory()?, fonts: Fonts::new()?, glyphs: HashMap::new(), thumbs: Thumbs::new(waker.clone()), assets: HashMap::new(),
             tree: Tree::default(), prev: Tree::default(), seen: HashMap::new(), counts: HashMap::new(), cur: NONE, off: false,
-            state: HashMap::new(), anims: HashMap::new(), springs: HashMap::new(), scrolls: HashMap::new(), deps: vec![], rows: vec![],
+            state: HashMap::new(), anims: HashMap::new(), springs: HashMap::new(), scrolls: HashMap::new(), marked: vec![], marking: 0, deps: vec![], rows: vec![],
             now: 0.0, dt: 0.0, frame: 0, moving: false, again: false, wake_in: None, live: None, wish: None, menu_lit: None, floats: (None, None), in_float: 0, scale: 1.0, size: Vec2::ZERO,
             pos: vec2(-1.0, -1.0), inside: false, hot: vec![], above: 0.0, press: None, acts: Acts::default(), mods: Mods::NONE, last_click: (-9.0, Vec2::ZERO, Id(0)),
             focus: None, focus_shown: false, focus_ask: None, show_focus: false, tip: None, tip_since: (Id(0), 0.0), drag: None, files_over: false, files: None, files_out: None,
@@ -199,6 +203,7 @@ impl Ui {
             self.tree.clear();
             self.counts.clear();
             self.deps.clear();
+            self.marked.clear();
             self.rows.clear();
             let root = Id::new("root");
             let mut n = Node::new(root, NONE, Kind::Col, lay(), self.rtl);
@@ -463,6 +468,18 @@ impl Ui {
             i = n.parent;
         }
     }
+    /// Gives a name to a widget that an explanation points at. Costs nothing while nothing is explained.
+    pub fn mark(&mut self, id: Id, name: &str) { if self.marking + 2 > self.frame { self.marked.push((name.into(), id)); } }
+    /// The same for the box that is being filled.
+    pub fn mark_here(&mut self, name: &str) { let id = self.tree.nodes[self.cur as usize].id; self.mark(id, name); }
+    /// What was marked before this in the frame. Asking is what makes the next frames gather it.
+    pub fn marks(&mut self) -> &[(String, Id)] {
+        if self.marking + 2 <= self.frame { self.again = true; self.settled = false; }
+        self.marking = self.frame;
+        &self.marked
+    }
+    /// Scrolls what a widget lies in until it shows.
+    pub fn bring(&mut self, id: Id) { self.scroll_to(id); }
     /// Gives a widget the keyboard.
     pub fn focus(&mut self, id: Id) { self.focus_ask = Some(id); }
     /// Whether a widget of this name was there in the last frame.
@@ -501,6 +518,8 @@ impl Ui {
         let i = self.tree.add(n);
         &mut self.tree.nodes[i as usize]
     }
+    /// A column under a name given to it.
+    pub fn col_as<R>(&mut self, id: Id, lay: Lay, f: impl FnOnce(&mut Ui) -> R) -> R { self.boxed(id, Kind::Col, lay, Sense::NONE, f) }
     pub(crate) fn boxed<R>(&mut self, id: Id, kind: Kind, lay: Lay, sense: Sense, f: impl FnOnce(&mut Ui) -> R) -> R {
         self.node(id, kind, lay, sense);
         let was = std::mem::replace(&mut self.cur, self.tree.nodes.len() as u32 - 1);
