@@ -193,7 +193,7 @@ fn head(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
         // Simple has it at the end of the timeline.
         if st.memory.mode == Mode::Advanced || st.is_picture() {
             ui.space(8.);
-            if themed(ui, loud, |ui| Button::new(&save_words(st)).primary().icon("export").show(ui)).clicked { export::open(st); }
+            if themed(ui, loud, |ui| Button::new(&save_words(st)).primary().icon("export").show(ui)).marked(ui, "#export").clicked { export::open(st); }
         }
         ui.caption_buttons();
     });
@@ -225,6 +225,7 @@ fn looks(ui: &mut Ui, st: &mut EditorState) {
         ui.icon("caret-down", 11., ink);
     });
     ui.name(r.id, &t(name), Role::Button);
+    ui.mark(r.id, "#mode");
     if r.clicked { open = !open; }
     let mut to = None;
     ui.menu(&r, &mut open, Side::Below, |m| for mode in [Mode::Simple, Mode::Advanced] { let (icon, name) = of(mode); if m.item(icon, &t(name)) { to = Some(mode); } });
@@ -298,10 +299,11 @@ fn simple_body(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
             });
         }
     });
-    ui.row(lay().wide().justify(Justify::Center).pads(0., 2., 0., if clip { 4. } else { m }), |ui| themed(ui, loud, |ui| simple::tools(ui, st, &bow)));
+    ui.row(lay().wide().justify(Justify::Center).pads(0., 2., 0., if clip { 4. } else { m }), |ui| { ui.mark_here("#tools"); themed(ui, loud, |ui| simple::tools(ui, st, &bow)) });
     if !clip { return; }
     let l = card(ui, lay().h(tall));
     ui.col(lay().pads(m, 0., m, m), |ui| ui.row(l.align(Align::Stretch), |ui| {
+        ui.mark_here("#line");
         let big = if size.x >= 1000. { 64. } else { 52. };
         ui.col(lay().w(big + 32.).tall().center().gap(8.), |ui| {
             if themed(ui, loud, |ui| transport::play(ui, st.playing, big)).clicked { st.toggle_play(); }
@@ -321,7 +323,7 @@ fn simple_body(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
         });
         ui.col(lay().w(big + 32.).tall().center().gap(8.), |ui| {
             let words = save_words(st);
-            if themed(ui, loud, |ui| save_ring(ui, &words, big)).clicked { export::open(st); }
+            if themed(ui, loud, |ui| save_ring(ui, &words, big)).marked(ui, "#export").clicked { export::open(st); }
             ui.text(Text::new(words.as_str()).size(12.).semi().center().lines(2));
         });
     }));
@@ -381,6 +383,7 @@ fn advanced_body(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
     // The tools under the picture, what frames it at one side.
     let beside = size.x >= 1100.;
     ui.row(lay().h(56.).pads(m + 2., 0., m + 2., 0.).gap(8.), |ui| {
+        ui.mark_here("#tools");
         if clip { ui.row(if beside { lay().weight(1.).gap(8.) } else { lay().fit_w().gap(8.) }, |ui| viewer::shape(ui, st)); if !beside { ui.spacer(); } } else { ui.spacer(); }
         library::dock(ui, st);
         if beside { ui.row(lay().weight(1.), |_| {}); }
@@ -391,6 +394,7 @@ fn advanced_body(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
         held(r, ui, "editor.divider.timeline", &mut low);
         let l = card(ui, lay().h(low));
         ui.col(lay().pads(m, 0., m, m), |ui| ui.col(l, |ui| {
+            ui.mark_here("#line");
             transport::tools(ui, st, size.x - 2. * m);
             ui.divider();
             ui.row(lay().grow().pads(0., 0., 0., 10.), |ui| themed(ui, loud, |ui| timeline::show(ui, st)));

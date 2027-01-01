@@ -49,6 +49,7 @@ impl StoragePage {
             ui.space(8.0);
             let folder = PathBuf::from(&ctx.settings.output.folder);
             ui.row(lay().gap(8.0), |ui| {
+                ui.mark_here("#folder");
                 let (bg, line) = (ui.theme.field, ui.theme.stroke_strong);
                 let r = ui.sensed_row(lay().grow().h(36.0).pad_xy(14.0, 0.0).gap(9.0).radius(18.0).bg(bg).stroke(line, 1.0), Sense::HOVER, |ui, _| {
                     let c = ui.theme.text2;

@@ -83,6 +83,7 @@ fn layout(ui: &mut Ui, ctx: &mut Ctx) -> bool {
             ui.text_in(Text::new(t(key)).size(14.0).semi().wrap(), lay().grow());
         }); })));
         ui.name(r.id, &t(key), Role::Choice);
+        ui.mark(r.id, "#apart");
         if r.clicked && !on { a.layout = l; changed = true; }
     });
     if !can { warn_line(ui, &t("audio.separateNeedsWindows")); }
@@ -147,6 +148,7 @@ impl AudioPage {
                     if n > 0 { ui.divider(); }
                     ui.space(10.0);
                     ui.row(lay().gap(12.0).min_h(36.0), |ui| {
+                        if n == 0 { ui.mark_here("#source"); }
                         app_mark(ui, match r.kind { AudioSourceKind::App => &r.target, AudioSourceKind::Discord => "Discord", _ => "" }, icon(r.kind), 22.0);
                         ui.row(lay().grow().gap(10.0), |ui| {
                             ui.text(Text::new(name(r)).size(14.0).semi());
@@ -159,6 +161,7 @@ impl AudioPage {
                         if many { if ui.icon_toggle("x", &t("audio.remove"), 34.0, false).clicked { gone = Some(n); } } else { ui.space(34.0); }
                     });
                     ui.row(lay().gap(16.0).h(34.0).pads(34.0, 0.0, 0.0, 0.0).fade(if r.muted { 0.45 } else { 1.0 }), |ui| {
+                        if n == 0 { ui.mark_here("#source"); }
                         ui.col(lay().grow(), |ui| self.meter(ui, ctx, &key));
                         ui.row(lay().grow().gap(10.0), |ui| changed |= self.volume(ui, &mut r.volume));
                     });
@@ -176,6 +179,7 @@ impl AudioPage {
             ui.divider();
             ui.space(12.0);
             let b = ui.row(lay(), |ui| Button::new(&t("audio.add")).icon("plus").show(ui));
+            ui.mark(b.id, "#add");
             if b.clicked { self.adding = !self.adding; if self.adding { send(ctx, Request::Caps); } }
             if let Some(new) = add(ui, &b, &mut self.adding, &mut self.find, &rows, caps, &ctx.settings.audio.mic_device) { rows.push(new); rows.sort_by_key(|r| Audio::place(r.kind)); changed = true; }
         });

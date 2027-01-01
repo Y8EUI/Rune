@@ -195,6 +195,7 @@ impl Here {
             if !key.is_empty() { ui.space(d * 0.02); ui.text(Text::new(&key.replace('+', " ")).size(13.0).ltr().color(quiet)); }
         });
         ui.name(r.id, if does { &word } else { &line }, Role::Button);
+        ui.mark(r.id, "#save");
         if r.clicked {
             match is {
                 Is::Active => *act = Some("save"),
@@ -323,6 +324,7 @@ fn side(ui: &mut Ui, z: &Sizes, words: &str, under: &str, mark: Mark, (ink, quie
             if !under.is_empty() { ui.text(Text::new(under).size(12.0).color(quiet).center()); }
         });
         ui.name(r.id, words, Role::Button);
+        ui.mark(r.id, words);
         r.clicked
     })
 }

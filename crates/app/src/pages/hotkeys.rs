@@ -83,7 +83,11 @@ impl Page for HotkeysPage {
                 if let Some(n) = gone { h.lengths.remove(n); changed = true; }
                 if h.lengths.len() < MAX_LENGTHS {
                     ui.divider();
-                    ui.row(lay().h(56.0), |ui| if Button::new(&t("hotkeys.addLength")).icon("plus").small().show(ui).clicked { h.lengths.push(SaveLength::default()); changed = true; });
+                    ui.row(lay().h(56.0), |ui| {
+                        let r = Button::new(&t("hotkeys.addLength")).icon("plus").small().show(ui);
+                        ui.mark(r.id, "#lengths");
+                        if r.clicked { h.lengths.push(SaveLength::default()); changed = true; }
+                    });
                 }
                 ui.divider();
                 changed |= one(ui, &mut typing, "toggle", "", &mut h.toggle_buffer);

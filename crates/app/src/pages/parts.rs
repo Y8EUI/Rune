@@ -124,6 +124,7 @@ pub fn warn_line(ui: &mut Ui, words: &str) {
 pub fn group<R>(ui: &mut Ui, title: &str, f: impl FnOnce(&mut Ui) -> R) -> R {
     let id = ui.id();
     ui.key(id.0, |ui| ui.col(lay(), |ui| {
+        ui.mark_here(title);
         if !title.is_empty() { ui.text_in(Text::new(title).size(16.0).semi().wrap(), lay().pads(0.0, 4.0, 0.0, 10.0)); }
         ui.divider();
         f(ui)
@@ -135,6 +136,7 @@ pub fn group_toggle(ui: &mut Ui, icon: &str, title: &str, on: &mut bool, f: impl
     let id = ui.id();
     ui.key(id.0, |ui| ui.col(lay(), |ui| {
         let r = ui.row(lay().gap(12.0).pads(0.0, 2.0, 0.0, if *on { 10.0 } else { 0.0 }), |ui| {
+            ui.mark_here(title);
             let c = ui.theme.text2;
             if !icon.is_empty() { ui.icon(icon, 20.0, c); }
             ui.text_in(Text::new(title).size(16.0).semi().wrap(), lay().grow());

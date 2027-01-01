@@ -107,6 +107,7 @@ fn result(ui: &mut Ui, ctx: &Ctx, size: (u32, u32), hdr: bool, stops: bool) {
         ui.progress(k);
     }));
     ui.col(lay().gap(16.0), |ui| {
+        ui.mark_here("#result");
         ui.auto_grid(300.0, lay().gaps(44.0, 16.0), |ui| {
             let seconds = ctx.settings.replay.seconds;
             // Beside the heaviest there is to choose on this screen.
@@ -209,6 +210,7 @@ impl QualityPage {
         let mut new = s.video.clone();
         let quiet = ui.theme.text2;
         ui.wrap(lay().gaps(0.0, big * 0.22).pads(0.0, 4.0, 0.0, 0.0), |ui| for (n, (word, spaced)) in pieces(&t("quality.sentence")).into_iter().enumerate() {
+            if n == 0 { ui.mark_here("#sentence"); }
             ui.key(n, |ui| ui.row(lay().fit().pads(0.0, 0.0, if spaced { space } else { 0.0 }, 0.0), |ui| for p in word {
                 match p {
                     Piece::Words(w) => { ui.text(Text::new(w).size(big).color(quiet)); }

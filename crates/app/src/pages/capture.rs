@@ -31,6 +31,7 @@ impl CapturePage {
         let mut changed = false;
         ui.col(lay(), |ui| {
             ui.wrap(lay().gaps(16.0, 8.0).justify(Justify::Between).pads(0.0, 0.0, 0.0, 12.0), |ui| {
+                ui.mark_here("#what");
                 ui.text(Text::new(t("capture.cardWhat")).size(16.0).semi());
                 changed |= ui.segmented_icons(&mut ctx.settings.capture.mode, &[(CaptureMode::Screen, "monitor-play", &t("mode.screen")), (CaptureMode::Window, "app-window", &t("mode.window"))]).changed;
             });

@@ -43,6 +43,7 @@ impl ReplayPage {
         let turned = group_toggle(ui, "", &t("capture.replay"), &mut on, |ui| {
             ui.space(12.0);
             ui.row(lay().gap(16.0), |ui| {
+                ui.mark_here("#length");
                 ui.text_in(Text::new(t("capture.length")).size(14.0).medium(), lay().grow());
                 ui.text(Text::new(duration(r.seconds as u64)).size(26.0).semi().ltr());
             });
@@ -50,6 +51,7 @@ impl ReplayPage {
             let mut at = steps.iter().position(|s| *s == r.seconds).unwrap_or(0) as u32;
             let last = steps.len() as u32 - 1;
             let s = Slider::new(&mut at, 0..=last).ticks(last + 1).show_as(&|n| duration(steps[(n as usize).min(steps.len() - 1)] as u64)).show(ui);
+            ui.mark(s.id, "#length");
             if s.changed { r.seconds = steps[at as usize]; }
             changed |= s.settled();
             // The ring holds the quick clip's seconds too, and a little more: a save starts at a key picture.

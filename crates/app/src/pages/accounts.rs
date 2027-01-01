@@ -92,6 +92,7 @@ impl Here {
     fn sites(&mut self, ui: &mut Ui, ctx: &Ctx) {
         let mut act = None;
         group(ui, "", |ui| for (n, site) in sites::sites().into_iter().enumerate() {
+            if n == 0 { ui.mark_here("#sites"); }
             if n > 0 { ui.key(("line", n), |ui| ui.divider()); }
             let on = self.known.map(|k| k.has(site));
             // Kept, but the site asked for it again during a post.

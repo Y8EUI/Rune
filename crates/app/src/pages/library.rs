@@ -131,6 +131,7 @@ impl Here {
             let words = wide + 44.0 <= left;
             let star_words = words && wide + ui.measure(Text::new(&starred).medium()).x + 66.0 <= left;
             let kind = kinds.each_ref().map(|(show, icon, name)| (*show, if words { chip(ui, "", name, name, self.show == *show) } else { chip(ui, icon, "", name, self.show == *show) }));
+            for k in &kind { ui.mark(k.1.id, "#kinds"); }
             if let Some(c) = kind.iter().find(|k| k.1.clicked) { self.show = c.0; }
             if let Some(n) = kind.iter().position(|k| k.1.focused) {
                 // The arrows go from one to the next.
@@ -138,10 +139,13 @@ impl Here {
                 let to = (n + ui.take_key(on, Mods::NONE) as usize).min(2).saturating_sub(ui.take_key(back, Mods::NONE) as usize);
                 if to != n { self.show = kind[to].0; ui.focus(kind[to].1.id); }
             }
-            if chip(ui, "star", if star_words { &starred } else { "" }, &starred, self.starred).clicked { self.starred = !self.starred; }
+            let star = chip(ui, "star", if star_words { &starred } else { "" }, &starred, self.starred);
+            ui.mark(star.id, "#kinds");
+            if star.clicked { self.starred = !self.starred; }
             if folder > 0.0 { Dropdown::new(&mut self.game, &self.games).icon("folder").width(folder).search().show(ui); }
             ui.spacer();
             let f = TextField::new(&mut self.find).search().hint(&t("picker.search")).width(find).show(ui);
+            ui.mark(f.id, "#find");
             if ui.take_key(b'F' as u16, Mods::CTRL) { ui.focus(f.id); }
         });
     }
@@ -227,6 +231,7 @@ impl Here {
                         ui.text(Text::new(clock(i)).size(12.0).ltr().muted());
                     });
                 });
+                if n == last { ui.mark(r.id, "#clip"); }
                 if r.over { *over = Some(i.path.clone()); }
                 if r.over || (r.focused && lit.is_none()) { *lit = Some(i.path.clone()); }
                 self.answer(ui, i, r, acts);
@@ -242,6 +247,7 @@ impl Here {
             ui.text(Text::new(&i.title).semi());
             ui.text(Text::new(format!("{day} {} · {}", ltr(&clock(i)), ltr(&size_words(i.size)))).size(12.0).muted());
         });
+        ui.mark(r.id, "#clip");
         self.answer(ui, i, r, acts);
         r.over
     }
