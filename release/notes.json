@@ -14,6 +14,7 @@
       "icon": "lightning",
       "lines": [
         "The Editor tab opens nothing by itself: press an edit to see it big and go on with it, or choose another clip",
+        "Cutting a clip from its start moves its start: the edge follows your hand and the end stays in place",
         "An edit stays after you save its video, so you can come back and change it",
         "The recorder is called Rune Recorder in Task Manager, apart from the window",
         "An update is found however our name is written on GitHub"
@@ -42,6 +43,7 @@
       "icon": "lightning",
       "lines": [
         "المحرر لا يفتح شيئا من نفسه: اضغط تعديلا لتراه كبيرا وتكمله، أو اختر مقطعا آخر",
+        "قص المقطع من بدايته يحرك البداية: الطرف يتبع يدك، والنهاية ثابتة مكانها",
         "يبقى التعديل بعد حفظ الفيديو، فتعود إليه وتغيره متى شئت",
         "المسجل اسمه Rune Recorder في إدارة المهام، فلا يختلط بالنافذة",
         "يصل التحديث كيفما كتب اسمنا في GitHub"
