@@ -93,7 +93,6 @@ impl GeneralPage {
                 if none { a.second = None; self.picking = None; changed = true; }
                 ui.space(8.0);
                 ui.col(lay().fit().gap(8.0), |ui| {
-                    if Button::new(&t("general.themeRandom")).icon("dice-five").show(ui).clicked { let (x, y) = by_chance(); (a.theme, a.first, a.second) = ("custom".into(), x.hex(), Some(y.hex())); changed = true; }
                     if Button::new(&t("general.themeReset")).icon("arrow-counter-clockwise").enabled(custom).show(ui).clicked { *a = Appearance::default(); self.picking = None; changed = true; }
                 });
             });
@@ -165,14 +164,6 @@ fn swatch(ui: &mut Ui, words: &str, c: Option<Color>, first: bool, on: bool) -> 
         ui.text(Text::new(words).size(12.0).muted().center());
         r
     })))
-}
-/// Two colours by chance: any hue, the second 40 to 160 degrees from it, rich, never grey.
-fn by_chance() -> (Color, Color) {
-    let b: [u8; 7] = rune_win::hash::random().unwrap_or([200, 90, 1, 128, 128, 128, 128]);
-    let k = |n: usize| b[n] as f32 / 255.0;
-    let hue = k(0) * 360.0;
-    let turn = (40.0 + k(1) * 120.0) * if b[2] & 1 == 0 { -1.0 } else { 1.0 };
-    (Color::from_hsv(hue, 0.55 + k(3) * 0.35, 0.3 + k(4) * 0.45), Color::from_hsv((hue + turn).rem_euclid(360.0), 0.55 + k(5) * 0.35, 0.45 + k(6) * 0.45))
 }
 
 #[cfg(test)]
