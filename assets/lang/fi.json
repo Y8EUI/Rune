@@ -1220,5 +1220,16 @@
   "tour.tools": "Valitse mitä haluat tehdä, niin vaihtoehdot avautuvat kuvan viereen.",
   "tour.line": "Leikkeesi alusta loppuun. Vedä reunoista leikataksesi pois turhan.",
   "tour.export": "Tekee uuden leikkeen kaikilla muutoksillasi.",
-  "tour.mode": "{0}: riittää useimpiin leikkeisiin. {1}: kaikki työkalut."
+  "tour.mode": "{0}: riittää useimpiin leikkeisiin. {1}: kaikki työkalut.",
+  "edits.title": "Muokkauksesi",
+  "edits.another": "Muokkaa toista leikettä",
+  "edits.made": "Video tallennettu",
+  "edits.madePicture": "Kuva tallennettu",
+  "edits.notYet": "Ei vielä tallennettu",
+  "edits.last": "Viimeksi muokattu: {0}",
+  "edits.goOn": "Jatka muokkausta",
+  "edits.empty": "Kaikki muokkaamasi pysyy täällä. Aloita valitsemalla leike.",
+  "tour.edits": "Kaikki muokkaamasi, uusin ensin. Paina yhtä nähdäksesi mitä teit ja jatkaaksesi.",
+  "count.edits.one": "{0} muokkaus",
+  "count.edits.other": "{0} muokkausta"
 }

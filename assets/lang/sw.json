@@ -1220,5 +1220,16 @@
   "tour.tools": "Chagua unachotaka kufanya, na chaguo hufunguka kando ya picha.",
   "tour.line": "Klipu yako mwanzo hadi mwisho. Buruta kingo kukata usichotaka.",
   "tour.export": "Hutengeneza klipu mpya yenye mabadiliko yako yote.",
-  "tour.mode": "{0}: yatosha kwa klipu nyingi. {1}: zana zote."
+  "tour.mode": "{0}: yatosha kwa klipu nyingi. {1}: zana zote.",
+  "edits.title": "Mabadiliko yako",
+  "edits.another": "Hariri klipu nyingine",
+  "edits.made": "Video imehifadhiwa",
+  "edits.madePicture": "Picha imehifadhiwa",
+  "edits.notYet": "Bado haijahifadhiwa",
+  "edits.last": "Ilihaririwa mwisho: {0}",
+  "edits.goOn": "Endelea kuhariri",
+  "edits.empty": "Kila unachohariri hubaki hapa. Chagua klipu ili kuanza.",
+  "tour.edits": "Kila ulichohariri, kipya kwanza. Bonyeza kimoja kuona ulichofanya na kuendelea.",
+  "count.edits.one": "Badiliko {0}",
+  "count.edits.other": "Mabadiliko {0}"
 }

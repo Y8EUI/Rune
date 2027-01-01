@@ -1220,5 +1220,16 @@
   "tour.tools": "Dooro waxaad rabto inaad sameyso, xulashooyinkuna sawirka agtiisa ayay ka furmayaan.",
   "tour.line": "Klibkaaga bilow ilaa dhammaad. Jiid geesaha si aad u jarto waxaanad rabin.",
   "tour.export": "Wuxuu sameeyaa klib cusub oo isbeddelladaada oo dhan leh.",
-  "tour.mode": "{0}: ku filan klibyada badankood. {1}: qalab kasta."
+  "tour.mode": "{0}: ku filan klibyada badankood. {1}: qalab kasta.",
+  "edits.title": "Tafatirkaaga",
+  "edits.another": "Tafatir klib kale",
+  "edits.made": "Muuqaalka waa la kaydiyay",
+  "edits.madePicture": "Sawirka waa la kaydiyay",
+  "edits.notYet": "Weli lama kaydin",
+  "edits.last": "Tafatirkii u dambeeyay: {0}",
+  "edits.goOn": "Sii wad tafatirka",
+  "edits.empty": "Wax kasta oo aad tafatirto halkan ayay joogaan. Dooro klib si aad u bilowdo.",
+  "tour.edits": "Wax kasta oo aad tafatirtay, kan ugu cusub marka hore. Riix mid si aad u aragto waxaad samaysay oo aad u sii waddo.",
+  "count.edits.one": "{0} beddel",
+  "count.edits.other": "{0} beddel"
 }

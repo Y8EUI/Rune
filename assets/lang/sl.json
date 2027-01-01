@@ -1236,5 +1236,18 @@
   "tour.tools": "Izberi, kaj želiš narediti, in možnosti se odprejo ob sliki.",
   "tour.line": "Tvoj klip od začetka do konca. Povleci robove, da odrežeš, česar nočeš.",
   "tour.export": "Naredi nov klip z vsemi spremembami.",
-  "tour.mode": "{0}: dovolj za večino klipov. {1}: vsa orodja."
+  "tour.mode": "{0}: dovolj za večino klipov. {1}: vsa orodja.",
+  "edits.title": "Tvoja urejanja",
+  "edits.another": "Uredi drug klip",
+  "edits.made": "Video shranjen",
+  "edits.madePicture": "Slika shranjena",
+  "edits.notYet": "Še ni shranjeno",
+  "edits.last": "Zadnje urejanje: {0}",
+  "edits.goOn": "Nadaljuj urejanje",
+  "edits.empty": "Vse, kar urediš, ostane tukaj. Za začetek izberi klip.",
+  "tour.edits": "Vse, kar si uredil, najnovejše najprej. Pritisni eno, da vidiš, kaj si naredil, in nadaljuješ.",
+  "count.edits.one": "{0} sprememba",
+  "count.edits.two": "{0} spremembi",
+  "count.edits.few": "{0} spremembe",
+  "count.edits.other": "{0} sprememb"
 }

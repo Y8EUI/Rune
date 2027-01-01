@@ -1220,5 +1220,16 @@
   "tour.tools": "Kies wat jy wil doen, en die opsies maak langs die beeld oop.",
   "tour.line": "Jou greep van begin tot einde. Sleep die rande om weg te sny wat jy nie wil hê nie.",
   "tour.export": "Maak 'n nuwe greep met al jou veranderinge.",
-  "tour.mode": "{0}: genoeg vir die meeste grepe. {1}: elke gereedskap."
+  "tour.mode": "{0}: genoeg vir die meeste grepe. {1}: elke gereedskap.",
+  "edits.title": "Jou redigerings",
+  "edits.another": "Redigeer nog 'n greep",
+  "edits.made": "Video gestoor",
+  "edits.madePicture": "Prent gestoor",
+  "edits.notYet": "Nog nie gestoor nie",
+  "edits.last": "Laas geredigeer: {0}",
+  "edits.goOn": "Gaan voort",
+  "edits.empty": "Alles wat jy redigeer, bly hier. Kies 'n greep om te begin.",
+  "tour.edits": "Alles wat jy geredigeer het, nuutste eerste. Druk een om te sien wat jy gedoen het en voort te gaan.",
+  "count.edits.one": "{0} redigering",
+  "count.edits.other": "{0} redigerings"
 }

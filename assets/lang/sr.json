@@ -1228,5 +1228,17 @@
   "tour.tools": "Izaberi šta želiš da uradiš i opcije se otvaraju pored slike.",
   "tour.line": "Tvoj klip od početka do kraja. Prevuci ivice da odsečeš šta ne želiš.",
   "tour.export": "Pravi novi klip sa svim tvojim izmenama.",
-  "tour.mode": "{0}: dovoljno za većinu klipova. {1}: svi alati."
+  "tour.mode": "{0}: dovoljno za većinu klipova. {1}: svi alati.",
+  "edits.title": "Tvoje izmene",
+  "edits.another": "Uredi drugi klip",
+  "edits.made": "Video sačuvan",
+  "edits.madePicture": "Slika sačuvana",
+  "edits.notYet": "Još nije sačuvano",
+  "edits.last": "Poslednja izmena: {0}",
+  "edits.goOn": "Nastavi uređivanje",
+  "edits.empty": "Sve što urediš ostaje ovde. Izaberi klip za početak.",
+  "tour.edits": "Sve što si uredio, najnovije prvo. Pritisni jedan da vidiš šta si uradio i nastaviš.",
+  "count.edits.one": "{0} izmena",
+  "count.edits.few": "{0} izmene",
+  "count.edits.other": "{0} izmena"
 }

@@ -1220,5 +1220,16 @@
   "tour.tools": "Aukeratu zer egin nahi duzun, eta aukerak irudiaren ondoan irekiko dira.",
   "tour.line": "Zure klipa hasieratik amaierara. Arrastatu ertzak nahi ez duzuna mozteko.",
   "tour.export": "Klip berri bat egiten du zure aldaketa guztiekin.",
-  "tour.mode": "{0}: nahikoa klip gehienetarako. {1}: tresna guztiak."
+  "tour.mode": "{0}: nahikoa klip gehienetarako. {1}: tresna guztiak.",
+  "edits.title": "Zure edizioak",
+  "edits.another": "Editatu beste klip bat",
+  "edits.made": "Bideoa gordeta",
+  "edits.madePicture": "Irudia gordeta",
+  "edits.notYet": "Oraindik gorde gabe",
+  "edits.last": "Azken edizioa: {0}",
+  "edits.goOn": "Jarraitu editatzen",
+  "edits.empty": "Editatzen duzun guztia hemen geratzen da. Aukeratu klip bat hasteko.",
+  "tour.edits": "Editatu duzun guztia, berriena lehenik. Sakatu bat egin duzuna ikusteko eta jarraitzeko.",
+  "count.edits.one": "Aldaketa {0}",
+  "count.edits.other": "{0} aldaketa"
 }

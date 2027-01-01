@@ -1220,5 +1220,16 @@
   "tour.tools": "Choisissez quoi faire : les options s'ouvrent à côté de l'image.",
   "tour.line": "Votre clip du début à la fin. Tirez ses bords pour couper ce que vous ne voulez pas.",
   "tour.export": "Crée un nouveau clip avec toutes vos modifications.",
-  "tour.mode": "{0} : suffit pour la plupart des clips. {1} : tous les outils."
+  "tour.mode": "{0} : suffit pour la plupart des clips. {1} : tous les outils.",
+  "edits.title": "Vos montages",
+  "edits.another": "Monter un autre clip",
+  "edits.made": "Vidéo enregistrée",
+  "edits.madePicture": "Image enregistrée",
+  "edits.notYet": "Pas encore enregistré",
+  "edits.last": "Dernière modification : {0}",
+  "edits.goOn": "Continuer le montage",
+  "edits.empty": "Tout ce que vous montez reste ici. Choisissez un clip pour commencer.",
+  "tour.edits": "Tout ce que vous avez monté, le plus récent d'abord. Appuyez sur l'un d'eux pour voir ce que vous avez fait et continuer.",
+  "count.edits.one": "{0} modification",
+  "count.edits.other": "{0} modifications"
 }

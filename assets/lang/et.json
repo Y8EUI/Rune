@@ -1220,5 +1220,16 @@
   "tour.tools": "Vali, mida teha, ja valikud avanevad pildi kõrval.",
   "tour.line": "Sinu klipp algusest lõpuni. Lohista servi, et soovimatu ära lõigata.",
   "tour.export": "Teeb uue klipi kõigi sinu muudatustega.",
-  "tour.mode": "{0}: piisab enamiku klippide jaoks. {1}: kõik tööriistad."
+  "tour.mode": "{0}: piisab enamiku klippide jaoks. {1}: kõik tööriistad.",
+  "edits.title": "Sinu muudatused",
+  "edits.another": "Muuda teist klippi",
+  "edits.made": "Video salvestatud",
+  "edits.madePicture": "Pilt salvestatud",
+  "edits.notYet": "Veel salvestamata",
+  "edits.last": "Viimati muudetud: {0}",
+  "edits.goOn": "Jätka muutmist",
+  "edits.empty": "Kõik, mida muudad, jääb siia. Alustamiseks vali klipp.",
+  "tour.edits": "Kõik, mida oled muutnud, uusim ees. Vajuta ühte, et näha tehtut ja jätkata.",
+  "count.edits.one": "{0} muudatus",
+  "count.edits.other": "{0} muudatust"
 }

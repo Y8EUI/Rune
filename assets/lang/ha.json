@@ -1220,5 +1220,16 @@
   "tour.tools": "Zaɓi abin da kake so ka yi, zaɓuɓɓuka za su buɗe kusa da hoton.",
   "tour.line": "Kilif ɗinka daga farko zuwa ƙarshe. Ja gefuna don yanke abin da ba ka so.",
   "tour.export": "Yana yin sabon kilif da duk canje-canjenka.",
-  "tour.mode": "{0}: ya isa ga yawancin kilif. {1}: duk kayan aiki."
+  "tour.mode": "{0}: ya isa ga yawancin kilif. {1}: duk kayan aiki.",
+  "edits.title": "Gyare-gyarenka",
+  "edits.another": "Gyara wani kilif",
+  "edits.made": "An ajiye bidiyo",
+  "edits.madePicture": "An ajiye hoto",
+  "edits.notYet": "Ba a ajiye ba tukuna",
+  "edits.last": "Gyara na ƙarshe: {0}",
+  "edits.goOn": "Ci gaba da gyara",
+  "edits.empty": "Duk abin da ka gyara yana nan. Zaɓi kilif don farawa.",
+  "tour.edits": "Duk abin da ka gyara, sabo a farko. Danna ɗaya don ganin abin da ka yi ka ci gaba.",
+  "count.edits.one": "Gyara {0}",
+  "count.edits.other": "Gyare-gyare {0}"
 }

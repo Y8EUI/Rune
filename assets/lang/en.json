@@ -1220,5 +1220,16 @@
   "tour.tools": "Choose what you want to do, and its options open beside the picture.",
   "tour.line": "Your clip from start to end. Drag its edges to cut what you do not want.",
   "tour.export": "Makes a new clip with all your changes.",
-  "tour.mode": "{0}: enough for most clips. {1}: every tool."
+  "tour.mode": "{0}: enough for most clips. {1}: every tool.",
+  "edits.title": "Your edits",
+  "edits.another": "Edit another clip",
+  "edits.made": "Video saved",
+  "edits.madePicture": "Picture saved",
+  "edits.notYet": "Not saved yet",
+  "edits.last": "Last edited: {0}",
+  "edits.goOn": "Go on editing",
+  "edits.empty": "Everything you edit is kept here. Choose a clip to start.",
+  "tour.edits": "Everything you edited, newest first. Press one to see what you did and go on with it.",
+  "count.edits.one": "{0} edit",
+  "count.edits.other": "{0} edits"
 }

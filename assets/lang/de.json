@@ -1220,5 +1220,16 @@
   "tour.tools": "Wähle, was du tun willst, und die Optionen öffnen sich neben dem Bild.",
   "tour.line": "Dein Clip von Anfang bis Ende. Zieh an den Rändern, um Unnötiges wegzuschneiden.",
   "tour.export": "Macht einen neuen Clip mit allen Änderungen.",
-  "tour.mode": "{0}: reicht für die meisten Clips. {1}: alle Werkzeuge."
+  "tour.mode": "{0}: reicht für die meisten Clips. {1}: alle Werkzeuge.",
+  "edits.title": "Deine Bearbeitungen",
+  "edits.another": "Anderen Clip bearbeiten",
+  "edits.made": "Video gespeichert",
+  "edits.madePicture": "Bild gespeichert",
+  "edits.notYet": "Noch nicht gespeichert",
+  "edits.last": "Zuletzt bearbeitet: {0}",
+  "edits.goOn": "Weiter bearbeiten",
+  "edits.empty": "Alles, was du bearbeitest, bleibt hier. Wähle einen Clip, um anzufangen.",
+  "tour.edits": "Alles, was du bearbeitet hast, das Neueste zuerst. Drück eins, um zu sehen, was du getan hast, und weiterzumachen.",
+  "count.edits.one": "{0} Änderung",
+  "count.edits.other": "{0} Änderungen"
 }

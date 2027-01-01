@@ -1220,5 +1220,16 @@
   "tour.tools": "Piliin ang gusto mong gawin, at bubukas ang mga opsyon sa tabi ng larawan.",
   "tour.line": "Ang clip mo mula simula hanggang dulo. I-drag ang mga gilid para gupitin ang ayaw mo.",
   "tour.export": "Gumagawa ng bagong clip na may lahat ng pagbabago mo.",
-  "tour.mode": "{0}: sapat para sa karamihan ng clip. {1}: lahat ng tool."
+  "tour.mode": "{0}: sapat para sa karamihan ng clip. {1}: lahat ng tool.",
+  "edits.title": "Ang mga edit mo",
+  "edits.another": "Mag-edit ng ibang clip",
+  "edits.made": "Na-save ang video",
+  "edits.madePicture": "Na-save ang larawan",
+  "edits.notYet": "Hindi pa na-save",
+  "edits.last": "Huling in-edit: {0}",
+  "edits.goOn": "Ituloy ang pag-edit",
+  "edits.empty": "Nananatili rito ang lahat ng ine-edit mo. Pumili ng clip para magsimula.",
+  "tour.edits": "Lahat ng in-edit mo, pinakabago ang una. Pindutin ang isa para makita ang ginawa mo at ituloy.",
+  "count.edits.one": "{0} edit",
+  "count.edits.other": "{0} na edit"
 }

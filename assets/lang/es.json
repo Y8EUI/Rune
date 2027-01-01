@@ -1220,5 +1220,16 @@
   "tour.tools": "Elige qué quieres hacer y sus opciones se abren junto a la imagen.",
   "tour.line": "Tu clip de principio a fin. Arrastra sus bordes para cortar lo que no quieras.",
   "tour.export": "Crea un clip nuevo con todos tus cambios.",
-  "tour.mode": "{0}: basta para la mayoría de los clips. {1}: todas las herramientas."
+  "tour.mode": "{0}: basta para la mayoría de los clips. {1}: todas las herramientas.",
+  "edits.title": "Tus ediciones",
+  "edits.another": "Editar otro clip",
+  "edits.made": "Vídeo guardado",
+  "edits.madePicture": "Imagen guardada",
+  "edits.notYet": "Aún sin guardar",
+  "edits.last": "Última edición: {0}",
+  "edits.goOn": "Seguir editando",
+  "edits.empty": "Todo lo que editas se queda aquí. Elige un clip para empezar.",
+  "tour.edits": "Todo lo que has editado, lo más nuevo primero. Pulsa uno para ver qué hiciste y seguir.",
+  "count.edits.one": "{0} cambio",
+  "count.edits.other": "{0} cambios"
 }

@@ -1228,5 +1228,17 @@
   "tour.tools": "Alege ce vrei să faci, iar opțiunile se deschid lângă imagine.",
   "tour.line": "Clipul tău de la început la sfârșit. Trage de margini ca să tai ce nu vrei.",
   "tour.export": "Face un clip nou cu toate modificările tale.",
-  "tour.mode": "{0}: destul pentru majoritatea clipurilor. {1}: toate uneltele."
+  "tour.mode": "{0}: destul pentru majoritatea clipurilor. {1}: toate uneltele.",
+  "edits.title": "Editările tale",
+  "edits.another": "Editează alt clip",
+  "edits.made": "Videoclip salvat",
+  "edits.madePicture": "Imagine salvată",
+  "edits.notYet": "Încă nesalvat",
+  "edits.last": "Ultima editare: {0}",
+  "edits.goOn": "Continuă editarea",
+  "edits.empty": "Tot ce editezi rămâne aici. Alege un clip ca să începi.",
+  "tour.edits": "Tot ce ai editat, cele mai noi primele. Apasă unul ca să vezi ce ai făcut și să continui.",
+  "count.edits.one": "{0} modificare",
+  "count.edits.few": "{0} modificări",
+  "count.edits.other": "{0} de modificări"
 }

@@ -1220,5 +1220,16 @@
   "tour.tools": "Tria què vols fer i les opcions s'obren al costat de la imatge.",
   "tour.line": "El teu clip de principi a fi. Arrossega les vores per tallar el que no vulguis.",
   "tour.export": "Crea un clip nou amb tots els teus canvis.",
-  "tour.mode": "{0}: n'hi ha prou per a la majoria de clips. {1}: totes les eines."
+  "tour.mode": "{0}: n'hi ha prou per a la majoria de clips. {1}: totes les eines.",
+  "edits.title": "Les teves edicions",
+  "edits.another": "Edita un altre clip",
+  "edits.made": "Vídeo desat",
+  "edits.madePicture": "Imatge desada",
+  "edits.notYet": "Encara no s'ha desat",
+  "edits.last": "Última edició: {0}",
+  "edits.goOn": "Continua editant",
+  "edits.empty": "Tot el que edites queda aquí. Tria un clip per començar.",
+  "tour.edits": "Tot el que has editat, el més nou primer. Prem-ne un per veure què hi has fet i continuar.",
+  "count.edits.one": "{0} edició",
+  "count.edits.other": "{0} edicions"
 }

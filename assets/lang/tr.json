@@ -1220,5 +1220,16 @@
   "tour.tools": "Ne yapmak istediğini seç, seçenekler görüntünün yanında açılır.",
   "tour.line": "Klibin baştan sona. İstemediğin yerleri kesmek için kenarlarını sürükle.",
   "tour.export": "Tüm değişikliklerinle yeni bir klip yapar.",
-  "tour.mode": "{0}: çoğu klip için yeterli. {1}: tüm araçlar."
+  "tour.mode": "{0}: çoğu klip için yeterli. {1}: tüm araçlar.",
+  "edits.title": "Düzenlemelerin",
+  "edits.another": "Başka klip düzenle",
+  "edits.made": "Video kaydedildi",
+  "edits.madePicture": "Görüntü kaydedildi",
+  "edits.notYet": "Henüz kaydedilmedi",
+  "edits.last": "Son düzenleme: {0}",
+  "edits.goOn": "Düzenlemeye devam et",
+  "edits.empty": "Düzenlediğin her şey burada kalır. Başlamak için bir klip seç.",
+  "tour.edits": "Düzenlediğin her şey, en yenisi önde. Ne yaptığını görüp devam etmek için birine bas.",
+  "count.edits.one": "{0} düzenleme",
+  "count.edits.other": "{0} düzenleme"
 }

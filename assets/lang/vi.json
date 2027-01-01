@@ -1212,5 +1212,15 @@
   "tour.tools": "Chọn việc muốn làm, tùy chọn sẽ mở cạnh hình.",
   "tour.line": "Clip của bạn từ đầu đến cuối. Kéo hai mép để cắt phần không cần.",
   "tour.export": "Tạo clip mới với mọi thay đổi của bạn.",
-  "tour.mode": "{0}: đủ cho hầu hết clip. {1}: mọi công cụ."
+  "tour.mode": "{0}: đủ cho hầu hết clip. {1}: mọi công cụ.",
+  "edits.title": "Bản sửa của bạn",
+  "edits.another": "Sửa clip khác",
+  "edits.made": "Đã lưu video",
+  "edits.madePicture": "Đã lưu ảnh",
+  "edits.notYet": "Chưa lưu",
+  "edits.last": "Sửa lần cuối: {0}",
+  "edits.goOn": "Sửa tiếp",
+  "edits.empty": "Mọi thứ bạn sửa đều ở đây. Chọn một clip để bắt đầu.",
+  "tour.edits": "Mọi thứ bạn đã sửa, mới nhất trước. Nhấn một mục để xem đã làm gì và làm tiếp.",
+  "count.edits.other": "{0} chỉnh sửa"
 }

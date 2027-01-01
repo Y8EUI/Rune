@@ -1220,5 +1220,16 @@
   "tour.tools": "Nə etmək istədiyini seç, seçimlər şəklin yanında açılır.",
   "tour.line": "Klipin əvvəldən axıra. İstəmədiyini kəsmək üçün kənarlarını sürüşdür.",
   "tour.export": "Bütün dəyişikliklərinlə yeni klip yaradır.",
-  "tour.mode": "{0}: əksər kliplər üçün kifayətdir. {1}: bütün alətlər."
+  "tour.mode": "{0}: əksər kliplər üçün kifayətdir. {1}: bütün alətlər.",
+  "edits.title": "Redaktələrin",
+  "edits.another": "Başqa klipi redaktə et",
+  "edits.made": "Video saxlanıldı",
+  "edits.madePicture": "Şəkil saxlanıldı",
+  "edits.notYet": "Hələ saxlanmayıb",
+  "edits.last": "Son redaktə: {0}",
+  "edits.goOn": "Redaktəyə davam et",
+  "edits.empty": "Redaktə etdiyin hər şey burada qalır. Başlamaq üçün klip seç.",
+  "tour.edits": "Redaktə etdiyin hər şey, ən yenisi əvvəldə. Nə etdiyini görmək və davam etmək üçün birini bas.",
+  "count.edits.one": "{0} dəyişiklik",
+  "count.edits.other": "{0} dəyişiklik"
 }

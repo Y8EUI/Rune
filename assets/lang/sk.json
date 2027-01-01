@@ -1228,5 +1228,17 @@
   "tour.tools": "Vyberte, čo chcete urobiť, a možnosti sa otvoria vedľa obrazu.",
   "tour.line": "Váš klip od začiatku do konca. Ťahaním okrajov odstrihnete, čo nechcete.",
   "tour.export": "Vytvorí nový klip so všetkými zmenami.",
-  "tour.mode": "{0}: stačí pre väčšinu klipov. {1}: všetky nástroje."
+  "tour.mode": "{0}: stačí pre väčšinu klipov. {1}: všetky nástroje.",
+  "edits.title": "Vaše úpravy",
+  "edits.another": "Upraviť iný klip",
+  "edits.made": "Video uložené",
+  "edits.madePicture": "Obrázok uložený",
+  "edits.notYet": "Zatiaľ neuložené",
+  "edits.last": "Naposledy upravené: {0}",
+  "edits.goOn": "Pokračovať v úpravách",
+  "edits.empty": "Všetko, čo upravíte, zostane tu. Začnite výberom klipu.",
+  "tour.edits": "Všetko, čo ste upravili, najnovšie prvé. Stlačením uvidíte, čo ste urobili, a môžete pokračovať.",
+  "count.edits.one": "{0} úprava",
+  "count.edits.few": "{0} úpravy",
+  "count.edits.other": "{0} úprav"
 }

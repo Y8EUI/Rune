@@ -1211,5 +1211,15 @@
   "tour.tools": "选择要做的事，选项会在画面旁打开。",
   "tour.line": "你的片段从头到尾。拖动两端剪掉不要的部分。",
   "tour.export": "用你的所有改动生成新片段。",
-  "tour.mode": "{0}：足够应付多数片段。{1}：全部工具。"
+  "tour.mode": "{0}：足够应付多数片段。{1}：全部工具。",
+  "edits.title": "你的编辑",
+  "edits.another": "编辑其他片段",
+  "edits.made": "视频已保存",
+  "edits.madePicture": "图片已保存",
+  "edits.notYet": "尚未保存",
+  "edits.last": "上次编辑：{0}",
+  "edits.goOn": "继续编辑",
+  "edits.empty": "你编辑的一切都在这里。选一个片段开始吧。",
+  "tour.edits": "你编辑过的一切，最新在前。按一个查看做过什么并继续。",
+  "count.edits.other": "{0} 处编辑"
 }

@@ -1220,5 +1220,16 @@
   "tour.tools": "Zgjidh çfarë do të bësh dhe opsionet hapen pranë pamjes.",
   "tour.line": "Klipi yt nga fillimi në fund. Tërhiq skajet për të prerë çfarë s'do.",
   "tour.export": "Bën një klip të ri me të gjitha ndryshimet e tua.",
-  "tour.mode": "{0}: mjafton për shumicën e klipeve. {1}: të gjitha veglat."
+  "tour.mode": "{0}: mjafton për shumicën e klipeve. {1}: të gjitha veglat.",
+  "edits.title": "Redaktimet e tua",
+  "edits.another": "Redakto një klip tjetër",
+  "edits.made": "Videoja u ruajt",
+  "edits.madePicture": "Pamja u ruajt",
+  "edits.notYet": "Ende e paruajtur",
+  "edits.last": "Redaktuar së fundi: {0}",
+  "edits.goOn": "Vazhdo redaktimin",
+  "edits.empty": "Gjithçka që redakton mbetet këtu. Zgjidh një klip për të nisur.",
+  "tour.edits": "Gjithçka që ke redaktuar, më e reja e para. Shtyp një për të parë çfarë bëre dhe për të vazhduar.",
+  "count.edits.one": "{0} ndryshim",
+  "count.edits.other": "{0} ndryshime"
 }

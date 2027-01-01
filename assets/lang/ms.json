@@ -1212,5 +1212,15 @@
   "tour.tools": "Pilih apa yang hendak dibuat, dan pilihannya dibuka di sebelah gambar.",
   "tour.line": "Klip anda dari mula hingga akhir. Seret tepinya untuk memotong yang tidak perlu.",
   "tour.export": "Membuat klip baharu dengan semua perubahan anda.",
-  "tour.mode": "{0}: cukup untuk kebanyakan klip. {1}: semua alat."
+  "tour.mode": "{0}: cukup untuk kebanyakan klip. {1}: semua alat.",
+  "edits.title": "Suntingan anda",
+  "edits.another": "Sunting klip lain",
+  "edits.made": "Video disimpan",
+  "edits.madePicture": "Gambar disimpan",
+  "edits.notYet": "Belum disimpan",
+  "edits.last": "Terakhir disunting: {0}",
+  "edits.goOn": "Terus menyunting",
+  "edits.empty": "Semua yang anda sunting kekal di sini. Pilih klip untuk bermula.",
+  "tour.edits": "Semua yang anda sunting, terbaharu dahulu. Tekan satu untuk melihat apa yang anda buat dan teruskan.",
+  "count.edits.other": "{0} suntingan"
 }

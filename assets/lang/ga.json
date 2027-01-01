@@ -1244,5 +1244,19 @@
   "tour.tools": "Roghnaigh cad ba mhaith leat a dhéanamh, agus osclaíonn na roghanna in aice leis an bpictiúr.",
   "tour.line": "Do ghearrthóg ó thús go deireadh. Tarraing na himill chun an rud nach dteastaíonn a ghearradh.",
   "tour.export": "Déanann sé gearrthóg nua le do chuid athruithe go léir.",
-  "tour.mode": "{0}: leor d'fhormhór na ngearrthóg. {1}: gach uirlis."
+  "tour.mode": "{0}: leor d'fhormhór na ngearrthóg. {1}: gach uirlis.",
+  "edits.title": "D'eagair",
+  "edits.another": "Cuir gearrthóg eile in eagar",
+  "edits.made": "Físeán sábháilte",
+  "edits.madePicture": "Pictiúr sábháilte",
+  "edits.notYet": "Gan sábháil fós",
+  "edits.last": "Eagar deireanach: {0}",
+  "edits.goOn": "Lean leis an eagar",
+  "edits.empty": "Fanann gach rud a chuireann tú in eagar anseo. Roghnaigh gearrthóg chun tosú.",
+  "tour.edits": "Gach rud a chuir tú in eagar, an ceann is nuaí ar dtús. Brúigh ceann chun a fheiceáil cad a rinne tú agus leanúint ar aghaidh.",
+  "count.edits.one": "{0} athrú",
+  "count.edits.two": "{0} athrú",
+  "count.edits.few": "{0} athrú",
+  "count.edits.many": "{0} n-athrú",
+  "count.edits.other": "{0} athrú"
 }

@@ -1220,5 +1220,16 @@
   "tour.tools": "Válaszd ki, mit szeretnél, és a lehetőségek a kép mellett nyílnak meg.",
   "tour.line": "A klipped elejétől a végéig. Húzd a széleit, hogy levágd, ami nem kell.",
   "tour.export": "Új klipet készít minden módosításoddal.",
-  "tour.mode": "{0}: a legtöbb kliphez elég. {1}: minden eszköz."
+  "tour.mode": "{0}: a legtöbb kliphez elég. {1}: minden eszköz.",
+  "edits.title": "Szerkesztéseid",
+  "edits.another": "Másik klip szerkesztése",
+  "edits.made": "Videó elmentve",
+  "edits.madePicture": "Kép elmentve",
+  "edits.notYet": "Még nincs elmentve",
+  "edits.last": "Utoljára szerkesztve: {0}",
+  "edits.goOn": "Szerkesztés folytatása",
+  "edits.empty": "Minden, amit szerkesztesz, itt marad. Válassz egy klipet a kezdéshez.",
+  "tour.edits": "Minden, amit szerkesztettél, a legújabb elöl. Nyomj meg egyet, hogy lásd, mit csináltál, és folytasd.",
+  "count.edits.one": "{0} módosítás",
+  "count.edits.other": "{0} módosítás"
 }

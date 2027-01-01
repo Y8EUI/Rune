@@ -1220,5 +1220,16 @@
   "tour.tools": "Nima qilishni tanlang, parametrlar rasm yonida ochiladi.",
   "tour.line": "Klipingiz boshidan oxirigacha. Keraksizini kesish uchun chetlarini suring.",
   "tour.export": "Barcha o'zgarishlaringiz bilan yangi klip yaratadi.",
-  "tour.mode": "{0}: ko'pchilik klip uchun yetarli. {1}: barcha vositalar."
+  "tour.mode": "{0}: ko'pchilik klip uchun yetarli. {1}: barcha vositalar.",
+  "edits.title": "Tahrirlaringiz",
+  "edits.another": "Boshqa klipni tahrirlash",
+  "edits.made": "Video saqlandi",
+  "edits.madePicture": "Rasm saqlandi",
+  "edits.notYet": "Hali saqlanmagan",
+  "edits.last": "Oxirgi tahrir: {0}",
+  "edits.goOn": "Tahrirni davom ettirish",
+  "edits.empty": "Tahrirlagan hamma narsangiz shu yerda qoladi. Boshlash uchun klip tanlang.",
+  "tour.edits": "Tahrirlagan hamma narsangiz, yangisi birinchi. Nima qilganingizni ko'rib, davom etish uchun birini bosing.",
+  "count.edits.one": "{0} o'zgarish",
+  "count.edits.other": "{0} o'zgarish"
 }

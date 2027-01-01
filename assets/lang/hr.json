@@ -1228,5 +1228,17 @@
   "tour.tools": "Odaberi što želiš učiniti i opcije se otvaraju pokraj slike.",
   "tour.line": "Tvoj isječak od početka do kraja. Povuci rubove da odrežeš što ne želiš.",
   "tour.export": "Stvara novi isječak sa svim tvojim izmjenama.",
-  "tour.mode": "{0}: dovoljno za većinu isječaka. {1}: svi alati."
+  "tour.mode": "{0}: dovoljno za većinu isječaka. {1}: svi alati.",
+  "edits.title": "Tvoje izmjene",
+  "edits.another": "Uredi drugi isječak",
+  "edits.made": "Video spremljen",
+  "edits.madePicture": "Slika spremljena",
+  "edits.notYet": "Još nije spremljeno",
+  "edits.last": "Zadnja izmjena: {0}",
+  "edits.goOn": "Nastavi uređivati",
+  "edits.empty": "Sve što urediš ostaje ovdje. Odaberi isječak za početak.",
+  "tour.edits": "Sve što si uredio, najnovije prvo. Pritisni jedan da vidiš što si napravio i nastaviš.",
+  "count.edits.one": "{0} izmjena",
+  "count.edits.few": "{0} izmjene",
+  "count.edits.other": "{0} izmjena"
 }

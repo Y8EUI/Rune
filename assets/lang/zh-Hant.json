@@ -1212,5 +1212,15 @@
   "tour.tools": "選擇要做的事，選項會在畫面旁開啟。",
   "tour.line": "你的剪輯從頭到尾。拖曳兩端剪掉不要的部分。",
   "tour.export": "用你的所有變更產生新剪輯。",
-  "tour.mode": "{0}：足夠應付多數剪輯。{1}：全部工具。"
+  "tour.mode": "{0}：足夠應付多數剪輯。{1}：全部工具。",
+  "edits.title": "你的編輯",
+  "edits.another": "編輯其他剪輯",
+  "edits.made": "影片已儲存",
+  "edits.madePicture": "圖片已儲存",
+  "edits.notYet": "尚未儲存",
+  "edits.last": "上次編輯：{0}",
+  "edits.goOn": "繼續編輯",
+  "edits.empty": "你編輯的一切都在這裡。選一個剪輯開始吧。",
+  "tour.edits": "你編輯過的一切，最新在前。按一個查看做過什麼並繼續。",
+  "count.edits.other": "{0} 處編輯"
 }

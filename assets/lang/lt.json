@@ -1228,5 +1228,17 @@
   "tour.tools": "Pasirink, ką daryti, ir parinktys atsivers šalia vaizdo.",
   "tour.line": "Tavo klipas nuo pradžios iki pabaigos. Vilk kraštus, kad iškirptum, ko nenori.",
   "tour.export": "Sukuria naują klipą su visais tavo pakeitimais.",
-  "tour.mode": "{0}: užtenka daugumai klipų. {1}: visi įrankiai."
+  "tour.mode": "{0}: užtenka daugumai klipų. {1}: visi įrankiai.",
+  "edits.title": "Tavo redagavimai",
+  "edits.another": "Redaguoti kitą klipą",
+  "edits.made": "Vaizdo įrašas išsaugotas",
+  "edits.madePicture": "Paveikslėlis išsaugotas",
+  "edits.notYet": "Dar neišsaugota",
+  "edits.last": "Paskutinį kartą redaguota: {0}",
+  "edits.goOn": "Tęsti redagavimą",
+  "edits.empty": "Viskas, ką redaguoji, lieka čia. Pasirink klipą ir pradėk.",
+  "tour.edits": "Viskas, ką redagavai, naujausi pirmi. Paspausk vieną, kad pamatytum, ką padarei, ir tęstum.",
+  "count.edits.one": "{0} pakeitimas",
+  "count.edits.few": "{0} pakeitimai",
+  "count.edits.other": "{0} pakeitimų"
 }

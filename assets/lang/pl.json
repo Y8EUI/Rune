@@ -1228,5 +1228,17 @@
   "tour.tools": "Wybierz, co chcesz zrobić, a opcje otworzą się obok obrazu.",
   "tour.line": "Twój klip od początku do końca. Przeciągnij krawędzie, by wyciąć zbędne części.",
   "tour.export": "Tworzy nowy klip ze wszystkimi zmianami.",
-  "tour.mode": "{0}: wystarczy dla większości klipów. {1}: wszystkie narzędzia."
+  "tour.mode": "{0}: wystarczy dla większości klipów. {1}: wszystkie narzędzia.",
+  "edits.title": "Twoje montaże",
+  "edits.another": "Edytuj inny klip",
+  "edits.made": "Film zapisany",
+  "edits.madePicture": "Obraz zapisany",
+  "edits.notYet": "Jeszcze niezapisane",
+  "edits.last": "Ostatnia edycja: {0}",
+  "edits.goOn": "Kontynuuj edycję",
+  "edits.empty": "Wszystko, co edytujesz, zostaje tutaj. Wybierz klip, aby zacząć.",
+  "tour.edits": "Wszystko, co edytowałeś, od najnowszych. Naciśnij jeden, by zobaczyć, co zrobiłeś, i kontynuować.",
+  "count.edits.one": "{0} zmiana",
+  "count.edits.few": "{0} zmiany",
+  "count.edits.many": "{0} zmian"
 }

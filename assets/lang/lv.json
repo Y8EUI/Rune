@@ -1228,5 +1228,17 @@
   "tour.tools": "Izvēlies, ko darīt, un iespējas atveras blakus attēlam.",
   "tour.line": "Tavs klips no sākuma līdz beigām. Velc malas, lai izgrieztu nevajadzīgo.",
   "tour.export": "Izveido jaunu klipu ar visām tavām izmaiņām.",
-  "tour.mode": "{0}: pietiek lielākajai daļai klipu. {1}: visi rīki."
+  "tour.mode": "{0}: pietiek lielākajai daļai klipu. {1}: visi rīki.",
+  "edits.title": "Tavi labojumi",
+  "edits.another": "Labot citu klipu",
+  "edits.made": "Video saglabāts",
+  "edits.madePicture": "Attēls saglabāts",
+  "edits.notYet": "Vēl nav saglabāts",
+  "edits.last": "Pēdējoreiz labots: {0}",
+  "edits.goOn": "Turpināt labot",
+  "edits.empty": "Viss, ko labo, paliek šeit. Izvēlies klipu, lai sāktu.",
+  "tour.edits": "Viss, ko esi labojis, jaunākais vispirms. Nospied vienu, lai redzētu paveikto un turpinātu.",
+  "count.edits.zero": "{0} labojumu",
+  "count.edits.one": "{0} labojums",
+  "count.edits.other": "{0} labojumi"
 }

@@ -1220,5 +1220,16 @@
   "tour.tools": "Veldu hvað þú vilt gera og valkostirnir opnast við hlið myndarinnar.",
   "tour.line": "Búturinn þinn frá upphafi til enda. Dragðu brúnirnar til að klippa burt það sem þú vilt ekki.",
   "tour.export": "Býr til nýjan bút með öllum breytingunum þínum.",
-  "tour.mode": "{0}: nóg fyrir flesta búta. {1}: öll verkfæri."
+  "tour.mode": "{0}: nóg fyrir flesta búta. {1}: öll verkfæri.",
+  "edits.title": "Breytingarnar þínar",
+  "edits.another": "Breyta öðrum bút",
+  "edits.made": "Myndband vistað",
+  "edits.madePicture": "Mynd vistuð",
+  "edits.notYet": "Ekki vistað enn",
+  "edits.last": "Síðast breytt: {0}",
+  "edits.goOn": "Halda áfram að breyta",
+  "edits.empty": "Allt sem þú breytir geymist hér. Veldu bút til að byrja.",
+  "tour.edits": "Allt sem þú hefur breytt, það nýjasta fyrst. Ýttu á eitt til að sjá hvað þú gerðir og halda áfram.",
+  "count.edits.one": "{0} breyting",
+  "count.edits.other": "{0} breytingar"
 }

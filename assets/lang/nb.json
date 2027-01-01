@@ -1220,5 +1220,16 @@
   "tour.tools": "Velg hva du vil gjøre, så åpnes valgene ved siden av bildet.",
   "tour.line": "Klippet ditt fra start til slutt. Dra i kantene for å kutte det du ikke vil ha.",
   "tour.export": "Lager et nytt klipp med alle endringene dine.",
-  "tour.mode": "{0}: nok for de fleste klipp. {1}: alle verktøy."
+  "tour.mode": "{0}: nok for de fleste klipp. {1}: alle verktøy.",
+  "edits.title": "Redigeringene dine",
+  "edits.another": "Rediger et annet klipp",
+  "edits.made": "Video lagret",
+  "edits.madePicture": "Bilde lagret",
+  "edits.notYet": "Ikke lagret ennå",
+  "edits.last": "Sist redigert: {0}",
+  "edits.goOn": "Fortsett å redigere",
+  "edits.empty": "Alt du redigerer, blir her. Velg et klipp for å begynne.",
+  "tour.edits": "Alt du har redigert, det nyeste først. Trykk på ett for å se hva du gjorde, og fortsette.",
+  "count.edits.one": "{0} endring",
+  "count.edits.other": "{0} endringer"
 }

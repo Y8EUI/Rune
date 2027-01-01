@@ -1212,5 +1212,15 @@
   "tour.tools": "Pilih yang ingin dilakukan, dan opsinya terbuka di samping gambar.",
   "tour.line": "Klip Anda dari awal sampai akhir. Seret tepinya untuk memotong yang tidak perlu.",
   "tour.export": "Membuat klip baru dengan semua perubahan Anda.",
-  "tour.mode": "{0}: cukup untuk sebagian besar klip. {1}: semua alat."
+  "tour.mode": "{0}: cukup untuk sebagian besar klip. {1}: semua alat.",
+  "edits.title": "Hasil edit Anda",
+  "edits.another": "Edit klip lain",
+  "edits.made": "Video tersimpan",
+  "edits.madePicture": "Gambar tersimpan",
+  "edits.notYet": "Belum disimpan",
+  "edits.last": "Terakhir diedit: {0}",
+  "edits.goOn": "Lanjut mengedit",
+  "edits.empty": "Semua yang Anda edit ada di sini. Pilih klip untuk mulai.",
+  "tour.edits": "Semua yang Anda edit, terbaru lebih dulu. Tekan salah satu untuk melihat yang Anda lakukan dan melanjutkan.",
+  "count.edits.other": "{0} perubahan"
 }
