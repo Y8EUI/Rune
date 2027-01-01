@@ -138,7 +138,7 @@ fn read_release(v: &Value, current: &str) -> Option<[String; 2]> {
     if v["draft"] == true || v["prerelease"] == true || !newer(version, current) { return None; }
     let assets = v["assets"].as_array()?;
     let setup = assets.iter().find(|a| a["name"].as_str() == Some(INSTALLER))?;
-    setup["browser_download_url"].as_str().filter(|u| u.starts_with(&releases()) && !u.contains(".."))?;
+    setup["browser_download_url"].as_str().filter(|u| { let r = releases(); u.get(..r.len()).is_some_and(|b| b.eq_ignore_ascii_case(&r)) && !u.contains("..") })?;
     signed(version)
 }
 fn is_sha(s: &str) -> bool { s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit()) }
@@ -265,6 +265,8 @@ mod tests {
         let assets = |base: &str| -> Vec<Value> { vec![json!({ "name": INSTALLER, "browser_download_url": format!("{base}{INSTALLER}") })] };
         let make = |base: &str| json!({ "tag_name": "v9.0.0", "assets": assets(base) });
         assert_eq!(read_release(&make(&base), "2.0.0").unwrap(), [MANIFEST, SIGNATURE].map(|n| format!("https://raw.githubusercontent.com/{}/v9.0.0/release/out/{n}", info::UPDATE_REPO)));
+        // As GitHub writes the owner's name today: capitals are its own affair.
+        assert!(read_release(&make(&base.replace(info::UPDATE_REPO, "y8eui/Rune")), "2.0.0").is_some());
         assert!(read_release(&make(&base), "9.0.0").is_none() && read_release(&make("https://evil.com/"), "2.0.0").is_none(), "another place's file");
         for bad in [Value::Null, json!([]), json!({ "tag_name": 3 }), json!({ "tag_name": "v9.0.0", "assets": [{ "name": "Rune-Setup.exe" }] }), json!({ "tag_name": "v9.0.0/../../x", "assets": assets(&base) })] { assert!(read_release(&bad, "2.0.0").is_none()); }
     }
