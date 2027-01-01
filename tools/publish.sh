@@ -1,7 +1,8 @@
 #!/bin/bash
-# Signs a release on the owner's PC and puts it on GitHub under his name: the source as one commit, then the signed setup by a tag.
+# Signs a release on the owner's PC and puts it on GitHub under his name: the work since the last time, each piece of it the commit it
+# was made as, then the signed setup by a tag.
 # It lies beside: code/ (this source), setup/Rune-Setup.exe (built and tried), keys/ (the secret ones, never read by anything but
-# RuneKey) and RuneKey.exe. Safe to run again. `publish.sh page`: the source and the page alone, no new release.
+# RuneKey) and RuneKey.exe. Safe to run again. `publish.sh page`: the work and the page alone, no new release.
 here="$(cd "$(dirname "$0")" && pwd)"; code="$here/code"
 user=Y8EUI; name=Rune; repo="${RUNE_REPO:-https://github.com/$user/$name.git}"
 version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$code/Cargo.toml" | head -1)"; tag="v$version"
@@ -26,21 +27,37 @@ export RUNE_KEYS="$(win "$here/keys")" RUNE_ASSETS="$(win "$code/assets")"
 grep -q "\"version\": *\"$version\"" "$work/out/Rune-Update.json" || stop "التوقيع لإصدار ثاني، فما نشرت شي. قول لـ Claude"
 fi
 say "3/4  أرفع الكود... (ممكن GitHub يطلب تسجيل دخول)"
+[ -z "$(git -C "$code" status --porcelain)" ] || stop "في ملفات متغيرة داخل code، قول لـ Claude"
+# What a tree holds, whatever may be run of it: so a commit here is known again there.
+holds() { git -C "$1" ls-tree -r "$2" | cut -d' ' -f3- | sha256sum; }
+first=""
 if grep -q "refs/heads/main" "$work/refs"; then
   git clone -q "$repo" "$work/r" || stop "ما قدرت أقرأ الريبو"
-  cd "$work/r" && git rm -rqf --ignore-unmatch . > /dev/null
+  there="$(holds "$work/r" HEAD)"
+  for c in $(git -C "$code" rev-list --first-parent -n 300 HEAD); do [ "$(holds "$code" "$c")" = "$there" ] && { first="$c"; break; }; done
+  [ -n "$first" ] || stop "الكود اللي على GitHub مو من هذا الكود، فما رفعت شي. قول لـ Claude"
 else
   [ -s "$work/refs" ] && stop "الريبو مو فاضي وما فيه main، فما غيرت شي"
-  mkdir "$work/r" && cd "$work/r" && git init -q -b main && git remote add origin "$repo"
+  git init -q -b main "$work/r" && git -C "$work/r" remote add origin "$repo"
 fi
+cd "$work/r" || stop "ما قدرت أقرأ الريبو"
 git config core.autocrlf false; git config core.safecrlf false
-# Every file git knows, the page's pictures too, and nothing else that may lie in the folder.
-[ -z "$(git -C "$code" status --porcelain)" ] || stop "في ملفات متغيرة داخل code، قول لـ Claude"
-(cd "$code" && git ls-files -z | tar -cf - --null -T -) | tar xf - || stop "ما قدرت أقرأ الكود"
-# A last look: no key and nothing of this PC's goes up.
-if grep -rIlE 'minisign encrypted secret key|Users\\'"${USERNAME:-GAMING}"'|gh[pousr]_[A-Za-z0-9]{30}|github_pat_' . --exclude-dir=.git --exclude=publish.sh > "$work/bad" || find . -name '*.key' -not -path './.git/*' | grep . > "$work/bad"; then cat "$work/bad"; stop "لقيت شي حساس، فما رفعت شي"; fi
-git add -A && git ls-files -z '*.sh' | xargs -0 git update-index --chmod=+x
-git diff --cached --quiet 2>/dev/null && git rev-parse -q --verify HEAD > /dev/null || git commit -q -m "Rune $version$([ "$1" = page ] && echo ": the page")" || stop "ما ضبط الحفظ"
+git fetch -q "$code" HEAD || stop "ما قدرت أقرأ الكود"
+# A last look, at everything each commit brings: no key and nothing of this PC's goes up.
+secret='minisign encrypted secret key|Users\\'"${USERNAME:-GAMING}"'|gh[pousr]_[A-Za-z0-9]{30}|github_pat_'
+for c in $(git rev-list --reverse --first-parent ${first:+"$first.."}FETCH_HEAD); do
+  git show -m --first-parent --format='%B' "$c" -- . ':!tools/publish.sh' | grep -aE "^(\+|[^-+ @])" | grep -aE "$secret" > "$work/bad" && { cat "$work/bad"; stop "لقيت شي حساس، فما رفعت شي"; }
+  git ls-tree -r --name-only "$c" | grep '\.key$' > "$work/bad" && { cat "$work/bad"; stop "لقيت شي حساس، فما رفعت شي"; }
+done
+# Each commit as it was made, with its own words and its own time.
+new=0
+for c in $(git rev-list --reverse --first-parent ${first:+"$first.."}FETCH_HEAD); do
+  on="$(git rev-parse -q --verify HEAD)"
+  made="$(git log -1 --format=%B "$c" | GIT_AUTHOR_DATE="$(git log -1 --format=%aI "$c")" GIT_COMMITTER_DATE="$(git log -1 --format=%cI "$c")" git commit-tree "$c^{tree}" ${on:+-p "$on"})" && git reset -q --soft "$made" || stop "ما ضبط الحفظ"
+  new=$((new+1))
+done
+git reset -q --hard HEAD
+echo "$new commit"
 git push -q origin HEAD:main || stop "ما انرفع الكود، شوف اللي فوق"
 if [ "$1" = page ]; then echo "ok page" > "$here/publish.txt"; say "******  تم. الصفحة تحدثت: https://github.com/$user/$name  ******"; read -n 1 -s -r -p ""; exit 0; fi
 if ! grep -q "refs/tags/captions-1$" "$work/refs"; then git tag captions-1 && git push -q origin captions-1 || stop "ما انرفعت ملفات الكابشن"; fi
