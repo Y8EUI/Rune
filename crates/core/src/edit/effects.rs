@@ -3,12 +3,18 @@ use super::*;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum EffectKind { Shake, Flash, ZoomPunch, Glitch, RgbSplit, Vignette, MotionBlur, OldFilm, Glow, Vhs }
+pub enum EffectKind {
+    Quake, Beat, Lightning, Prism, Static, Veil, Trace, Reel, Halo, Tape,
+    // Those of 1.0, for edits saved with them.
+    Shake, Flash, ZoomPunch, Glitch, RgbSplit, Vignette, MotionBlur, OldFilm, Glow, Vhs,
+}
 impl EffectKind {
-    pub const ALL: [EffectKind; 10] = [EffectKind::Shake, EffectKind::Flash, EffectKind::ZoomPunch, EffectKind::Glitch, EffectKind::RgbSplit,
-        EffectKind::Vignette, EffectKind::MotionBlur, EffectKind::OldFilm, EffectKind::Glow, EffectKind::Vhs];
+    pub const ALL: [EffectKind; 10] = [EffectKind::Beat, EffectKind::Quake, EffectKind::Lightning, EffectKind::Halo, EffectKind::Veil,
+        EffectKind::Prism, EffectKind::Static, EffectKind::Trace, EffectKind::Tape, EffectKind::Reel];
     /// It moves the area the picture shows and changes no pixel.
-    pub fn moves(self) -> bool { matches!(self, EffectKind::Shake | EffectKind::ZoomPunch) }
+    pub fn moves(self) -> bool { matches!(self, EffectKind::Quake | EffectKind::Beat | EffectKind::Shake | EffectKind::ZoomPunch) }
+    /// Its own movement can be made faster and slower.
+    pub fn has_speed(self) -> bool { matches!(self, EffectKind::Quake | EffectKind::Beat | EffectKind::Prism | EffectKind::Static | EffectKind::Shake | EffectKind::Glitch) }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -60,7 +66,21 @@ impl Item {
     /// The area of the picture a shake or a zoom punch shows (the whole of it for the rest).
     pub fn effect_area(&self, source: f64) -> Rect {
         let Some((e, strength, speed, along)) = self.effect_on(source) else { return Rect::FULL };
+        let after = source - self.start;
         match e.kind {
+            EffectKind::Quake => {
+                // A blow that dies away: hard at first, still by its end.
+                let reach = 0.032 * strength * lim(after / 0.05, 0., 1.) * (1. - along).powf(1.6);
+                let (x, y) = (reach * (after * speed * 41.).sin(), reach * (after * speed * 53. + 0.8).sin());
+                Rect::new(reach + x, reach + y, 1. - 2. * reach, 1. - 2. * reach)
+            }
+            EffectKind::Beat => {
+                // Two beats a second: in at once, out slowly.
+                let on = (after * 2. * speed).fract();
+                let k = if on < 0.12 { on / 0.12 } else { (1. - (on - 0.12) / 0.88).powi(2) };
+                let side = 1. / (1. + 0.16 * strength * k);
+                Rect::new((1. - side) / 2., (1. - side) / 2., side, side)
+            }
             EffectKind::Shake => {
                 // It comes in and goes out, so the picture does not jump at its ends.
                 let edge = 0.12f64.min(self.length() / 2.);
@@ -84,7 +104,28 @@ impl Item {
     pub fn effect_steps(&self, source: f64, out: &mut Vec<Step>) {
         let Some((e, s, speed, along)) = self.effect_on(source) else { return };
         match e.kind {
-            EffectKind::Shake | EffectKind::ZoomPunch => {}
+            EffectKind::Quake | EffectKind::Beat | EffectKind::Shake | EffectKind::ZoomPunch => {}
+            // It strikes twice, the second time weaker.
+            EffectKind::Lightning => {
+                let k = if along < 0.3 { (1. - along / 0.3).powi(2) } else if along > 0.36 { 0.6 * (1. - (along - 0.36) / 0.64).powi(2) } else { 0. };
+                out.push(Step::Flash((0.9 * s * k).min(1.)));
+            }
+            EffectKind::Prism => { let k = s * (0.003 + 0.007 * (0.5 + 0.5 * ((source - self.start) * speed * 3.6).cos())); out.push(Step::Split(k, -k)); }
+            EffectKind::Static => {
+                // Held a tenth of a second each: snow all along, the picture torn now and then.
+                let step = ((source - self.start) * 10. * speed) as u32;
+                let r = roll(step.wrapping_add(31));
+                if r >= 0.4 { let k = 0.022 * s * r; out.extend([Step::Split(-k, k * 0.5), Step::Lines((0.45 * s * r).min(0.7))]); }
+                out.push(Step::Noise(lim((14. * s).round(), 1., 40.) / 255.));
+            }
+            EffectKind::Veil => out.push(Step::Vignette(0.5 + 0.32 * s + 0.03 * ((source - self.start) * 1.8).sin())),
+            EffectKind::Trace => { let n = lim((2. + 2.5 * s).round(), 3., 7.); out.push(Step::Trail(1.5 / (n + 1.))); }
+            EffectKind::Reel => {
+                let light = roll(((source - self.start) * 9.) as u32);
+                out.extend([Step::Noise(lim((12. * s).round(), 1., 40.) / 255.), Step::Sepia((0.55 * s).min(1.)), Step::Flash(0.05 * s * light), Step::Vignette(0.62)]);
+            }
+            EffectKind::Halo => out.push(Step::Glow(0.026, (s * (0.55 + 0.08 * ((source - self.start) * 2.4).sin())).min(1.))),
+            EffectKind::Tape => { let k = s * (0.005 + 0.002 * ((source - self.start) * 5.).sin()); out.extend([Step::Split(k, -k * 0.6), Step::Lines((0.38 * s).min(0.65)), Step::Noise(lim((7. * s).round(), 1., 40.) / 255.)]); }
             EffectKind::Flash => out.push(Step::Flash((0.8 * s * (1. - along).powi(2)).min(1.))),
             EffectKind::RgbSplit => out.push(Step::Split(0.006 * s, -0.006 * s)),
             EffectKind::Glitch => {

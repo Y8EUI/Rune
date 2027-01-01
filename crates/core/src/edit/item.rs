@@ -187,7 +187,20 @@ impl Item {
 // ---------------------------------------------------------------- texts
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum TextStyle { #[default] Plain, Box, Shadow, Outline, Glow, Neon, Pill, Words }
+pub enum TextStyle {
+    #[default] Plain, Band, Lift, Edge, Halo, Tube, Tag, Follow,
+    // Those of 1.0, for edits saved with them.
+    Box, Shadow, Outline, Glow, Neon, Pill, Words,
+}
+impl TextStyle {
+    /// The one that took the place of an older one, for a text written now.
+    pub fn now(self) -> TextStyle {
+        use TextStyle::*;
+        match self { Box => Band, Shadow => Lift, Outline => Edge, Glow => Halo, Neon => Tube, Pill => Tag, Words => Follow, x => x }
+    }
+    /// Each word lights up as it is said.
+    pub fn follows(self) -> bool { matches!(self, TextStyle::Follow | TextStyle::Words) }
+}
 /// Where a text's lines stand in its box: its start is the right for one written right to left.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TextAlign { #[default] Center, Start, End }

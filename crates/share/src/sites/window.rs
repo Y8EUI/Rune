@@ -23,11 +23,11 @@ use windows::core::*;
 pub const REVEAL: u32 = WM_APP + 1;
 pub const CLOSE: u32 = WM_APP + 2;
 
-const BACK: COLORREF = rgb(0x1A1514);
-const SURFACE: COLORREF = rgb(0x2A2321);
-const HOT: COLORREF = rgb(0x3A302D);
-const EDGE: COLORREF = rgb(0x4A3E3A);
-const WORDS: COLORREF = rgb(0xF3ECEA);
+const BACK: COLORREF = rgb(0x101B2B);
+const SURFACE: COLORREF = rgb(0x1B2A3F);
+const HOT: COLORREF = rgb(0x2D3F5A);
+const EDGE: COLORREF = rgb(0x3E5272);
+const WORDS: COLORREF = rgb(0xEEF2F8);
 const fn rgb(c: u32) -> COLORREF { COLORREF((c & 0xFF) << 16 | c & 0xFF00 | c >> 16) }
 
 /// Why waiting ended early: the window was closed, or the job cancelled.
@@ -102,7 +102,7 @@ impl Win {
         let colour = match key {
             "share.pub.posted" | "accounts.signedIn" => rgb(0x7FCF9A),
             "share.pub.manual" | "share.pub.login" | "share.pub.check" | "share.pub.pressPost" | "share.pub.pressPublish" | "share.site.googleBlocked" | "share.site.googleBlockedYouTube" => rgb(0xF2B661),
-            _ => rgb(0xF48BA4),
+            _ => rgb(0xFFB45C),
         };
         *self.line.borrow_mut() = (text::t(key), colour);
         self.layout();

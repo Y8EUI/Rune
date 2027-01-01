@@ -1,9 +1,9 @@
-//! Simple: one row of tiles under the picture, the open tile's sheet beside it.
+//! Simple: the tools on the sun's path under the picture, the open tile's sheet beside it.
 use super::state::{EditorState, Page, Pick, Place, Tile, Tool};
 use super::{inspector, text_edit};
 use rune_core::edit::ShapeKind;
 use rune_core::text::t;
-use rune_uikit::{Color, Response, Role, Sense, Text, Ui, lay};
+use rune_uikit::{Orbit, Rect, Sense, Text, Ui, lay};
 
 /// A screenshot has no time: its own tiles.
 pub fn tiles(picture: bool) -> &'static [Tile] {
@@ -39,64 +39,45 @@ pub fn close(st: &mut EditorState) {
     if st.tool != Tool::Select { st.tool = Tool::Select; st.settle(); }
 }
 
-/// The tiles, then for a clip more media, and Delete. Their words stand under them wherever there is room for them.
-pub fn row(ui: &mut Ui, st: &mut EditorState) {
+/// How high the names under the tools are, where there is room for them.
+fn words(ui: &Ui) -> bool { ui.size().y >= 560. }
+/// The path the tools stand on: they, then for a clip more media, and Delete.
+pub fn bow(ui: &Ui, st: &EditorState) -> Orbit {
     let (picture, size) = (st.is_picture(), ui.size());
+    let n = tiles(picture).len() + if picture { 1 } else { 2 };
+    let big = size.y >= 700.;
+    Orbit::new((size.x - 16.).min(1360.), n, 104., if big { 46. } else { 16. }, if big { (46., 60.) } else { (38., 48.) }, if words(ui) { 32. } else { 0. })
+}
+pub fn tools(ui: &mut Ui, st: &mut EditorState, o: &Orbit) {
+    let picture = st.is_picture();
     let all = tiles(picture);
+    let named = words(ui);
     let (add, trash) = (t("editor.lib.media"), t("editor.delete"));
-    let count = all.len() + if picture { 1 } else { 2 };
-    let w = ((size.x - 28.) / count as f32 - 4.).clamp(52., 88.);
     // The longest single word says how small they are all written.
     let names: Vec<String> = all.iter().map(|x| t(look(*x).1)).collect();
-    let long = names.iter().chain([&add, &trash]).flat_map(|n| n.split(' ')).map(|n| ui.measure(Text::new(n).size(12.).medium()).x).fold(1., f32::max);
-    let font = (12. * (w - 4.) / long).min(12.);
-    let words = (size.y >= 600. && font >= 9.5).then_some(font);
-    let w = if words.is_some() { w } else { w.min(60.) };
+    let long = names.iter().chain([&add, &trash]).flat_map(|n| n.split(' ')).map(|n| ui.measure(Text::new(n).size(12.5).medium()).x).fold(1., f32::max);
+    let font = (12.5 * (o.step() - 4.) / long).clamp(8.5, 12.5);
     let mut hit = None;
-    ui.row(lay().h(if words.is_some() { 78. } else { 58. }).wide().center().gap(4.), |ui| {
-        for (&x, name) in all.iter().zip(&names) {
-            if ui.key(x, |ui| tile(ui, look(x).0, name, name, st.tile == Some(x), true, false, w, words)).clicked { hit = Some(x); }
-        }
-        if !picture && tile(ui, "plus", &t("editor.addMedia"), &add, st.busy_adding(), true, true, w, words).clicked { st.pick(Pick::Any, Place::End); }
-        if tile(ui, "trash", &trash, &trash, false, st.can_delete(), false, w, words).clicked { st.delete(true); }
+    let one = |ui: &mut Ui, n: usize, icon: &str, name: &str, short: &str, on: bool, can: bool| {
+        let r = ui.enabled(can, |ui| o.one(ui, n, name, short, font, on, |ui, z, k| {
+            let (rest, gold, ink, dark, line) = (ui.theme.flyout, ui.theme.accent, ui.theme.text, ui.theme.on_accent, ui.theme.stroke_strong);
+            ui.canvas(lay().size(z, z), Sense::NONE, |p, _| {
+                let c = p.rect().center();
+                p.circle(c, z / 2., rest.mix(gold, k));
+                if k < 1. { p.ring(c, z / 2. - 0.5, 1., line.fade(1. - k)); }
+                p.icon_as(icon, Rect::around(c, z * 0.46, z * 0.46), ink.mix(dark, k), on);
+            });
+        }));
+        if !named || name != short { ui.tip(&r, name); }
+        r.clicked
+    };
+    o.show(ui, |ui| {
+        for (n, (&x, name)) in all.iter().zip(&names).enumerate() { if one(ui, n, look(x).0, name, name, st.tile == Some(x), true) { hit = Some(x); } }
+        let mut n = all.len();
+        if !picture { if one(ui, n, "plus", &t("editor.addMedia"), &add, st.busy_adding(), true) { st.pick(Pick::Any, Place::End); } n += 1; }
+        if one(ui, n, "trash", &trash, &trash, false, st.can_delete()) { st.delete(true); }
     });
     if let Some(x) = hit { press(st, x); }
-}
-/// `words`: its short name under it, that big; else its name is its tip.
-#[allow(clippy::too_many_arguments)]
-fn tile(ui: &mut Ui, icon: &str, name: &str, short: &str, on: bool, can: bool, dashed: bool, w: f32, words: Option<f32>) -> Response {
-    let (lit, over, accent, quiet, ink, line) = (ui.theme.accent_chosen, ui.theme.ghost_hover, ui.theme.accent_text, ui.theme.text2, ui.theme.text, ui.theme.control_stroke);
-    let h = if words.is_some() { 64. } else { 48. };
-    let r = ui.enabled(can, |ui| ui.sensed_col(lay().size(w, h).radius(14.).center().gap(5.), Sense::CLICK | Sense::FOCUS, |ui, r| {
-        let (k, v) = (ui.fade(r.id.with("on"), on), ui.fade(r.id.with("h"), r.hovered));
-        ui.under(|p| {
-            let b = p.rect();
-            p.fill(b, 14., lit.fade(k));
-            if k < 1. { p.fill(b, 14., Color::CLEAR.mix(over, v * (1. - k) * 0.7)); }
-            if dashed { dashes(p, b.shrink(0.75), line.fade(0.7)); }
-        });
-        let c = quiet.mix(ink, v.max(0.55)).mix(accent, k);
-        ui.canvas(lay().size(21., 21.), Sense::NONE, |p, _| { let b = p.rect(); p.icon_as(icon, b, c, on); });
-        if let Some(size) = words { ui.text(Text::new(short).size(size).line_height(size + 2.5).medium().lines(2).color(c).center()); }
-    }));
-    ui.name(r.id, name, Role::Button);
-    if words.is_none() || name != short { ui.tip(&r, name); }
-    r
-}
-/// A dashed outline with round corners.
-fn dashes(p: &mut rune_uikit::Painter, b: rune_uikit::Rect, c: Color) {
-    use rune_uikit::vec2;
-    const R: f32 = 13.;
-    let mut along = |a: rune_uikit::Vec2, z: rune_uikit::Vec2| {
-        let (d, long) = (z - a, (z - a).len());
-        let n = (long / 8.).round().max(1.);
-        for i in 0..n as u32 { let (s, e) = (i as f32 / n, (i as f32 + 0.55) / n); p.line(a + d * s, a + d * e, 1.2, c); }
-    };
-    along(vec2(b.x + R, b.y), vec2(b.right() - R, b.y));
-    along(vec2(b.right(), b.y + R), vec2(b.right(), b.bottom() - R));
-    along(vec2(b.right() - R, b.bottom()), vec2(b.x + R, b.bottom()));
-    along(vec2(b.x, b.bottom() - R), vec2(b.x, b.y + R));
-    for (x, y, from) in [(b.right() - R, b.y + R, 0.), (b.right() - R, b.bottom() - R, 0.25), (b.x + R, b.bottom() - R, 0.5), (b.x + R, b.y + R, 0.75)] { for k in 0..2 { p.arc(vec2(x, y), R, from + 0.02 + k as f32 * 0.13, 0.07, 1.2, c); } }
 }
 
 /// Whether the open tile has anything to show for what is chosen.

@@ -31,5 +31,7 @@ impl Overlay for Editor {
         }
         on
     }
+    fn hidden(&mut self) { self.0.front(false); }
+    fn place(&self) -> Option<&'static str> { Some("nav.editor") }
     fn closing(&mut self, ui: &mut Ui, _ctx: &mut Ctx) -> bool { self.0.closing(ui) }
 }

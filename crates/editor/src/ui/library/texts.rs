@@ -6,8 +6,8 @@ use rune_core::edit::{Font, Rect, Text, TextAlign};
 use rune_core::text::language;
 use rune_uikit::{Image, Text as Words};
 
-pub const STYLES: [(TextStyle, &str); 8] = [(TextStyle::Plain, "plain"), (TextStyle::Box, "box"), (TextStyle::Shadow, "shadow"), (TextStyle::Outline, "outline"), (TextStyle::Glow, "glow"), (TextStyle::Neon, "neon"),
-    (TextStyle::Pill, "pill"), (TextStyle::Words, "words")];
+pub const STYLES: [(TextStyle, &str); 8] = [(TextStyle::Plain, "plain"), (TextStyle::Edge, "outline"), (TextStyle::Lift, "shadow"), (TextStyle::Follow, "words"), (TextStyle::Band, "box"), (TextStyle::Tag, "pill"),
+    (TextStyle::Halo, "glow"), (TextStyle::Tube, "neon")];
 /// Two letters to show a style with, in the window's language.
 pub fn sample() -> &'static str { if language() == "ar" { "أب" } else { "Aa" } }
 
@@ -24,10 +24,10 @@ pub fn text_picture(ui: &mut Ui, text: Text, lit: bool, w: f32, h: f32) -> Optio
 }
 /// A style's sample in a tile `w` by `h`.
 pub fn style_picture(ui: &mut Ui, style: TextStyle, font: &str, color: &str, second: Option<&str>, w: f32, h: f32) -> Option<Image> {
-    let words = if style == TextStyle::Words { format!("{0} {0}", sample()) } else { sample().to_string() };
-    let (tall, wide) = (0.62, if style == TextStyle::Words { 0.86 } else { (1.5 * h / w).min(0.9) } as f64);
-    let text = Text { text: words, rect: Rect::new((1. - wide) / 2., (1. - tall) / 2., wide, tall), size: if style == TextStyle::Words { 0.36 } else { 0.42 }, style, font: font.into(), color: color.into(), second: second.map(str::to_string), ..Text::default() };
-    text_picture(ui, text, style == TextStyle::Words, w, h)
+    let words = if style.follows() { format!("{0} {0}", sample()) } else { sample().to_string() };
+    let (tall, wide) = (0.62, if style.follows() { 0.86 } else { (1.5 * h / w).min(0.9) } as f64);
+    let text = Text { text: words, rect: Rect::new((1. - wide) / 2., (1. - tall) / 2., wide, tall), size: if style.follows() { 0.36 } else { 0.42 }, style, font: font.into(), color: color.into(), second: second.map(str::to_string), ..Text::default() };
+    text_picture(ui, text, style.follows(), w, h)
 }
 /// Words in a font at the start of a line `w` by `h`, in one colour.
 pub fn font_picture(ui: &mut Ui, font: &Font, words: &str, color: Color, w: f32, h: f32) -> Option<Image> {

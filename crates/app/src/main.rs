@@ -25,7 +25,6 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     // The hidden modes: this program started by itself, by the recorder or by the uninstaller. No window.
     match args.first().map(String::as_str) {
-        Some(rune_gaming::steam::HELPER_FLAG) => std::process::exit(rune_gaming::steam::helper_main(&args[1..])),
         Some(rune_captions::WORKER) => { rune_win::start("captions"); std::process::exit(rune_captions::worker()) }
         Some("--check") => std::process::exit(!starts() as i32),
         Some("--look-for-update") => { rune_win::start("studio"); rune_share::update::look(); return; }
@@ -62,15 +61,12 @@ fn starts() -> bool {
     whole && rune_uikit::Stage::new(200.0, 100.0, 1.0, Theme::own()).is_ok()
 }
 
-/// Uninstall: what Rune changed outside its own folders goes back (looks an earlier version put beside games, a screen's colours), and its
+/// Uninstall: what Rune changed outside its own folders goes back (what an earlier version put beside games, or left of a screen's colours), and its
 /// working files go: the captions engine, the sites' sign-ins, pictures. Settings, drafts and Smart Save's phrases stay.
 fn clean_up() {
     use rune_core::paths;
     if paths::settings_file().exists() { rune_gaming::leftovers::clean(&rune_gaming::leftovers::programs(&Settings::load(&rune_win::locale()).0.more)); }
-    if paths::local().join("colours-restore.txt").exists() {
-        // Starting puts back what an earlier run left; it ends with everything restored.
-        drop(rune_gaming::vibrance::Vibrance::start(|_| {}));
-    }
+    rune_gaming::vibrance::restore();
     for d in ["captions", "WebView", "replay", "Share", "Shaders", "Waves", "steam-icons", "steam-shots", "thumbs", "updates"] {
         let d = paths::local().join(d);
         if d.is_dir() && let Err(e) = std::fs::remove_dir_all(&d) { warn!("clean up: {}: {e}", d.display()); }

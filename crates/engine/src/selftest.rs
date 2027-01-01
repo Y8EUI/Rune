@@ -393,7 +393,7 @@ impl Session {
     fn start(r: &mut Report, s: &Settings, screen: &displays::Screen, window: Option<isize>, game: u32, folder: &Path) -> Result<Session, String> {
         let begun = now();
         let (lost, ended) = mpsc::channel();
-        let want = Want { settings: s.clone(), screen: screen.clone(), window, game, colours: 0.0, replay: true, clips: folder.into(), voice: false, beside: None };
+        let want = Want { settings: s.clone(), screen: screen.clone(), window, game, replay: true, clips: folder.into(), voice: false, beside: None };
         let p = Pipeline::build(want, None, Hooks { lost: Box::new(move |e| { let _ = lost.send(e); }), ear: None }).map_err(|e| format!("the recording does not start: {e}"))?;
         let made = now() - begun;
         // The first picture out of the encoder.
@@ -449,7 +449,7 @@ fn cost(r: &mut Report, mut s: Settings, folder: &Path) -> Result<(), String> {
         let mut busy = None;
         let mut sum = [0.0; 4];
         for _ in 0..3 {
-            let want = Want { settings: s.clone(), screen: screen.clone(), window: None, game: 0, colours: 0.0, replay: true, clips: folder.into(), voice: false, beside: None };
+            let want = Want { settings: s.clone(), screen: screen.clone(), window: None, game: 0, replay: true, clips: folder.into(), voice: false, beside: None };
             let p = Pipeline::build(want, None, Hooks { lost: Box::new(|_| {}), ear: None }).map_err(|e| format!("the recording does not start: {e}"))?;
             p.ease(ease);
             sleep(1.5);
@@ -521,7 +521,7 @@ fn screens(r: &mut Report, mut s: Settings, folder: &Path) -> Result<(), String>
     let mut sides = vec![];
     for (screen, name) in all.into_iter().zip(names).filter(|a| a.0.id != main.id) {
         let (lost, ended) = mpsc::channel();
-        let want = Want { settings: s.clone(), screen: screen.clone(), window: None, game: 0, colours: 0.0, replay: true, clips: folder.into(), voice: false, beside: Some(x.p.router()) };
+        let want = Want { settings: s.clone(), screen: screen.clone(), window: None, game: 0, replay: true, clips: folder.into(), voice: false, beside: Some(x.p.router()) };
         let p = Pipeline::build(want, None, Hooks { lost: Box::new(move |e| { let _ = lost.send(e); }), ear: None }).map_err(|e| format!("{name} does not start: {e}"))?;
         let begun = now();
         while p.newest() == 0 && now() - begun < 8 * SECOND { sleep(0.01); }

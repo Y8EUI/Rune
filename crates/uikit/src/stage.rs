@@ -2,7 +2,7 @@
 use crate::geom::*;
 use crate::gpu::{self, Gfx};
 use crate::input::*;
-use crate::layout::Id;
+use crate::layout::{Id, Sense};
 use crate::theme::Theme;
 use crate::ui::Ui;
 use crate::window::{App, Waker};
@@ -46,6 +46,7 @@ impl Stage {
             if busy { std::thread::sleep(std::time::Duration::from_millis(5)); }
         }
     }
+    pub fn moves(&self) -> bool { self.ui.moving }
     pub fn point(&mut self, app: &mut dyn App, p: Vec2) { self.ui.on_move(p); self.settle(app); }
     /// Moves the pointer without waiting for things to rest (inside a drag).
     pub fn ui_move(&mut self, app: &mut dyn App, p: Vec2) { self.ui.on_move(p); self.frame(app, 16.0); }
@@ -69,6 +70,49 @@ impl Stage {
         self.ui.prev.nodes.iter().rev().find(|n| n.name.as_deref() == Some(words) || n.text.as_ref().is_some_and(|t| t.0.s == words)).map(|n| n.rect)
     }
     pub fn rect_of(&self, id: Id) -> Option<Rect> { self.ui.place_of(id) }
+    /// Everything that can be pressed and shows, by name.
+    pub fn presses(&self) -> Vec<(Id, String, Rect)> {
+        fn words(t: &crate::layout::Tree, i: u32) -> Option<String> {
+            let n = &t.nodes[i as usize];
+            n.name.as_deref().map(str::to_string).or_else(|| n.text.as_ref().map(|t| t.0.s.to_string())).or_else(|| t.kids(i).find_map(|k| words(t, k)))
+        }
+        let all = rect(0.0, 0.0, self.ui.size.x, self.ui.size.y);
+        let t = &self.ui.prev;
+        (0..t.nodes.len() as u32).filter_map(|i| {
+            let n = &t.nodes[i as usize];
+            let seen = n.rect.intersect(n.clip).intersect(all);
+            (n.sense.any(Sense::CLICK) && !n.off && seen.w > 3.0 && seen.h > 3.0).then(|| (n.id, words(t, i).unwrap_or_default(), seen))
+        }).collect()
+    }
+    /// Holds the button down a moment on everything that can be pressed, and on what shows only under the pointer. What is no longer
+    /// there when it would come up has lost the press: those, by name. Nothing is let go, so nothing is done.
+    pub fn lost_presses(&mut self, app: &mut dyn App) -> Vec<String> {
+        let (mut done, mut lost) = (std::collections::HashSet::new(), vec![]);
+        let mut left = self.presses();
+        while let Some((id, name, seen)) = left.pop() {
+            if !done.insert(id) { continue; }
+            // Its middle, or where nothing of its own lies on it.
+            let spots = [(0.5, 0.5), (0.12, 0.5), (0.88, 0.5), (0.5, 0.12), (0.5, 0.88), (0.06, 0.1)].map(|(x, y)| vec2(seen.x + seen.w * x, seen.y + seen.h * y));
+            let Some(at) = spots.into_iter().find(|p| { self.point(app, *p); self.ui.hot.first() == Some(&id) }) else { continue };
+            // What the pointer brought with it.
+            left.extend(self.presses().into_iter().filter(|p| !done.contains(&p.0)));
+            self.point(app, at);
+            self.ui.on_press(false);
+            for _ in 0..8 { self.frame(app, 16.0); }
+            if self.ui.press.is_some_and(|p| p.id == id) && !self.ui.hit_chain(at).contains(&id) { lost.push(format!("{name:?} at {:.0},{:.0}", at.x, at.y)); }
+            self.ui.on_cancel();
+            self.settle(app);
+        }
+        lost
+    }
+    /// All that is written and where, in one number: whether a press did anything.
+    pub fn outline(&self) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        (self.ui.prev.layers.len(), self.ui.toasts.len(), self.ui.cmds.len()).hash(&mut h);
+        for n in &self.ui.prev.nodes { n.name.hash(&mut h); if let Some(t) = &n.text { t.0.s.hash(&mut h); t.1.0.hash(&mut h); } [n.rect.x, n.rect.y, n.rect.w, n.rect.h].map(|v| v.round() as i32).hash(&mut h); (n.ops.end - n.ops.start).hash(&mut h); }
+        h.finish()
+    }
     /// Which of these words do not fit where they stand: a page's quick check for a long language.
     pub fn cut_words(&self) -> Vec<String> {
         self.ui.prev.nodes.iter().filter(|n| n.laid.as_ref().is_some_and(|l| !l.one) && n.text.as_ref().is_some_and(|t| t.0.lines == 1)).filter_map(|n| n.text.as_ref().map(|t| t.0.s.to_string())).collect()

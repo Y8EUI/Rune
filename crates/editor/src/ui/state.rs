@@ -89,7 +89,7 @@ pub struct Brush {
 }
 impl Default for Brush {
     fn default() -> Brush {
-        Brush { text_color: "#FFFFFF".into(), text_size: 0.08, text_style: TextStyle::Plain, text_font: String::new(), pen_color: "#F48BA4".into(), pen_width: 0.008, shape_color: "#F48BA4".into(), shape_width: 0.008 }
+        Brush { text_color: "#FFFFFF".into(), text_size: 0.08, text_style: TextStyle::Plain, text_font: String::new(), pen_color: "#FFB45C".into(), pen_width: 0.008, shape_color: "#FFB45C".into(), shape_width: 0.008 }
     }
 }
 
@@ -101,6 +101,8 @@ pub struct Memory {
     pub tab: Tab,
     /// The panes' sizes as last dragged; 0: what suits the window.
     pub library: f32, pub inspector: f32, pub timeline: f32,
+    /// The library is open; the whole clip's properties are, while nothing is chosen.
+    pub drawer: bool, pub about: bool,
     pub snap: bool,
     /// The preview's loudness, 0..1.
     pub volume: f32,
@@ -111,7 +113,7 @@ pub struct Memory {
 }
 impl Default for Memory {
     fn default() -> Memory {
-        Memory { mode: Mode::Simple, tab: Tab::Media, library: 0., inspector: 0., timeline: 0., snap: true, volume: 1., brush: Brush::default(), folders: HashMap::new(), recent_colors: vec![] }
+        Memory { mode: Mode::Simple, tab: Tab::Media, library: 0., inspector: 0., timeline: 0., drawer: false, about: false, snap: true, volume: 1., brush: Brush::default(), folders: HashMap::new(), recent_colors: vec![] }
     }
 }
 impl Memory {
@@ -119,6 +121,7 @@ impl Memory {
     pub fn load() -> Memory {
         let mut m: Memory = std::fs::read(Self::file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let sane = |v: f32| if v.is_finite() { v.clamp(0., 2000.) } else { 0. };
+        m.brush.text_style = m.brush.text_style.now();
         (m.library, m.inspector, m.timeline, m.volume) = (sane(m.library), sane(m.inspector), sane(m.timeline), sane(m.volume).min(1.));
         m
     }
@@ -233,6 +236,8 @@ pub struct EditorState {
     pub library: library::State, pub inspector: inspector::State, pub captions: captions::State, pub draw: draw::State, pub text_edit: text_edit::State,
     pub export: export::State, pub voice: voice::State,
     pub timeline: super::timeline::State, pub viewer: super::viewer::State,
+    /// The small picture that lights the window, and what it is of.
+    pub light: Option<(u64, rune_uikit::Image)>,
     pub(super) draft: Option<Project>,
     clipboard: Vec<Arc<Item>>,
     looked_up: RefCell<(u64, Vec<Id>, Vec<Arc<Item>>)>,
@@ -259,7 +264,7 @@ impl EditorState {
             kept: memory.clone(), memory, settings, waker, pictures: Pictures::new(gpu.clone(), wake.clone()), gpu, player, waves: Waves::new(wake), drafts: Drafts::standard(), outs: vec![],
             demo: false, show_keys: false, ask_leave: false, ask_reset: false, ask_draft: false, full: false,
             library: Default::default(), inspector: Default::default(), captions: Default::default(), draw: Default::default(), text_edit: Default::default(), export: Default::default(), voice: Default::default(),
-            timeline: Default::default(), viewer: Default::default(),
+            timeline: Default::default(), viewer: Default::default(), light: None,
             draft: None, clipboard: vec![], looked_up: Default::default(), tidied: 0, exported: None, adding: vec![], picking: None, toasts: vec![], sent: 1, sent_tool: false, waiting: 1, due: 0., saving: None,
         }
     }

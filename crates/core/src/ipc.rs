@@ -20,7 +20,6 @@ pub enum Request {
     /// A hotkey box has focus: keys typed there run nothing for a few seconds (asked again while it lasts).
     Typing { on: bool },
     Voice { op: VoiceOp },
-    TrophyTest,
     DeleteLast,
     Exit,
     Restart,
@@ -40,7 +39,8 @@ pub enum Reply {
     Error { text: String },
     Status(Box<Status>),
     /// None: nothing is recorded, or it is not there yet.
-    Preview { picture: Option<Preview> },
+    /// `screens`: every one of them, from the left, where each is recorded on its own (`Capture::every_screen`).
+    Preview { picture: Option<Preview>, #[serde(default)] screens: Vec<Shown> },
     Caps(Box<Caps>),
     Levels { rows: Vec<(String, f32)> },
 }
@@ -134,6 +134,9 @@ pub const PREVIEW_NEW: u64 = 1;
 /// A BGRA texture shared on a graphics card, behind a keyed mutex. `card`: the card's LUID.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Preview { pub handle: u64, pub card: i64, pub width: u32, pub height: u32 }
+/// One of several screens recorded at once; its picture is there a moment after it was asked for.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Shown { pub name: String, pub width: u32, pub height: u32, pub picture: Option<Preview> }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Named { pub id: String, pub name: String }

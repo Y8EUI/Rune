@@ -14,21 +14,53 @@ pub fn render(a: &[String]) -> i32 {
 }
 fn draw(page: &str, lang: &str, theme: &str, w: f32, h: f32, out: &str, what: &str) -> windows::core::Result<()> {
     rune_core::text::set_language(lang);
+    let (mut s, mut shell) = stand(page, lang, theme, w, h, what)?;
+    if what.ends_with("dead") { return dead(page, lang, theme, w, h, what); }
+    s.settle(&mut shell);
+    for step in what.split(',') { act(&mut s, &mut shell, step); }
+    let cut = s.cut_words();
+    if !cut.is_empty() { println!("{out}: cut {cut:?}"); }
+    s.png(out)
+}
+/// The page, opened.
+fn stand(page: &str, lang: &str, theme: &str, w: f32, h: f32, what: &str) -> windows::core::Result<(Stage, Shell)> {
     let mut settings = Settings::new_install(lang);
     settings.general.language = lang.into();
     settings.output.folder = r"C:\Users\Player\Videos\Rune".into();
     if theme != "rune" { settings.appearance.theme = "custom".into(); (settings.appearance.first, settings.appearance.second) = if theme == "light" { ("#F7D6DE".into(), None) } else { ("#102A54".into(), Some("#5A1746".into())) }; }
     let mut s = Stage::new(w, h, 1.0, Theme::from(&settings.appearance))?;
     let mut ctx = Ctx::new(settings, page == "welcome", s.ui.waker(), true);
+    let what = what.split(',').next().unwrap_or("");
     if what != "empty" { ctx.clips.pretend(clips()); }
     pretend(&mut ctx, what);
     let args = Args { play: match page { "player" => Some(clips()[1].path.clone()), "picture" => Some(clips()[0].path.clone()), _ => None }, ..Default::default() };
-    let mut shell = Shell::new(&mut s.ui, ctx, args, PageId::parse(page).unwrap_or(PageId::Status));
-    s.settle(&mut shell);
-    for step in what.split(',') { act(&mut s, &mut shell, step); }
-    let cut = s.cut_words();
-    if !cut.is_empty() { println!("{out}: cut {cut:?}"); }
-    s.png(out)
+    let shell = Shell::new(&mut s.ui, ctx, args, PageId::parse(page).unwrap_or(PageId::Status));
+    Ok((s, shell))
+}
+/// Presses everything on the page once, each time on a page just opened: "dead" is what changed nothing that can be seen.
+fn dead(page: &str, lang: &str, theme: &str, w: f32, h: f32, what: &str) -> windows::core::Result<()> {
+    let steps: Vec<&str> = what.split(',').filter(|s| *s != "dead").collect();
+    let open = || -> windows::core::Result<(Stage, Shell)> {
+        let (mut s, mut p) = stand(page, lang, theme, w, h, what)?;
+        s.settle(&mut p);
+        for step in &steps { act(&mut s, &mut p, step); }
+        Ok((s, p))
+    };
+    let (s, _) = open()?;
+    let all = s.presses();
+    println!("{} to press", all.len());
+    for (id, name, seen) in all {
+        let (mut s, mut p) = open()?;
+        let at = seen.center();
+        s.point(&mut p, at);
+        s.wait(&mut p, 700.0);
+        let (was, set) = ((s.outline(), s.pixels()?.2), format!("{:?}", p.ctx.settings));
+        eprintln!("press {name:?}");
+        s.click(&mut p, at);
+        s.wait(&mut p, 300.0);
+        if s.outline() == was.0 && format!("{:?}", p.ctx.settings) == set && s.pixels()?.2 == was.1 { println!("DEAD {name:?} {} at {:.0},{:.0}", s.rect_of(id).is_some(), at.x, at.y); }
+    }
+    Ok(())
 }
 /// "click:Words", "hover:Words", "key:Delete", "at:x:y", "scroll:-5", "wait:900".
 fn act(s: &mut Stage, app: &mut Shell, step: &str) {
@@ -42,6 +74,8 @@ fn act(s: &mut Stage, app: &mut Shell, step: &str) {
         "at" => { s.point(app, vec2(a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0))); s.wait(app, 700.0); }
         "press" => s.click(app, vec2(a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0))),
         "scroll" => { s.point(app, vec2(500.0, 500.0)); s.wheel(app, a.parse().unwrap_or(-5.0)); }
+        // Every button held down a moment: "lost" are those that go away under the finger.
+        "lost" => for l in s.lost_presses(app) { println!("LOST {l}"); },
         "all" => s.key(app, b'A' as u16, Mods::CTRL),
         "enter" => { app.entrance = Some(crate::entrance::Entrance::at(a.parse().unwrap_or(1.0))); for _ in 0..90 { s.frame(app, 16.0); } }
         "wait" => s.wait(app, a.parse().unwrap_or(500.0)),
@@ -95,4 +129,70 @@ fn pretend(ctx: &mut Ctx, what: &str) {
         encoders: vec!["h264".into(), "hevc".into(), "av1".into()], gpu: "NVIDIA GeForce RTX 4070 Ti SUPER".into(), audio_apps: vec![Named { id: "Spotify".into(), name: "Spotify".into() }],
     };
     if what == "offline" { ctx.engine.pretend(None, None, None); } else { ctx.engine.pretend(Some(s), Some(caps), Some(Load { cpu: 0.4, memory: 34 << 20, encoder: Some(18.0) })); }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::shell::PAGES;
+    /// What shows only under the pointer must still be there when the press on it ends: the buttons on the last clip once were not.
+    #[test]
+    fn no_button_goes_away_under_a_press() {
+        rune_core::text::set_language("en");
+        for (_, page, ..) in PAGES {
+            for state in ["ok", "trouble"] {
+                let (mut s, mut p) = stand(page, "en", "rune", 1120.0, 740.0, state).unwrap();
+                s.settle(&mut p);
+                assert_eq!(s.lost_presses(&mut p), Vec::<String>::new(), "{} {state}", page);
+            }
+        }
+    }
+    #[test]
+    fn the_last_clip_is_shared_from_home() {
+        rune_core::text::set_language("en");
+        let (mut s, mut p) = stand("status", "en", "rune", 1120.0, 740.0, "ok").unwrap();
+        s.settle(&mut p);
+        let tile = s.presses().into_iter().find(|b| b.1 == "Last screenshot").unwrap().2.center();
+        s.point(&mut p, tile);
+        let share = s.find("Share").unwrap().center();
+        s.click(&mut p, share);
+        s.wait(&mut p, 900.0);
+        assert!(s.find("Your phone").is_some(), "the share window is open");
+        s.key(&mut p, vk::ESCAPE, Mods::NONE);
+        s.wait(&mut p, 900.0);
+        assert!(s.find("Your phone").is_none());
+    }
+    #[test]
+    fn the_bar_stays_and_leads_away_from_anything() {
+        rune_core::text::set_language("en");
+        for page in ["player", "picture"] {
+            for share in [false, true] {
+                let (mut s, mut p) = stand(page, "en", "rune", 1120.0, 740.0, "ok").unwrap();
+                s.settle(&mut p);
+                if share { let at = s.find("Share").unwrap().center(); s.click(&mut p, at); s.wait(&mut p, 900.0); assert!(s.find("Your phone").is_some()); }
+                let at = s.find("Settings").expect("the bar is there").center();
+                s.click(&mut p, at);
+                s.wait(&mut p, 900.0);
+                assert!(s.find("Your phone").is_none() && s.find("Smart Save").is_some(), "{page} {share}");
+                let at = s.find("Home").unwrap().center();
+                s.click(&mut p, at);
+                s.wait(&mut p, 900.0);
+                assert!(s.find("Clip length").is_some(), "nothing of it is left");
+            }
+        }
+    }
+    /// What comes in softly comes to rest: a page that only stands there is not drawn again.
+    #[test]
+    fn a_page_that_came_in_rests() {
+        rune_core::text::set_language("en");
+        let (mut s, mut p) = stand("library", "en", "rune", 1120.0, 740.0, "ok").unwrap();
+        s.settle(&mut p);
+        let at = s.find("Settings").unwrap().center();
+        s.ui_move(&mut p, at);
+        s.press(&mut p);
+        s.release(&mut p);
+        s.wait(&mut p, 600.0);
+        s.frame(&mut p, 16.0);
+        assert!(!s.moves(), "still moving");
+    }
 }

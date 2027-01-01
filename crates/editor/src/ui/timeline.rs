@@ -214,7 +214,7 @@ fn head(q: &mut Painter, st: &EditorState, tl: &State, p: &Project, n: usize, b:
     naming.then(|| rect(42. + indent, b.y + 1., b.w - 44. - 2. * SWITCH - 12., b.h - 2.))
 }
 /// The card's own colour as it stands over the window, for what must cover what scrolls under it.
-fn card(t: &rune_uikit::Theme) -> Color { t.panel.over(t.bg) }
+pub(super) fn card(t: &rune_uikit::Theme) -> Color { t.panel.over(t.bg) }
 fn t_(k: &str) -> String { t(k) }
 
 fn head_pressed(ui: &mut Ui, st: &mut EditorState, tl: &mut State, r: &Response) {

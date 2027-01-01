@@ -17,8 +17,6 @@ use rune_core::names::{self, Stamp};
 use rune_core::packet::{SECOND, Ticks};
 use rune_core::settings::{CaptureMode, Settings};
 use rune_core::{info, text, warn};
-use rune_gaming::trophies::{self, Card, Watcher};
-use rune_gaming::vibrance::Vibrance;
 use rune_voice::{Action, VoiceTrigger};
 use rune_win::{cloud, now};
 use std::cell::RefCell;
@@ -45,8 +43,6 @@ const SOON: usize = 3;
 const LISTEN: usize = 4;
 const TYPED: usize = 5;
 const FLASH: usize = 6;
-const TROPHY: usize = 7;
-const TROPHY_CLIP: usize = 8;
 /// Events that came while the app was at work inside a call.
 const DRAIN: usize = 9;
 /// The next look for a newer Rune.
@@ -82,9 +78,6 @@ pub enum Event {
     Shot(Result<PathBuf, String>, String, bool),
     Action(String),
     Heard(Action, Ticks),
-    Trophy(Card),
-    /// The recording's colours changed.
-    Colours(f64),
     Ask(Request, mpsc::Sender<Reply>),
 }
 /// Said once, when no game is in front.
@@ -108,7 +101,7 @@ pub static RECORDING: AtomicBool = AtomicBool::new(false);
 
 struct App {
     window: HWND, bus: Bus, events: mpsc::Receiver<Event>, settings: Settings, engine: Engine, number: u32,
-    games: Games, looks: u32, hotkeys: Hotkeys, tray: Tray, voice: Arc<VoiceTrigger>, vibrance: Option<Vibrance>, colours: bool, trophies: Option<Watcher>, cards: trophies::Queue,
+    games: Games, looks: u32, hotkeys: Hotkeys, tray: Tray, voice: Arc<VoiceTrigger>,
     /// The replay stopped by the user; the PC asleep, locked, locked for long, or with nobody at its screens (another user, a remote desktop that left).
     paused: bool, asleep: bool, locked: bool, locked_long: bool, gone: bool, leaving: Option<bool>,
     /// The last build's trouble, and when it is tried again. `again`: something changed while a session was built or let go.
@@ -235,7 +228,7 @@ impl App {
             move |h| v.send(Event::Heard(h.action, h.since)));
         App {
             window, hotkeys: Hotkeys::new(window, move |a| b.send(Event::Action(a))), tray: Tray::new(window), bus, events, settings, engine: Engine::Off, number: 0, games: Games::new(), looks: 0,
-            voice: Arc::new(voice), vibrance: None, colours: false, trophies: None, cards: Default::default(), paused, asleep: false, locked: false, locked_long: false, gone: false, leaving: None, error: None, retry: 0, failures: 0, again: false, saving: false, asked: 0,
+            voice: Arc::new(voice), paused, asleep: false, locked: false, locked_long: false, gone: false, leaving: None, error: None, retry: 0, failures: 0, again: false, saving: false, asked: 0,
             record: if record { Record::Asked(now()) } else { Record::No }, marks: vec![], last_clip: None, last_shot: None, pointer: vec![], undo: None, undo_more: vec![], sides: vec![], folders: vec![], side_work: 0, flash: false, listener: None, asked_levels: 0, awake: false, typing: false,
             guard: Default::default(), told_behind: false, low_disk: 0, stopped_pictures: 0, folder_note: None, trimmed: false, settings_wait: false, ease: Default::default(), card: None, tips: vec![], alone: None, spatial: Default::default(), spatial_look: 0,
         }
@@ -247,9 +240,8 @@ impl App {
     fn start(&mut self, crashed: bool) {
         self.keys();
         self.voice.configure(&self.settings.voice);
-        // A run that ended badly may have left a screen in a game's colours: starting gives it its own back.
-        if rune_core::paths::local().join("colours-restore.txt").exists() { let b = self.bus.clone(); self.vibrance = Some(Vibrance::start(move |k| b.send(Event::Colours(k)))); }
-        self.side_things();
+        // An earlier version that ended badly may have left a screen in a game's colours.
+        if rune_gaming::vibrance::left() { behind(rune_gaming::vibrance::restore); }
         autostart(self.settings.general.start_with_windows);
         self.clips_folder();
         let folder = self.settings.clips();
@@ -281,20 +273,6 @@ impl App {
         if self.typing { return; }
         let keys: Vec<(String, String)> = self.settings.hotkeys.by_action(&self.settings.replay).into_iter().filter(|k| !k.1.is_empty()).collect();
         self.hotkeys.set(&keys);
-    }
-    /// Game colours and trophies: only what is on has a thread.
-    fn side_things(&mut self) {
-        let c = &self.settings.colours;
-        if !c.games.is_empty() || self.vibrance.is_some() {
-            let v = self.vibrance.get_or_insert_with(|| { let b = self.bus.clone(); Vibrance::start(move |k| b.send(Event::Colours(k))) });
-            self.colours = v.configure(c);
-            if !self.colours { self.vibrance = None; }
-        }
-        match (self.settings.trophies.on, self.trophies.is_some()) {
-            (true, false) => { let b = self.bus.clone(); self.trophies = Watcher::start(move |c| b.send(Event::Trophy(c))); }
-            (false, true) => self.trophies = None,
-            _ => {}
-        }
     }
 
     // ------------------------------------------------------------ what should run
@@ -354,7 +332,7 @@ impl App {
             self.retry = now() + 5 * SECOND;
             return;
         };
-        let want = Want { settings: self.settings.clone(), window, game, colours: self.colours_on(screen.monitor, self.vibrance.as_ref().map_or(0.0, Vibrance::recording)), screen, replay: self.wants_replay(), clips, voice: self.hears(), beside: None };
+        let want = Want { settings: self.settings.clone(), window, game, screen, replay: self.wants_replay(), clips, voice: self.hears(), beside: None };
         // It costs one look a packet while Smart Save does not listen, and spares a new session when it begins to.
         let v = self.voice.clone();
         let ear: crate::sound::Ear = Box::new(move |s: &[f32], t| v.feed(s, t));
@@ -377,15 +355,6 @@ impl App {
         }
         if self.settings.capture.mode == CaptureMode::Window { return displays::pick("", None); }
         displays::pick(&self.settings.capture.monitor_id, self.games.now.as_ref().map(|g| g.hwnd))
-    }
-    /// A game's colours belong to the screen it is on.
-    fn colours_on(&self, monitor: isize, k: f64) -> f64 { if self.every_screen() && self.games.now.as_ref().is_some_and(|g| displays::on(g.hwnd) != monitor) { 0.0 } else { k } }
-    fn colour(&mut self, k: f64) {
-        let of = |a: &App, p: &Pipeline| a.colours_on(p.want().screen.monitor, k);
-        let main = self.pipeline().map_or(k, |p| of(self, p));
-        let sides: Vec<f64> = self.sides.iter().map(|s| s.on().map_or(0.0, |p| of(self, p))).collect();
-        if let Engine::On(p) = &mut self.engine { p.colours(main); }
-        for (s, k) in self.sides.iter_mut().zip(sides) { if let SideState::On(p) = &mut s.state { p.colours(k); } }
     }
 
     // ------------------------------------------------------------ every screen
@@ -434,12 +403,17 @@ impl App {
         // The next try of one that failed.
         if let Some(when) = self.sides.iter().filter_map(|s| match s.state { SideState::Off(when, _) => Some(when), _ => None }).min() { self.timer_in(SIDES, ((when - t) / 10_000).clamp(100, 600_000) as u32); }
     }
+    /// What each screen's session records now, as they stand on the desk.
+    fn shown(&self) -> Vec<rune_core::ipc::Shown> {
+        let mut all: Vec<_> = self.pipeline().into_iter().chain(self.sides.iter().filter_map(Side::on)).collect();
+        all.sort_by_key(|p| (p.want().screen.rect.0, p.want().screen.rect.1));
+        all.into_iter().map(|p| { let s = &p.want().screen; rune_core::ipc::Shown { name: s.name.clone(), width: (s.rect.2 - s.rect.0).unsigned_abs(), height: (s.rect.3 - s.rect.1).unsigned_abs(), picture: p.preview() } }).collect()
+    }
     /// The user's settings without the camera: it is on the main screen's picture.
     fn side_settings(&self) -> Settings { let mut s = self.settings.clone(); s.camera.enabled = false; s }
     fn build_side(&mut self, n: usize, screen: displays::Screen, router: Arc<crate::replay::Router>) {
         let clips = self.clips_folder();
-        let k = self.vibrance.as_ref().map_or(0.0, Vibrance::recording);
-        let want = Want { settings: self.side_settings(), window: None, game: 0, colours: self.colours_on(screen.monitor, k), screen, replay: self.wants_replay(), clips, voice: false, beside: Some(router) };
+        let want = Want { settings: self.side_settings(), window: None, game: 0, screen, replay: self.wants_replay(), clips, voice: false, beside: Some(router) };
         let old = std::mem::replace(&mut self.sides[n].state, SideState::Busy);
         self.sides[n].records = false;
         let (id, number, bus) = (self.sides[n].id.clone(), self.number, self.bus.clone());
@@ -559,7 +533,6 @@ impl App {
 
     fn front_changed(&mut self) {
         let changed = self.games.look();
-        if self.colours && let (Some(v), Some(a)) = (&self.vibrance, self.games.front()) { v.front(a); }
         if self.window_mode() && matches!(self.engine, Engine::On(_)) {
             let now = self.pipeline().and_then(|p| p.want().window);
             let to = games::chosen_window(&self.settings.capture.apps, now);
@@ -595,7 +568,6 @@ impl App {
             FRONT => { let n = self.looks; if self.games.look() { self.front_changed(); } else { self.looks = n; self.look_again(); } }
             SOON => {
                 self.stop_timer(SOON);
-                if let Some(v) = &self.vibrance { v.screens_changed(); }
                 let screen = self.screen();
                 if let (Engine::On(p), Some(s), false) = (&mut self.engine, screen, self.settings_wait) { p.screen(s); }
                 self.look_at_screens();
@@ -608,8 +580,6 @@ impl App {
             TYPED => { self.stop_timer(TYPED); self.typing(false); }
             FLASH => { self.stop_timer(FLASH); self.flash = false; self.show(); }
             UPDATE => { self.timer_in(UPDATE, UPDATE_MS); if self.settings.general.check_updates && !rune_core::paths::own_data() { let b = self.bus.clone(); behind(move || if tips::due() && let Some(v) = tips::look_for_update() { b.send(Event::Tip(Tip::Update(v))); }); } }
-            TROPHY => { self.stop_timer(TROPHY); self.next_card(); }
-            TROPHY_CLIP => { self.stop_timer(TROPHY_CLIP); let (quick, seconds) = trophies::clip_of(&self.settings.replay); self.save(if quick { Which::Quick } else { Which::Last(seconds) }, None); }
             hotkeys::TIMER => for a in self.hotkeys.look() { self.action(&a, false); },
             _ => self.stop_timer(id),
         }
@@ -663,22 +633,8 @@ impl App {
             Event::Action(a) => self.action(&a, false),
             Event::Heard(Action::Clip, t) => self.save(Which::All, Some(t)),
             Event::Heard(Action::Shot, _) => self.shot(true),
-            Event::Trophy(c) => {
-                self.cards.add(c);
-                self.next_card();
-                if self.settings.trophies.save_clip && self.wants_replay() { self.timer_in(TROPHY_CLIP, trophies::CLIP_DELAY_MS as u32); }
-            }
-            Event::Colours(k) => self.colour(k),
             Event::Ask(r, to) => { let _ = to.send(self.ask(r)); }
         }
-    }
-    fn next_card(&mut self) {
-        let (card, again) = self.cards.next((now() / 10_000) as u64);
-        if let Some(c) = card {
-            chime::trophy();
-            toast::trophy(c);
-        }
-        if let Some(ms) = again { self.timer_in(TROPHY, ms as u32 + 1); }
     }
     fn power(&mut self, what: u32) {
         match what {
@@ -1103,7 +1059,7 @@ impl App {
                 self.undo = Some(p.clone());
                 self.undo_more.clear();
                 self.flash();
-                if self.settings.general.sound_on_save { self.chime(chime::shot); }
+                if self.settings.general.sound_on_save { self.chime(chime::saved); }
                 if self.settings.general.toast_on_save { self.toast_file(&text::t("toast.shot"), &name, "", &p); }
             }
             Err(e) => { warn!("screenshot: {e}"); toast::show(&text::t("toast.shotFailed"), "", Icon::Warning); }
@@ -1137,7 +1093,6 @@ impl App {
         text::set_language(&s.general.language);
         if (&s.hotkeys, s.replay.quick_enabled) != (&old.hotkeys, old.replay.quick_enabled) { self.keys(); }
         if self.settings.voice != old.voice { self.voice.configure(&self.settings.voice); }
-        if (&self.settings.colours, &self.settings.trophies) != (&old.colours, &old.trophies) { self.side_things(); }
         if self.settings.general.start_with_windows != old.general.start_with_windows { autostart(self.settings.general.start_with_windows); }
         if self.settings.output.folder != old.output.folder { self.clips_folder(); }
         self.retry = 0;
@@ -1168,7 +1123,11 @@ impl App {
         match r {
             Request::Action { id } => self.action(&id, false),
             Request::Status => return Reply::Status(Box::new(self.status())),
-            Request::Preview => return Reply::Preview { picture: self.pipeline().and_then(Pipeline::preview) },
+            Request::Preview => {
+                let screens = if self.every_screen() { self.shown() } else { vec![] };
+                // One of them alone is what it always was.
+                return if screens.len() > 1 { Reply::Preview { picture: None, screens } } else { Reply::Preview { picture: self.pipeline().and_then(Pipeline::preview), screens: vec![] } };
+            }
             Request::Apply => { let (s, _) = Settings::load(&rune_win::locale()); self.apply(s); }
             Request::Live { rows } => { if let Some(s) = self.sound() { s.live(rows); } }
             Request::Levels => { self.asked_levels = now(); self.listen(); return Reply::Levels { rows: self.sound().map(Sound::levels).unwrap_or_default() }; }
@@ -1180,7 +1139,6 @@ impl App {
                 }
                 self.listen();
             }
-            Request::TrophyTest => for c in trophies::samples() { self.cards.add(c); self.next_card(); },
             Request::DeleteLast => self.delete_last(),
             Request::Exit => self.leave(false),
             Request::Restart => self.leave(true),

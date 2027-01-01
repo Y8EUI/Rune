@@ -164,7 +164,7 @@ fn finish(st: &mut EditorState, mut run: Run) {
     // The look of the captions there are, else of the last text.
     let like = p.items.iter().chain(&p.off_captions).find(|i| is_caption(i)).and_then(|i| i.text().cloned());
     let b = st.memory.brush.clone();
-    let mut look = like.clone().unwrap_or_else(|| Line { color: b.text_color, size: 0.055, style: if b.text_style == TextStyle::Plain { TextStyle::Outline } else { b.text_style }, font: if b.text_font.is_empty() { default_font(language()).into() } else { b.text_font }, ..Line::default() });
+    let mut look = like.clone().unwrap_or_else(|| Line { color: b.text_color, size: 0.055, style: if b.text_style == TextStyle::Plain { TextStyle::Edge } else { b.text_style }, font: if b.text_font.is_empty() { default_font(language()).into() } else { b.text_font }, ..Line::default() });
     let group = like.as_ref().and_then(|x| x.group).unwrap_or_else(new_id);
     (look.group, look.words, look.source) = (Some(group), None, None);
     let shown = |st: &EditorState| st.captions.choice.get(CHARACTERS).copied().unwrap_or(false);

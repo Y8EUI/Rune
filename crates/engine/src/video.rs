@@ -32,7 +32,6 @@ pub struct Config {
     /// The screen hangs on another card than this session's.
     pub elsewhere: bool,
     pub cursor: bool,
-    pub colours: f32,
     pub camera: settings::Camera,
     /// The same encoding asked for in different words, the best first; the first that starts is used.
     pub encoders: Vec<EncoderConfig>,
@@ -54,8 +53,6 @@ pub enum Cmd {
     Screen(Box<Screen>),
     Camera(settings::Camera),
     Cursor(bool),
-    /// Stronger colours in the recording, 0 to 1.
-    Colours(f32),
     Key,
     /// How much to hold back (`lag::Ease`).
     Ease(u8),
@@ -143,7 +140,7 @@ const BEHIND: Ticks = 2 * SECOND;
 const SETTLED: Ticks = 8 * SECOND;
 
 struct Stage {
-    gpu: Arc<Gpu>, shared: Arc<Shared>, screen: Screen, window: Option<isize>, cursor: bool, colours: f32, look: settings::Camera,
+    gpu: Arc<Gpu>, shared: Arc<Shared>, screen: Screen, window: Option<isize>, cursor: bool, look: settings::Camera,
     size: (u32, u32), hdr: bool, format: DXGI_FORMAT, interval: f64, gop: u64,
     source: Option<Source>, retry: Ticks, wait: Ticks, window_check: Ticks, white: f32,
     converter: Option<(Shape, Converter)>, painter: Option<Painter>, pool: TexturePool, last: Option<PoolTexture>,
@@ -188,7 +185,7 @@ impl Stage {
         let through = c.elsewhere || THROUGH.load(Relaxed);
         let timer = unsafe { CreateWaitableTimerExW(None, None, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS.0).or_else(|_| CreateWaitableTimerExW(None, None, 0, TIMER_ALL_ACCESS.0))? };
         let stage = Stage {
-            pool: TexturePool::new(&gpu, size.0, size.1, format, 16), gpu, shared, white: c.screen.white, screen: c.screen, window: c.window, cursor: c.cursor, colours: c.colours, look: c.camera, size, hdr: e.hdr, format, interval, gop: e.gop_frames.max(1) as u64,
+            pool: TexturePool::new(&gpu, size.0, size.1, format, 16), gpu, shared, white: c.screen.white, screen: c.screen, window: c.window, cursor: c.cursor, look: c.camera, size, hdr: e.hdr, format, interval, gop: e.gop_frames.max(1) as u64,
             source: None, retry: 0, wait: 0, window_check: 0, converter: None, painter: None, last: None, given: false, again: false, lost_told: 0, base: None, base_pool, camera, encoder, out,
             camera_file: c.camera_file, camera_encoder: None, camera_failed: false, key_due: None, ease: 0, timer, told: false, any: false,
             through, usual: through, elsewhere: c.elsewhere, watch: Watch::new(now()), looking: None, came: false, preview: None,
@@ -287,7 +284,6 @@ impl Stage {
                 Cmd::Ease(n) => { if (n > 0) != (self.ease > 0) { self.encoder.lighten(n > 0); } self.ease = n; }
                 Cmd::Cursor(on) => { self.cursor = on; if self.window.is_some() || self.through { self.reopen(); } }
                 Cmd::Camera(c) => self.look = c,
-                Cmd::Colours(k) => self.colours = k,
                 Cmd::Window(w) => if w != self.window { self.window = w; self.shared.stats.window_gone.store(false, Relaxed); self.reopen(); },
                 Cmd::Screen(s) => if *s != self.screen { self.white = s.white; self.screen = *s; if self.source.as_ref().is_none_or(|s| !s.is_window()) { self.reopen(); } },
                 Cmd::Shot(to) => { let _ = to.send(self.shot()); }
@@ -448,8 +444,6 @@ impl Stage {
         let part = fit(s, self.seen_as(s), self.size, self.vertical()).0;
         let Some((_, c)) = &mut self.converter else { return Ok(()) };
         c.convert(&s.texture, part, to)?;
-        let k = self.colours;
-        if k > 0.0 && let Some(p) = self.painter() && let Err(e) = p.saturate(to, k) { warn!("picture: colours stay as they are: {e}"); self.colours = 0.0; }
         Ok(())
     }
     /// The size a picture is seen at: wider than it is while the panel stretches it.
@@ -461,7 +455,7 @@ impl Stage {
                 Ok(p) => self.painter = Some(p),
                 Err(e) => {
                     warn!("picture: nothing can be drawn over it: {e}");
-                    (self.cursor, self.colours) = (false, 0.0);
+                    self.cursor = false;
                     return None;
                 }
             }

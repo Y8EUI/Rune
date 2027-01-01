@@ -44,9 +44,7 @@ impl Nvidia {
     pub fn read(&mut self, device: &str) -> Option<Level> {
         let h = self.handle(device)?;
         let mut i = DvcInfo { version: size_of::<DvcInfo>() as u32 | 1 << 16, now: 0, least: 0, most: 0 };
-        // The driver's least is the screen's plain colours (50 %).
-        (unsafe { (self.info)(h, 0, &mut i) } == 0 && i.most > i.least).then_some(Level { now: i.now, default: i.least, most: i.most })
+        (unsafe { (self.info)(h, 0, &mut i) } == 0 && i.most > i.least).then_some(Level { most: i.most })
     }
     pub fn write(&mut self, device: &str, level: i32) -> bool { self.handle(device).is_some_and(|h| unsafe { (self.set)(h, 0, level) } == 0) }
-    pub fn forget(&mut self) { self.handles.clear(); }
 }

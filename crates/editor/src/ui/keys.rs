@@ -51,7 +51,7 @@ fn all(ui: &mut Ui, st: &mut EditorState, k: &mut Hit) {
     for (key, tool, tile) in [(b'U', Tool::Shape(ShapeKind::Arrow), Tile::Shapes), (b'P', Tool::Draw, Tile::Draw), (b'B', Tool::Blur, Tile::Blur), (b'C', Tool::Crop, Tile::Crop), (b'Z', Tool::Zoom, Tile::Zoom)] {
         if k.on(ui, key as u16, Mods::NONE) {
             if tool == Tool::Crop && clip || tool == Tool::Zoom && !clip { continue; }
-            if st.memory.mode == Mode::Advanced && matches!(tool, Tool::Draw | Tool::Shape(_)) { st.memory.tab = Tab::Draw; }
+            if st.memory.mode == Mode::Advanced && matches!(tool, Tool::Draw | Tool::Shape(_)) { (st.memory.tab, st.memory.drawer) = (Tab::Draw, true); }
             if st.memory.mode == Mode::Simple && super::simple::tiles(!clip).contains(&tile) { super::simple::press(st, tile); } else { st.use_tool(tool); }
         }
     }
@@ -60,7 +60,9 @@ fn all(ui: &mut Ui, st: &mut EditorState, k: &mut Hit) {
     if (next || back) && st.memory.mode == Mode::Advanced {
         let all = Tab::all(!clip);
         let at = all.iter().position(|t| *t == st.memory.tab).unwrap_or(0);
-        st.memory.tab = all[(at + if next { 1 } else { all.len() - 1 }) % all.len()];
+        // The first press opens the one shown last.
+        if st.memory.drawer { st.memory.tab = all[(at + if next { 1 } else { all.len() - 1 }) % all.len()]; }
+        st.memory.drawer = true;
     }
     if !clip { return; }
 

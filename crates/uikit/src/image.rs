@@ -35,6 +35,24 @@ impl Image {
         let px = self.with_pixels(|px| px.as_chunks::<4>().0.iter().flat_map(|p| f(*p)).collect())?;
         Image::from_bgra(self.0.w, self.0.h, px)
     }
+    /// The same out of focus, `by` pixels each way: a small picture made so and drawn large is only its light.
+    pub fn soft(&self, by: usize) -> Option<Image> {
+        let (w, h) = (self.0.w as usize, self.0.h as usize);
+        let mut px: Vec<f32> = self.with_pixels(|px| px.iter().map(|p| *p as f32).collect())?;
+        // A mean over a line, three times each way: as good as a bell.
+        let line = |px: &mut [f32], from: usize, step: usize, n: usize| {
+            let old: Vec<f32> = (0..n).map(|i| px[from + i * step]).collect();
+            let at = |i: isize| old[i.clamp(0, n as isize - 1) as usize];
+            let r = by as isize;
+            let mut sum: f32 = (-r..=r).map(at).sum();
+            for i in 0..n as isize { px[from + i as usize * step] = sum / (2 * r + 1) as f32; sum += at(i + r + 1) - at(i - r); }
+        };
+        for _ in 0..3 { for c in 0..4 {
+            for y in 0..h { line(&mut px, y * w * 4 + c, 4, w); }
+            for x in 0..w { line(&mut px, x * 4 + c, w * 4, h); }
+        } }
+        Image::from_bgra(self.0.w, self.0.h, px.into_iter().map(|p| p.round().clamp(0.0, 255.0) as u8).collect())
+    }
     pub(crate) fn with_pixels<R>(&self, f: impl FnOnce(&[u8]) -> R) -> Option<R> { self.0.px.lock().unwrap().as_deref().map(f) }
     pub(crate) fn uploaded(&self) { if self.0.once { *self.0.px.lock().unwrap() = None; } }
 }

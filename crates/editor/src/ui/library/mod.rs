@@ -1,4 +1,4 @@
-//! Advanced's library: a rail of tabs, and the open tab's things to press or drag onto the edit.
+//! Advanced's library: the dock of its tabs, and the open tab's things to press or drag onto the edit.
 mod drawing;
 mod looks;
 mod media;
@@ -32,50 +32,46 @@ pub struct State {
     pub hear: Hear,
 }
 
-/// The rail and the open tab beside it.
+/// The open tab, on its card.
 pub fn show(ui: &mut Ui, st: &mut EditorState) {
+    let tab = now(st);
+    ui.col(lay().fill().pads(16.0, 14.0, 14.0, 0.0), |ui| ui.key(tab, |ui| pane(ui, st, tab)));
+}
+fn now(st: &mut EditorState) -> Tab {
     let tabs = Tab::all(st.is_picture());
     if !tabs.contains(&st.memory.tab) { st.memory.tab = tabs[0]; }
-    ui.row(lay().fill().align(Align::Stretch), |ui| {
-        // Never wider than its box: a tab's longest words would push it out of there.
-        let id = ui.id();
-        let rail_w = rail(ui, st, tabs);
-        let room = ui.rect_of(id).map_or(f32::INFINITY, |r| (r.w - rail_w - 1.0).max(60.0));
-        ui.canvas_id(id, lay().over(), Sense::NONE, |_, _| {});
-        ui.divider();
-        let tab = st.memory.tab;
-        ui.col(lay().grow().max_w(room).pads(14.0, 12.0, 14.0, 0.0), |ui| ui.key(tab, |ui| pane(ui, st, tab)));
+    st.memory.tab
+}
+/// The tabs as round tools in a row: a press opens one, and again puts it away. The open one says its name. The last is the whole clip's properties.
+pub fn dock(ui: &mut Ui, st: &mut EditorState) {
+    let open = st.memory.drawer.then(|| now(st));
+    let (bg, line) = (super::timeline::card(&ui.theme), ui.theme.stroke);
+    let words = ui.size().x >= 1000.0;
+    ui.row(lay().fit_w().h(46.0).pad_xy(5.0, 0.0).gap(3.0).radius(23.0).bg(bg).stroke(line, 1.0), |ui| {
+        for &tab in Tab::all(st.is_picture()) {
+            let on = open == Some(tab);
+            if ui.key(tab, |ui| tool(ui, tab.icon(), &tab.name(), on, words)).clicked {
+                (st.memory.tab, st.memory.drawer) = (tab, !on);
+                if matches!(st.tool, Tool::Draw | Tool::Shape(_) | Tool::Blur) && tab != Tab::Draw { st.use_tool(Tool::Select); }
+            }
+        }
+        ui.row(lay().size(1.0, 20.0).bg(line), |_| {});
+        let on = st.memory.about;
+        if tool(ui, "gear-six", &t(if st.is_picture() { "editor.page.picture" } else { "editor.wholeClip" }), on, false).clicked { st.memory.about = !on; if !on { st.chosen = Default::default(); } }
     });
 }
-/// Its width.
-fn rail(ui: &mut Ui, st: &mut EditorState, tabs: &[Tab]) -> f32 {
-    let id = ui.id();
-    // Every tab shows in the shortest window: first the words give way (their tips name them), then the tabs close up.
-    let each = ui.rect_of(id).map_or(52.0, |r| (r.h - 16.0) / tabs.len() as f32 - 2.0);
-    let words = each >= 44.0;
-    let tall = each.clamp(22.0, if words { 52.0 } else { 44.0 });
-    let bg = ui.theme.nav_bg;
-    let wide = if words { 70.0 } else { 52.0 };
-    ui.canvas_id(id, lay().w(0.0).tall(), Sense::NONE, |_, _| {});
-    ui.col(lay().w(wide).tall().pads(4.0, 8.0, 4.0, 8.0).gap(2.0).bg(bg), |ui| for &tab in tabs {
-        let on = st.memory.tab == tab;
-        let name = tab.name();
-        let r = ui.key(tab, |ui| {
-            let (lit, over) = (ui.theme.accent_chosen, ui.theme.ghost_hover);
-            let (accent, quiet, ink) = (ui.theme.accent_text, ui.theme.text2, ui.theme.text);
-            ui.sensed_col(lay().h(tall).radius(12.0).center().gap(3.0), Sense::CLICK | Sense::FOCUS, |ui, r| {
-                let (k, h) = (ui.fade(r.id.with("on"), on), ui.fade(r.id.with("h"), r.hovered));
-                ui.under(|p| { let b = p.rect(); p.fill(b, 12.0, lit.fade(k)); if k < 1.0 { p.fill(b, 12.0, over.fade(over.a() as f32 / 255.0 * h * (1.0 - k) * 0.6)); } });
-                let c = quiet.mix(ink, h).mix(accent, k);
-                ui.canvas(lay().size(20.0, 20.0), Sense::NONE, |p, _| { let b = p.rect(); p.icon_as(tab.icon(), b, c, on); });
-                if words { let long = ui.measure(Text::new(name.as_str()).size(10.5).medium()).x > 61.0; ui.text(Text::new(name.as_str()).size(if long { 9.5 } else { 10.5 }).medium().color(c).center()); }
-            })
-        });
-        ui.name(r.id, &name, Role::Choice);
-        if !words { ui.tip(&r, name); }
-        if r.clicked { st.memory.tab = tab; if matches!(st.tool, Tool::Draw | Tool::Shape(_) | Tool::Blur) && tab != Tab::Draw { st.use_tool(Tool::Select); } }
+fn tool(ui: &mut Ui, icon: &str, name: &str, on: bool, words: bool) -> Response {
+    let said = on && words;
+    let r = ui.sensed_row(lay().h(36.0).width(if said { Len::Fit } else { Len::Px(36.0) }).pad_xy(if said { 13.0 } else { 0.0 }, 0.0).gap(7.0).radius(18.0).center(), Sense::CLICK | Sense::FOCUS, |ui, r| {
+        let (k, h) = (ui.fade(r.id.with("on"), on), ui.fade(r.id.with("h"), r.hovered));
+        let (lit, over, ink) = (ui.theme.accent_chosen, ui.theme.icon_hover, ui.theme.text2.mix(ui.theme.text, h.max(k)));
+        ui.under(|p| { let b = p.rect(); p.fill(b, 18.0, Color::CLEAR.mix(over, h).mix(lit, k)); });
+        ui.canvas(lay().size(19.0, 19.0), Sense::NONE, |p, _| { let b = p.rect(); p.icon_as(icon, b, ink, on); });
+        if said { ui.text(Text::new(name).size(12.5).medium().color(ink)); }
     });
-    wide
+    ui.name(r.id, name, Role::Choice);
+    if !said { ui.tip(&r, name); }
+    r
 }
 
 /// One tab's things, with its title and how it is used.
@@ -83,7 +79,10 @@ pub fn pane(ui: &mut Ui, st: &mut EditorState, tab: Tab) {
     st.library.looks.rest(ui, st.playing, st.playhead);
     ui.col(lay().fill().gap(10.0), |ui| {
         ui.col(lay().gap(1.0), |ui| {
-            ui.text(Text::new(tab.name()).size(15.0).semi());
+            ui.row(lay().gap(8.0), |ui| {
+                ui.text_in(Text::new(tab.name()).size(15.0).semi(), lay().grow());
+                if ui.icon_toggle("x", &t("editor.close"), 28.0, false).clicked { st.memory.drawer = false; }
+            });
             let hint = match tab {
                 Tab::Media => "media", Tab::Sound => "sound", Tab::Text => "text", Tab::Effects => "effects",
                 Tab::Transitions => "transitions", Tab::Colour => "colour", Tab::Draw => "draw", Tab::Captions => "",

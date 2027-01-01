@@ -4,8 +4,21 @@ use rune_core::text::t;
 use rune_uikit::{Color, Theme};
 use std::path::Path;
 
-pub fn effect(kind: EffectKind) -> String { if kind == EffectKind::Glow { return t("editor.effect.glow"); } t(&format!("editor.fx.{}", format!("{kind:?}").to_lowercase())) }
-pub fn look(l: Look) -> String { t(&format!("editor.look.{}", format!("{l:?}").to_lowercase())) }
+/// Each stands under the word of the one it took the place of, which edits of 1.0 may still have.
+pub fn effect(kind: EffectKind) -> String {
+    use EffectKind::*;
+    t(match kind {
+        Quake | Shake => "editor.fx.shake", Beat | ZoomPunch => "editor.fx.zoompunch", Lightning | Flash => "editor.fx.flash", Prism | RgbSplit => "editor.fx.rgbsplit", Static | Glitch => "editor.fx.glitch",
+        Veil | Vignette => "editor.fx.vignette", Trace | MotionBlur => "editor.fx.motionblur", Reel | OldFilm => "editor.fx.oldfilm", Halo | Glow => "editor.fx.glow", Tape | Vhs => "editor.fx.vhs",
+    })
+}
+pub fn look(l: Look) -> String {
+    use Look::*;
+    t(match l {
+        None => "editor.look.none", Dune | Warm => "editor.look.warm", Dusk | Golden => "editor.look.golden", Epic | Cinematic => "editor.look.cinematic", Oasis | Teal => "editor.look.teal", Moon | Night => "editor.look.night",
+        Frost | Cool => "editor.look.cool", Bright | Vivid => "editor.look.vivid", Ink | Mono => "editor.look.mono", Film | Retro => "editor.look.retro", Dust | Grain => "editor.look.grain", Edge | Sharp => "editor.look.sharp", Pop => "editor.look.pop",
+    })
+}
 pub fn transition(k: Transition) -> String { t(match k { Transition::None => "editor.transition.none", Transition::Fade => "editor.transition.fade", Transition::FadeBlack => "editor.transition.black", Transition::Wipe => "editor.transition.wipe", Transition::Slide => "editor.transition.slide" }) }
 pub fn shape(k: ShapeKind) -> String { t(match k { ShapeKind::Arrow => "editor.layer.arrow", ShapeKind::Ellipse => "editor.layer.circle", ShapeKind::Rectangle => "editor.layer.box" }) }
 

@@ -1,4 +1,4 @@
-//! The pointer, the camera and stronger colours put on the finished video picture, on the card. The shaders are built the first time one is
+//! The pointer and the camera put on the finished video picture, on the card. The shaders are built the first time one is
 //! needed, with Windows's own compiler, and kept for the run.
 use crate::capture::PointerImage;
 use rune_core::settings::CameraKey;
@@ -13,7 +13,7 @@ use windows::Win32::System::LibraryLoader::*;
 use windows::core::*;
 
 type Compile = unsafe extern "system" fn(*const u8, usize, PCSTR, *const core::ffi::c_void, *mut core::ffi::c_void, PCSTR, PCSTR, u32, u32, *mut *mut core::ffi::c_void, *mut *mut core::ffi::c_void) -> HRESULT;
-const ENTRIES: [(PCSTR, PCSTR); 6] = [(s!("vs"), s!("vs_4_0")), (s!("pointer_y"), s!("ps_4_0")), (s!("pointer_c"), s!("ps_4_0")), (s!("camera_y"), s!("ps_4_0")), (s!("camera_c"), s!("ps_4_0")), (s!("flat_colour"), s!("ps_4_0"))];
+const ENTRIES: [(PCSTR, PCSTR); 5] = [(s!("vs"), s!("vs_4_0")), (s!("pointer_y"), s!("ps_4_0")), (s!("pointer_c"), s!("ps_4_0")), (s!("camera_y"), s!("ps_4_0")), (s!("camera_c"), s!("ps_4_0"))];
 
 fn code() -> Result<&'static [Vec<u8>]> {
     static CODE: OnceLock<Vec<Vec<u8>>> = OnceLock::new();
@@ -47,8 +47,8 @@ pub struct CameraLook { pub round: bool, pub key: Option<CameraKey> }
 struct Constants { place: [f32; 4], from: [f32; 4], how: [f32; 4], key: [f32; 4], size: [f32; 4] }
 
 pub struct Painter {
-    gpu: Arc<Gpu>, size: (u32, u32), hdr: bool, white: f32, vs: ID3D11VertexShader, ps: [ID3D11PixelShader; 5], constants: ID3D11Buffer, blend: ID3D11BlendState, sampler: ID3D11SamplerState,
-    raster: ID3D11RasterizerState, less: ID3D11BlendState, more: ID3D11BlendState, pointer: Option<(u32, ID3D11ShaderResourceView, u32, u32)>,
+    gpu: Arc<Gpu>, size: (u32, u32), hdr: bool, white: f32, vs: ID3D11VertexShader, ps: [ID3D11PixelShader; 4], constants: ID3D11Buffer, blend: ID3D11BlendState, sampler: ID3D11SamplerState,
+    raster: ID3D11RasterizerState, pointer: Option<(u32, ID3D11ShaderResourceView, u32, u32)>,
     /// The pictures' planes as targets; a view keeps its texture, so an address stays one texture's.
     targets: RefCell<Vec<((usize, u32), ID3D11RenderTargetView)>>,
 }
@@ -63,21 +63,16 @@ impl Painter {
             let ps = |i: usize| { let mut p = None; d.CreatePixelShader(&c[i], None, Some(&mut p))?; some(p) };
             let mut constants = None;
             d.CreateBuffer(&D3D11_BUFFER_DESC { ByteWidth: size_of::<Constants>() as u32, Usage: D3D11_USAGE_DEFAULT, BindFlags: D3D11_BIND_CONSTANT_BUFFER.0 as u32, ..Default::default() }, None, Some(&mut constants))?;
-            let blend = |source, old, op| {
-                let mut desc = D3D11_BLEND_DESC::default();
-                desc.RenderTarget[0] = D3D11_RENDER_TARGET_BLEND_DESC { BlendEnable: true.into(), SrcBlend: source, DestBlend: old, BlendOp: op,
-                    SrcBlendAlpha: D3D11_BLEND_ONE, DestBlendAlpha: D3D11_BLEND_ZERO, BlendOpAlpha: D3D11_BLEND_OP_ADD, RenderTargetWriteMask: 15 };
-                let mut b = None;
-                d.CreateBlendState(&desc, Some(&mut b))?;
-                some(b)
-            };
-            let (less, more) = (blend(D3D11_BLEND_ONE, D3D11_BLEND_ONE, D3D11_BLEND_OP_REV_SUBTRACT)?, blend(D3D11_BLEND_DEST_COLOR, D3D11_BLEND_ONE, D3D11_BLEND_OP_ADD)?);
-            let blend = blend(D3D11_BLEND_SRC_ALPHA, D3D11_BLEND_INV_SRC_ALPHA, D3D11_BLEND_OP_ADD)?;
+            let mut desc = D3D11_BLEND_DESC::default();
+            desc.RenderTarget[0] = D3D11_RENDER_TARGET_BLEND_DESC { BlendEnable: true.into(), SrcBlend: D3D11_BLEND_SRC_ALPHA, DestBlend: D3D11_BLEND_INV_SRC_ALPHA, BlendOp: D3D11_BLEND_OP_ADD,
+                SrcBlendAlpha: D3D11_BLEND_ONE, DestBlendAlpha: D3D11_BLEND_ZERO, BlendOpAlpha: D3D11_BLEND_OP_ADD, RenderTargetWriteMask: 15 };
+            let mut blend = None;
+            d.CreateBlendState(&desc, Some(&mut blend))?;
             let mut sampler = None;
             d.CreateSamplerState(&D3D11_SAMPLER_DESC { Filter: D3D11_FILTER_MIN_MAG_MIP_LINEAR, AddressU: D3D11_TEXTURE_ADDRESS_CLAMP, AddressV: D3D11_TEXTURE_ADDRESS_CLAMP, AddressW: D3D11_TEXTURE_ADDRESS_CLAMP, MaxLOD: f32::MAX, ..Default::default() }, Some(&mut sampler))?;
             let mut raster = None;
             d.CreateRasterizerState(&D3D11_RASTERIZER_DESC { FillMode: D3D11_FILL_SOLID, CullMode: D3D11_CULL_NONE, ..Default::default() }, Some(&mut raster))?;
-            Ok(Painter { gpu: gpu.clone(), size, hdr, white, vs: some(vs)?, ps: [ps(1)?, ps(2)?, ps(3)?, ps(4)?, ps(5)?], constants: some(constants)?, blend, less, more, sampler: some(sampler)?, raster: some(raster)?, pointer: None, targets: RefCell::default() })
+            Ok(Painter { gpu: gpu.clone(), size, hdr, white, vs: some(vs)?, ps: [ps(1)?, ps(2)?, ps(3)?, ps(4)?], constants: some(constants)?, blend: some(blend)?, sampler: some(sampler)?, raster: some(raster)?, pointer: None, targets: RefCell::default() })
         }
     }
     /// `to`: left, top, width, height on the picture; `version` counts the images.
@@ -100,15 +95,6 @@ impl Painter {
     /// `views`: the camera's brightness and colour; `from`: its part to show (0..1).
     pub fn camera(&mut self, picture: &ID3D11Texture2D, views: &[Option<ID3D11ShaderResourceView>; 2], from: [f32; 4], to: (f32, f32, f32, f32), look: CameraLook) -> Result<()> {
         self.draw(picture, views, 2, to, from, look.round, look.key)
-    }
-    /// Stronger colours (0: as they are, 1: twice): Cb and Cr moved away from grey, c + (c - grey) k, in two passes over the
-    /// small colour plane, first taking grey k / (1 + k) away and then adding k times what is left.
-    pub fn saturate(&self, picture: &ID3D11Texture2D, k: f32) -> Result<()> {
-        let grey = if self.hdr { 512.0 * 64.0 / 65535.0 } else { 128.0 / 255.0 };
-        let mut c = Constants { place: [-1.0, 1.0, 1.0, -1.0], key: [grey * k / (1.0 + k); 4], ..Default::default() };
-        self.run(&c, picture, &[(&self.ps[4], &self.less, 1)], &[])?;
-        c.key = [k; 4];
-        self.run(&c, picture, &[(&self.ps[4], &self.more, 1)], &[])
     }
     #[allow(clippy::too_many_arguments)]
     fn draw(&self, picture: &ID3D11Texture2D, views: &[Option<ID3D11ShaderResourceView>], first: usize, to: (f32, f32, f32, f32), from: [f32; 4], round: bool, key: Option<CameraKey>) -> Result<()> {
@@ -175,26 +161,6 @@ impl Painter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// The colour plane alone: a real video texture needs a driver for it, which Wine's is not.
     #[test]
-    fn colours_move_away_from_grey() {
-        let gpu = Gpu::new(None).unwrap();
-        let p = Painter::new(&gpu, (16, 8), false, 200.0).unwrap();
-        let px = [128u8, 128, 138, 108, 250, 4].repeat(16);
-        let mut d = D3D11_TEXTURE2D_DESC { Width: 8, Height: 4, MipLevels: 1, ArraySize: 1, Format: DXGI_FORMAT_R8G8_UNORM, SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 }, Usage: D3D11_USAGE_DEFAULT, BindFlags: D3D11_BIND_RENDER_TARGET.0 as u32, ..Default::default() };
-        unsafe {
-            let (mut t, mut r) = (None, None);
-            gpu.device.CreateTexture2D(&d, Some(&D3D11_SUBRESOURCE_DATA { pSysMem: px.as_ptr() as _, SysMemPitch: 16, SysMemSlicePitch: 0 }), Some(&mut t)).unwrap();
-            let t = t.unwrap();
-            p.saturate(&t, 0.5).unwrap();
-            (d.Usage, d.BindFlags, d.CPUAccessFlags) = (D3D11_USAGE_STAGING, 0, D3D11_CPU_ACCESS_READ.0 as u32);
-            gpu.device.CreateTexture2D(&d, None, Some(&mut r)).unwrap();
-            let r = r.unwrap();
-            gpu.context.CopyResource(&r, &t);
-            let mut m = D3D11_MAPPED_SUBRESOURCE::default();
-            gpu.context.Map(&r, 0, D3D11_MAP_READ, 0, Some(&mut m)).unwrap();
-            let got = std::slice::from_raw_parts(m.pData as *const u8, 6);
-            for (g, want) in got.iter().zip([128i32, 128, 143, 98, 255, 0]) { assert!((*g as i32 - want).abs() <= 1, "{got:?}"); }
-        }
-    }
+    fn its_shaders_are_built() { for hdr in [false, true] { Painter::new(&Gpu::new(None).unwrap(), (16, 8), hdr, 200.0).unwrap(); } }
 }

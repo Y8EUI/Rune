@@ -12,10 +12,13 @@ pub struct Adjust {
 impl Adjust { pub fn is_plain(&self) -> bool { *self == Adjust::default() } }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Look { #[default] None, Vivid, Cinematic, Warm, Cool, Sharp, Mono, Teal, Retro, Golden, Night, Pop, Grain }
+pub enum Look {
+    #[default] None, Dune, Dusk, Epic, Oasis, Moon, Frost, Bright, Ink, Film, Dust, Edge,
+    // Those of 1.0: an edit saved with one still looks as it did; they are chosen no more.
+    Vivid, Cinematic, Warm, Cool, Sharp, Mono, Teal, Retro, Golden, Night, Pop, Grain,
+}
 impl Look {
-    pub const ALL: [Look; 13] = [Look::None, Look::Vivid, Look::Cinematic, Look::Warm, Look::Cool, Look::Sharp, Look::Mono, Look::Teal,
-        Look::Retro, Look::Golden, Look::Night, Look::Pop, Look::Grain];
+    pub const ALL: [Look; 12] = [Look::None, Look::Dune, Look::Dusk, Look::Epic, Look::Oasis, Look::Moon, Look::Frost, Look::Bright, Look::Ink, Look::Film, Look::Dust, Look::Edge];
 }
 
 /// One step on the picture's colours, in order.
@@ -53,6 +56,20 @@ pub fn tones_of(a: &Adjust, look: Look, strength: f64) -> Vec<Tone> {
     const O: [f64; 3] = [0.; 3];
     match look {
         Look::None => {}
+        // Sand in the sun.
+        Look::Dune => out.extend([balance([0.03, 0., -0.04], [0.07, 0.03, -0.07], [0.05, 0.02, -0.05]), eq(0.01, 1.05, 1.06)]),
+        // The sky after the sun: violet shadows under orange light.
+        Look::Dusk => out.extend([balance([0.04, -0.03, 0.09], [0.06, 0., 0.], [0.12, 0.03, -0.12]), eq(0., 1.07, 1.14)]),
+        Look::Epic => out.extend([Tone::Curve([0., 0.25 - 0.05 * k, 0.75 + 0.035 * k, 1.]), balance([-0.02, 0.01, 0.05], O, [0.04, 0.01, -0.03]), eq(0., 1.04, 0.88), Tone::Sharpen(0.25 * k)]),
+        Look::Oasis => out.extend([balance([-0.06, 0.05, 0.04], [-0.02, 0.04, 0.01], [0.04, 0.02, -0.05]), eq(0., 1.04, 1.16)]),
+        Look::Moon => out.extend([eq(-0.06, 1.12, 0.62), balance([-0.05, -0.01, 0.12], [-0.03, 0., 0.08], [0., 0.01, 0.03])]),
+        Look::Frost => out.extend([Tone::Curve([0.03 * k, 0.25 + 0.03 * k, 0.75 + 0.03 * k, 1.]), balance([-0.02, 0.01, 0.05], [-0.04, 0.01, 0.06], O), eq(0.01, 1., 0.9)]),
+        Look::Bright => out.extend([Tone::Curve([0., 0.25 + 0.03 * k, 0.75 + 0.045 * k, 1.]), eq(0., 1.06, 1.28)]),
+        // Black and white, printed hard.
+        Look::Ink => out.extend([eq(0., 1.3, 0.), Tone::Sharpen(0.35 * k)]),
+        Look::Film => out.extend([Tone::Curve([0.09 * k, 0.25 + 0.04 * k, 0.75 - 0.02 * k, 1. - 0.05 * k]), balance([0.02, 0., 0.03], [0.03, 0.02, -0.03], O), eq(0., 1., 0.78), Tone::Noise(5. * k / 255.)]),
+        Look::Dust => out.extend([Tone::Noise(20. * k / 255.), balance(O, [0.04, 0.02, -0.03], O), eq(0., 0.96, 0.86)]),
+        Look::Edge => out.extend([Tone::Sharpen(1.15 * k), eq(0., 1.08, 1.)]),
         Look::Vivid => out.push(eq(0., 1.08, 1.35)),
         Look::Cinematic => out.extend([eq(0., 1.12, 0.85), balance([-0.05, 0., 0.07], O, [0.06, 0., -0.04])]),
         Look::Warm => out.push(balance([0.08, 0.02, -0.08], [0.05, 0., -0.05], O)),

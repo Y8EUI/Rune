@@ -64,7 +64,6 @@ With no game in front and *Only record while gaming* on, nothing is captured or 
 - **Library** by day and by game, with a player
 - **Editor**: Simple for a quick cut, Advanced with layers, keyframes, effects, transitions, text and sounds
 - **Auto captions** for every voice, on your own PC, Arabic included
-- **Gaming**: vibrance, a card and a clip when you unlock a Steam achievement, and your achievements to look through
 - **Share** to X, TikTok, Instagram and YouTube, a link for Discord, or straight to your phone with a QR code
 - 75 languages, and right-to-left done properly
 
@@ -84,8 +83,7 @@ Needs Windows 10 (2004) or newer, 64-bit, and a graphics card with a video encod
 
 ## Privacy
 
-No account, no telemetry. Rune goes online only to look for an update, to post what you share, to make a Discord link you ask for, to download the captions engine after you agree,
-and to fetch a game's and an achievement's picture from Steam. The replay on the disk is encrypted, its key is kept so that only your Windows account can open it, and both are deleted when Rune closes.
+No account, no telemetry. Rune goes online only to look for an update, to post what you share, to make a Discord link you ask for, and to download the captions engine after you agree. The replay on the disk is encrypted, its key is kept so that only your Windows account can open it, and both are deleted when Rune closes.
 
 ## Build
 

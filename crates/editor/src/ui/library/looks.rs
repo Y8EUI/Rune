@@ -83,9 +83,9 @@ impl Bench {
 const SHOWN: f64 = 1.5;
 
 /// A hit is short, a look on the picture stays a while.
-pub fn effect_seconds(k: EffectKind) -> f64 { match k { EffectKind::Flash => 0.5, EffectKind::ZoomPunch => 0.8, EffectKind::Shake | EffectKind::Glitch => 1., _ => NEW_ITEM_SECONDS } }
+pub fn effect_seconds(k: EffectKind) -> f64 { match k { EffectKind::Lightning => 0.7, EffectKind::Quake => 0.9, EffectKind::Beat => 2., EffectKind::Static => 1., _ => NEW_ITEM_SECONDS } }
 /// Nothing of it shows on a picture that stands still.
-pub fn moves(k: EffectKind) -> bool { matches!(k, EffectKind::Shake | EffectKind::ZoomPunch | EffectKind::Glitch | EffectKind::MotionBlur | EffectKind::Flash) }
+pub fn moves(k: EffectKind) -> bool { matches!(k, EffectKind::Quake | EffectKind::Beat | EffectKind::Static | EffectKind::Trace | EffectKind::Lightning | EffectKind::Prism) }
 
 /// The looks, three in a row; the one pressed.
 #[track_caller]
@@ -123,8 +123,8 @@ pub fn effects(ui: &mut Ui, st: &mut EditorState) {
     let words = [t("editor.lib.all"), t("editor.tab.motion"), t("editor.fx.group.light"), t("editor.fx.glitch"), t("editor.fx.group.retro")];
     let chip = chips(ui, st, Tab::Effects, &words);
     let group = |k: EffectKind| match k {
-        EffectKind::Shake | EffectKind::ZoomPunch | EffectKind::MotionBlur => 1, EffectKind::Flash | EffectKind::Glow | EffectKind::Vignette => 2,
-        EffectKind::Glitch | EffectKind::RgbSplit => 3, EffectKind::OldFilm | EffectKind::Vhs => 4,
+        EffectKind::Quake | EffectKind::Beat | EffectKind::Trace => 1, EffectKind::Lightning | EffectKind::Halo | EffectKind::Veil => 2,
+        EffectKind::Static | EffectKind::Prism => 3, _ => 4,
     };
     let b = Bench::of(st);
     let fits = |g: usize, name: &str| (chip == 0 || chip == g) && name.to_lowercase().contains(&find);
@@ -160,13 +160,13 @@ fn effect(ui: &mut Ui, st: &mut EditorState, b: &Bench, k: EffectKind, r: &Respo
     }
     match k {
         // At rest these are what they do to the eye: a doubled picture, a smeared one.
-        EffectKind::Shake | EffectKind::MotionBlur => {
+        EffectKind::Quake | EffectKind::Trace => {
             let i = b.looked(st, Look::None);
-            let steps: &[f32] = if k == EffectKind::Shake { &[5.0] } else { &[2.0, 4.0, 6.0, 8.0] };
+            let steps: &[f32] = if k == EffectKind::Quake { &[5.0] } else { &[2.0, 4.0, 6.0, 8.0] };
             ui.canvas(lay().fill(), Sense::NONE, |p, _| if let Some(i) = &i {
                 let q = p.rect();
                 p.covered(i, q, 0.0, 1.0);
-                for (n, x) in steps.iter().enumerate() { p.moved(vec2(*x, if k == EffectKind::Shake { 2.0 } else { 0.0 }), |p| p.covered(i, q, 0.0, 1.0 / (n + 2) as f32)); }
+                for (n, x) in steps.iter().enumerate() { p.moved(vec2(*x, if k == EffectKind::Quake { 2.0 } else { 0.0 }), |p| p.covered(i, q, 0.0, 1.0 / (n + 2) as f32)); }
             });
             if i.is_none() { picture(ui, None, 0., "sparkle"); }
         }

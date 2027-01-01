@@ -135,7 +135,7 @@ fn looks_effects_and_crossings() {
         let e = p.with(Item::new(2., 5., What::Effect(Effect { kind, strength: 1., speed: 1. })));
         for i in 0..3 { b.shot(&format!("effect-{kind:?}"), &e, 2.3 + i as f64 / 30., (W, H)); }
     }
-    let flash = p.with(Item::new(2., 5., What::Effect(Effect { kind: EffectKind::Flash, strength: 2., speed: 1. })));
+    let flash = p.with(Item::new(2., 5., What::Effect(Effect { kind: EffectKind::Lightning, strength: 2., speed: 1. })));
     assert!(at(&b.shot("flash", &flash, 2.02, (W, H)), W, 0.5, 0.9).iter().all(|v| *v > 250));
     let cut = p.split_at(5.).unwrap().split_at(12.).unwrap().without_parts(&[1], false).unwrap().with_parts(&[1], |k| k.look = Some(Look::Mono));
     for kind in [Transition::Fade, Transition::FadeBlack, Transition::Wipe, Transition::Slide] { b.shot(&format!("cross-{kind:?}"), &cut.with_transition(None, kind), 5.1, (W, H)); }
@@ -147,9 +147,9 @@ fn looks_effects_and_crossings() {
 fn what_lies_over_the_picture() {
     let Some(mut b) = bench(false) else { return };
     let mut p = clip();
-    for (i, (style, font)) in [(TextStyle::Plain, "cairo"), (TextStyle::Box, "almarai"), (TextStyle::Shadow, "lalezar"), (TextStyle::Outline, "tajawal"), (TextStyle::Glow, "rakkas"), (TextStyle::Neon, "changa"), (TextStyle::Pill, "ruqaa"), (TextStyle::Words, "reemkufi")].into_iter().enumerate() {
+    for (i, (style, font)) in [(TextStyle::Plain, "cairo"), (TextStyle::Band, "almarai"), (TextStyle::Lift, "lalezar"), (TextStyle::Edge, "tajawal"), (TextStyle::Halo, "rakkas"), (TextStyle::Tube, "changa"), (TextStyle::Tag, "ruqaa"), (TextStyle::Follow, "reemkufi")].into_iter().enumerate() {
         let mut t = text("لقطة العمر GG 100", style, font, 0.02 + 0.49 * (i % 2) as f64, 0.02 + 0.24 * (i / 2) as f64, 0.47, 0.1);
-        if style == TextStyle::Neon && let What::Text(t) = &mut t.what { t.color = "#40E0FF".into(); }
+        if style == TextStyle::Tube && let What::Text(t) = &mut t.what { t.color = "#40E0FF".into(); }
         p = p.with(t);
     }
     b.shot("texts", &p, 8., (1280, 720));

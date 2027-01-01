@@ -9,7 +9,7 @@ use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 
 #[derive(Default)]
-struct Here { stamp: u64, last: Option<Item>, only_one: bool, seen: Option<String>, menu: bool, live: crate::live::Live }
+struct Here { stamp: u64, last: Option<Item>, only_one: bool, seen: Option<String>, menu: bool, live: Vec<crate::live::Live> }
 pub fn page() -> Box<dyn Page> { Box::<Here>::default() }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -62,6 +62,18 @@ fn live_box(w: Vec2, told: f32, shape: f32) -> Option<Vec2> {
     (h >= 84.0).then(|| vec2((h * shape.clamp(0.5, 3.6)).round(), h.round()))
 }
 
+/// The gap between screens side by side.
+const ROW_GAP: f32 = 12.0;
+/// How high screens of these shapes stand beside each other, none higher than one alone. None: too small to be seen, or no room.
+fn live_row(w: Vec2, told: f32, shapes: &[f32]) -> Option<f32> {
+    let wide = (w.x * 0.46).min(w.x / 2.0 - 68.0).min(880.0) - ROW_GAP * (shapes.len() as f32 - 1.0);
+    let room = w.y - (TOP + 12.0 + 24.0 + 24.0 + told) - 236.0;
+    let h = (wide / shapes.iter().sum::<f32>().max(0.1)).min(room).min((w.x * 0.235).clamp(210.0, 400.0) * 9.0 / 16.0).floor();
+    (h >= 54.0).then_some(h)
+}
+/// A picture on the page: a screen's name, its shape, and what it shows once that is there.
+struct Seen { name: String, shape: f32, picture: Option<Texture> }
+
 impl Here {
     /// The newest clip or screenshot: the recorder's own word first, as it is there before the folder was read.
     fn find_last(&mut self, ctx: &mut Ctx) {
@@ -76,30 +88,57 @@ impl Here {
         if !ctx.clips.ready() || self.last.is_none() { self.last = self.seen.as_ref().and_then(|p| clips::item_of(Path::new(p))).or(self.last.take()); }
     }
 
-    /// What is recorded now, small under the line that names it.
+    /// What is recorded now, small under the line that names it: one picture, or the screens side by side as they stand on the desk.
     fn live_card(&mut self, ui: &mut Ui, ctx: &Ctx, told: f32) {
         // Not asked for where it has no room: the recorder then draws none.
         if live_box(ui.size(), told, 16.0 / 9.0).is_none() { return; }
-        let Some(v) = self.live(ui, ctx) else { return };
-        let s = v.size();
-        let Some(b) = live_box(ui.size(), told, s.x / s.y.max(1.0)) else { return };
-        ui.canvas(lay().size(b.x, b.y), Sense::NONE, |p, _| {
+        let all = self.live(ui, ctx);
+        let shapes: Vec<f32> = all.iter().map(|x| x.shape).collect();
+        let card = |ui: &mut Ui, x: &Seen, b: Vec2| ui.canvas(lay().size(b.x, b.y), Sense::NONE, |p, _| {
             let r = p.rect();
             p.shadow(r, 14.0, 18.0, 0.35);
-            p.video(&v, None, r, 14.0);
+            match &x.picture { Some(v) => p.video(v, None, r, 14.0), None => p.fill(r, 14.0, DISC.fade(0.72)) }
             p.stroke(r, 14.0, 1.5, Color(0x40FFFFFF));
         });
+        if let [one] = &all[..] {
+            if one.picture.is_some() && let Some(b) = live_box(ui.size(), told, one.shape) { card(ui, one, b); }
+        } else if let Some(h) = live_row(ui.size(), told, &shapes) {
+            let (veil, ink) = (ui.theme.seek_tip, ui.theme.on_video);
+            ui.ltr(|ui| ui.row(lay().fit().gap(ROW_GAP).align(Align::Start), |ui| for (n, x) in all.iter().enumerate() {
+                let b = vec2((h * x.shape).round(), h);
+                ui.key(n, |ui| ui.stack(lay().size(b.x, b.y), |ui| {
+                    card(ui, x, b);
+                    // Which one it is, on the picture: under it the words would lie on the sun.
+                    ui.row(lay().fit().h(20.0).max_w(b.x - 12.0).pad_xy(8.0, 0.0).radius(10.0).bg(veil).float(Align::Start, Align::End).shift(6.0, -6.0).align(Align::Center), |ui| { ui.text(Text::new(&x.name).size(11.0).medium().ltr().color(ink)); });
+                }));
+            }));
+        }
     }
 
-    /// The picture of what is recorded now, while something is. It moves while the window is looked at.
-    fn live(&mut self, ui: &mut Ui, ctx: &Ctx) -> Option<Texture> {
+    /// The pictures of what is recorded now, while something is. They move while the window is looked at.
+    fn live(&mut self, ui: &mut Ui, ctx: &Ctx) -> Vec<Seen> {
+        let of = |v: Texture| { let z = v.size(); Seen { name: String::new(), shape: (z.x / z.y.max(1.0)).clamp(0.5, 3.6), picture: Some(v) } };
         #[cfg(debug_assertions)]
-        if ctx.demo() { return std::env::var_os("RUNE_LIVE").and_then(|_| crate::live::made_up(ui.d3d()?)); }
-        if !ctx.engine.status().is_some_and(|s| s.replay || s.recording) { self.live = Default::default(); return None; }
+        if ctx.demo() {
+            if std::env::var_os("RUNE_LIVE").is_none() { return vec![]; }
+            let n: usize = std::env::var("RUNE_SCREENS").ok().and_then(|n| n.parse().ok()).unwrap_or(1);
+            let made: Vec<Seen> = [("MSI MP251", 16.0 / 9.0), ("Odyssey G65B", 16.0 / 9.0), ("ROG Swift", 9.0 / 16.0)].into_iter().take(n).filter_map(|(name, shape)| Some(Seen { name: name.into(), shape, ..of(crate::live::made_up(ui.d3d()?)?) })).collect();
+            return made;
+        }
+        if !ctx.engine.status().is_some_and(|s| s.replay || s.recording) { self.live.clear(); return vec![]; }
         let told = ctx.engine.preview();
-        let v = self.live.picture(ui.d3d(), ui.device_epoch(), told);
-        if told.is_some() { ui.live(if ui.window().active { 66 } else { 250 }, self.live.watch(&ctx.engine)); }
-        v
+        let (device, epoch) = (ui.d3d().cloned(), ui.device_epoch());
+        self.live.resize_with(told.screens.len().max(1), Default::default);
+        let all = if told.screens.is_empty() { self.live[0].picture(device.as_ref(), epoch, told.picture).map(of).into_iter().collect() } else {
+            // A screen's place is there before its picture is: nothing moves when it comes.
+            self.live.iter_mut().zip(&told.screens).map(|(l, x)| Seen { name: x.name.clone(), shape: (x.width as f32 / x.height.max(1) as f32).clamp(0.5, 3.6), picture: l.picture(device.as_ref(), epoch, x.picture) }).collect()
+        };
+        if told.picture.is_some() || !told.screens.is_empty() {
+            let watch: Vec<_> = self.live.iter().map(|l| l.watch(&ctx.engine)).collect();
+            // Every one is looked at: one that changed does not hide the next.
+            ui.live(if ui.window().active { 66 } else { 250 }, move || watch.iter().fold(false, |any, w| w() | any));
+        }
+        all
     }
 
     /// The ring: it fills with light as the replay does, and saves it when it is pressed. When nothing can be saved it says why, and
@@ -162,7 +201,7 @@ impl Here {
                 Is::Paused => *act = Some("toggle"),
                 Is::Offline => ctx.engine.start(),
                 Is::Error => ctx.engine.send(Request::Restart),
-                Is::Off => ctx.go(PageId::Quality),
+                Is::Off => ctx.go(PageId::Replay),
                 _ => {}
             }
         }
@@ -213,7 +252,7 @@ impl Here {
             }
             length = side(ui, z, &t("capture.length"), &t("home.change"), Mark::Words(duration(ctx.settings.replay.seconds as u64)), ink, true);
         });
-        if length { ctx.go(PageId::Quality); }
+        if length { ctx.go(PageId::Replay); }
     }
 
     /// The newest clip or screenshot: a press opens it, and what is done most with it shows when the pointer is on it.
@@ -230,11 +269,18 @@ impl Here {
                 let zoom = 1.0 + 0.05 * ui.anim(r.id.with("z"), r.hovered as u8 as f32, 200.0);
                 let item = i.clone();
                 Thumb::new(("hero", &i.path, i.time, i.size)).lay(lay().over()).radius(12.0).icon("film-strip").zoom(zoom).show(ui, move || big(&item));
-                if r.hovered || r.focused {
+                // `over`, not `hovered`: a press on one of the buttons is not the picture's own, and they must still be there when it ends.
+                // The keyboard stands on them too.
+                let on_them = r.id.with("on them");
+                if r.over || r.focused || *ui.state::<bool>(on_them) {
                     ui.row(lay().fit().gap(6.0).float(Align::Center, Align::End).shift(0.0, -8.0), |ui| {
-                        if video_button(ui, "share-fat", &t("clips.share")) { ctx.open_share(vec![i.path.clone()]); }
-                        if video_button(ui, "pencil-simple", &t("viewer.edit")) { ctx.open_editor(&i.path); }
-                        if video_button(ui, "folder-open", &t("clips.show")) { reveal(&i.path); }
+                        let share = video_button(ui, "share-fat", &t("clips.share"));
+                        let edit = video_button(ui, "pencil-simple", &t("viewer.edit"));
+                        let show = video_button(ui, "folder-open", &t("clips.show"));
+                        *ui.state::<bool>(on_them) = share.focused || edit.focused || show.focused;
+                        if share.clicked { ctx.open_share(vec![i.path.clone()]); }
+                        if edit.clicked { ctx.open_editor(&i.path); }
+                        if show.clicked { reveal(&i.path); }
                     });
                 }
             });
@@ -297,7 +343,7 @@ fn now_line(ui: &mut Ui, ctx: &Ctx) {
 }
 
 /// A round button over a picture.
-pub fn video_button(ui: &mut Ui, icon: &str, name: &str) -> bool {
+pub fn video_button(ui: &mut Ui, icon: &str, name: &str) -> Response {
     ui.key(icon, |ui| {
         let (veil, ink) = (ui.theme.seek_tip, ui.theme.on_video);
         let id = ui.id();
@@ -309,7 +355,7 @@ pub fn video_button(ui: &mut Ui, icon: &str, name: &str) -> bool {
             p.icon(icon, Rect::around(c, 17.0, 17.0), ink);
         });
         ui.name(id, name, Role::Button);
-        r.tip(ui, name).clicked
+        r.tip(ui, name)
     })
 }
 pub fn reveal(path: &Path) {
@@ -404,6 +450,14 @@ mod tests {
                     assert!(TOP + 60.0 + told + b.y <= size.y - 236.0 + 0.6 && b.y >= 84.0, "{size:?} {told} {b:?}");
                     assert!((b.x / b.y - shape).abs() < 0.03 && 28.0 + b.x <= size.x / 2.0 - 40.0 && z.d > 0.0, "{size:?} {shape} {b:?}");
                 }
+            }
+        }
+        let wide = 16.0 / 9.0;
+        for size in [vec2(860.0, 600.0), vec2(1120.0, 740.0), vec2(1280.0, 800.0), vec2(2560.0, 1300.0)] {
+            for shapes in [&[wide, wide][..], &[wide, 9.0 / 16.0], &[wide, wide, wide], &[32.0 / 9.0, wide], &[wide; 4]] {
+                let Some(h) = live_row(size, 0.0, shapes) else { assert!(size.x < 1000.0 || shapes.len() > 3, "{size:?} {shapes:?}"); continue };
+                let all = shapes.iter().map(|s| (h * s).round()).sum::<f32>() + ROW_GAP * (shapes.len() as f32 - 1.0);
+                assert!(28.0 + all <= size.x / 2.0 - 36.0 && TOP + 60.0 + h <= size.y - 236.0 + 0.6, "{size:?} {shapes:?}: {h}");
             }
         }
         assert!(live_box(vec2(720.0, 520.0), 0.0, 16.0 / 9.0).is_some() && live_box(vec2(720.0, 520.0), 200.0, 16.0 / 9.0).is_none());

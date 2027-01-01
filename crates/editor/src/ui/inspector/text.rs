@@ -70,7 +70,7 @@ pub fn words(ui: &mut Ui, st: &mut EditorState) {
         st.memory.brush.text_color = hex.clone();
         if done { st.used_color(&hex); st.settle(); }
     }
-    let part = match first.style { TextStyle::Box | TextStyle::Pill => "editor.second.box", TextStyle::Outline => "editor.second.outline", TextStyle::Shadow => "editor.second.shadow", TextStyle::Words => "editor.second.word", _ => "" };
+    let part = match first.style { TextStyle::Band | TextStyle::Tag | TextStyle::Box | TextStyle::Pill => "editor.second.box", TextStyle::Edge | TextStyle::Outline => "editor.second.outline", TextStyle::Lift | TextStyle::Shadow => "editor.second.shadow", TextStyle::Follow | TextStyle::Words => "editor.second.word", _ => "" };
     if one_style && !part.is_empty() {
         if head(ui, &t(part), first.second.is_some()) { restyle(st, "second", |x| x.second = None); st.settle(); }
         let now = first.second.clone().unwrap_or_default();
@@ -154,8 +154,8 @@ pub fn motion(ui: &mut Ui, st: &mut EditorState) {
     }
     // Words light up as they are said: a style, but a movement to the eye.
     ui.space(6.0);
-    let mut on = first.style == TextStyle::Words;
-    if switch(ui, &t("editor.effect.words"), &t("editor.words.tip"), &mut on).changed { restyle(st, "style", |x| { x.style = if on { TextStyle::Words } else { TextStyle::Outline }; x.second = None; }); st.settle(); }
+    let mut on = first.style.follows();
+    if switch(ui, &t("editor.effect.words"), &t("editor.words.tip"), &mut on).changed { restyle(st, "style", |x| { x.style = if on { TextStyle::Follow } else { TextStyle::Edge }; x.second = None; }); st.settle(); }
 }
 /// Each way to come or go, moving while the pointer is on it.
 fn motion_tiles(ui: &mut Ui, now: Option<Motion>, coming: bool) -> Option<Motion> {

@@ -25,6 +25,7 @@ impl Viewer {
     }
 }
 impl Overlay for Viewer {
+    fn place(&self) -> Option<&'static str> { Some("nav.clips") }
     fn show(&mut self, ui: &mut Ui, ctx: &mut Ctx) -> bool {
         ctx.clips.watch(&ctx.settings.clips());
         if self.item.is_none() { self.item = ctx.clips.get(&self.path).cloned().or_else(|| clips::item_of(&self.path)); }
@@ -85,10 +86,10 @@ impl Overlay for Viewer {
             for (to, icon, name, side) in [(&prev, "caret-left", "viewer.previous", Align::Start), (&next, "caret-right", "viewer.next", Align::End)] {
                 if to.is_none() || self.zoom > 1.01 { continue; }
                 let shift = if side == Align::Start { 16.0 } else { -16.0 };
-                ui.row(lay().fit().float(side, Align::Center).shift(shift, 0.0), |ui| if crate::pages::status::video_button(ui, icon, &t(name)) { go = to.clone(); });
+                ui.row(lay().fit().float(side, Align::Center).shift(shift, 0.0), |ui| if crate::pages::status::video_button(ui, icon, &t(name)).clicked { go = to.clone(); });
             }
             if full { return; }
-            ui.row(lay().h(52.0).gap(10.0).pads(12.0, 6.0, CAPTION, 0.0).float(Align::Stretch, Align::Start).drag_window(), |ui| {
+            ui.row(lay().h(52.0).gap(10.0).pads(12.0, 6.0, if full { CAPTION } else { 12.0 }, 0.0).float(Align::Stretch, Align::Start).drag_window(), |ui| {
                 if ui.icon_button("arrow-left", &t("viewer.back")).clicked { on = false; }
                 ui.col(lay().grow().min_w(60.0), |ui| if let Some(i) = &self.item {
                     ui.text(Text::new(&i.title).size(15.0).semi());

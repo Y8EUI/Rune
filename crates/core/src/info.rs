@@ -16,6 +16,7 @@ pub const UPDATE_REPO: &str = "Y8EUI/Rune";
 /// Where people help each other, and where they can thank us.
 pub const DISCORD_URL: &str = "https://discord.gg/ELE";
 pub const SUPPORT_URL: &str = "https://creators.sa/rir0";
+pub const ACCOUNTS_URL: &str = "https://linktr.ee/serverELE";
 pub const PROJECT_URL: &str = "https://github.com/Y8EUI/Rune";
 
 /// The engine's pipe in this Windows session (RUNE_PIPE: a test run's own).

@@ -1,8 +1,7 @@
-//! The small card at the top right of the screen: what was saved, as a picture of itself, or a line of words; and a trophy's own card. Each is a window that lives on
+//! The small card at the top right of the screen: what was saved, as a picture of itself, or a line of words. Each is a window that lives on
 //! a thread of its own only while it shows: it takes no focus, no clicks, and the save card is in no recording.
 use crate::art::{self, Canvas, Dib, Font};
 use rune_core::{info, text};
-use rune_gaming::trophies::{Card, Tier};
 use rune_media::images;
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -23,7 +22,6 @@ pub enum Icon { Saved, Warning, Tip }
 /// Ends the card on the screen when another comes.
 struct Slot(Mutex<isize>);
 static SAVE: Slot = Slot(Mutex::new(0));
-static TROPHY: Slot = Slot(Mutex::new(0));
 
 pub fn show(title: &str, detail: &str, icon: Icon) { show_file(title, detail, icon, None); }
 /// A click on it opens the window with these arguments.
@@ -182,7 +180,7 @@ thread_local! {
     static OVER: Cell<bool> = const { Cell::new(false) };
     static CLICKED: Cell<bool> = const { Cell::new(false) };
 }
-struct Stage { window: HWND, stop: HANDLE, whole: RECT, work: RECT, scale: f32 }
+struct Stage { window: HWND, stop: HANDLE, work: RECT, scale: f32 }
 impl Drop for Stage { fn drop(&mut self) { unsafe { let _ = DestroyWindow(self.window); } } }
 impl Stage {
     /// None: the PC is in presentation mode, or no window can be made.
@@ -211,7 +209,7 @@ impl Stage {
             RegisterClassW(&class);
             let window = CreateWindowExW(WS_EX_LAYERED | if takes_clicks { WINDOW_EX_STYLE(0) } else { WS_EX_TRANSPARENT } | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("RuneCard"), w!("Rune"), WS_POPUP, 0, 0, 1, 1, None, None, Some(instance.into()), None).ok()?;
             if hidden { let _ = SetWindowDisplayAffinity(window, WDA_EXCLUDEFROMCAPTURE); }
-            Some(Stage { window, stop, whole: i.rcMonitor, work: i.rcWork, scale: dpi as f32 / 96.0 })
+            Some(Stage { window, stop, work: i.rcWork, scale: dpi as f32 / 96.0 })
         }
     }
     /// Calls `draw` with the time since the start; it says in how many seconds it wants to be called again. The pointer over
@@ -283,30 +281,6 @@ fn paint(title: &str, detail: &str, icon: Icon, rtl: bool, s: f32) -> Canvas {
     c.text(&big, title, art::TEXT, RECT { left, top, right: left + words, bottom: if alone { h } else { (33.0 * s) as i32 } }, side | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
     c.text(&small, detail, art::QUIET, RECT { left, top: (34.0 * s) as i32, right: left + words, bottom: (36.0 * s) as i32 + line * if two { 2 } else { 1 } }, side | if two { DT_WORDBREAK | DT_END_ELLIPSIS } else { DT_SINGLELINE | DT_END_ELLIPSIS });
     c
-}
-
-/// A trophy's card: the achievement's picture on its tier's colour, and its name, six seconds at the top right.
-pub fn trophy(card: Card) {
-    info!("trophy: {} | {} ({})", card.title, card.text, card.tier.id());
-    begin(&TROPHY, false, false, move |c| achievement(c, &card));
-}
-fn cup_colour(t: Tier) -> u32 { match t { Tier::Bronze => 0xC77B4A, Tier::Silver => 0xC3CAD3, Tier::Gold => 0xF2C14E, Tier::Platinum => 0xA9C8E8 } }
-fn achievement(c: &Stage, card: &Card) {
-    let s = c.scale * 1.25;
-    let mut p = paint(&card.title, &card.text, Icon::Saved, text::rtl(), s);
-    let (d, y) = (34.0 * s, (p.h as f32 - 34.0 * s) / 2.0);
-    let x = if text::rtl() { p.w as f32 - 16.0 * s - d } else { 16.0 * s };
-    p.disc(cup_colour(card.tier), x + d / 2.0, y + d / 2.0, d / 2.0);
-    if let Some(i) = card.icon.as_ref().and_then(|p| images::load_fit(p, 128, 128).ok()) { p.picture(&i, (x + d * 0.1, y + d * 0.1, d * 0.8, d * 0.8), 1.0); }
-    let Some(mut f) = Shown::new(p.w, p.h) else { return };
-    f.dib.pixels().copy_from_slice(&p.px);
-    let margin = (24.0 * c.scale) as i32;
-    f.at = (c.whole.right - p.w - margin, c.whole.top + margin);
-    c.play(5.85, 0.35, |t, first| {
-        f.alpha = ((t / 0.35).min((5.85 - t) / 0.5).clamp(0.0, 1.0) * 255.0) as u8;
-        f.put(c.window, first);
-        if (0.35..5.35).contains(&t) { 5.35 - t } else { 0.015 }
-    });
 }
 #[cfg(test)]
 mod tests {

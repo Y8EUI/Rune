@@ -35,7 +35,8 @@ impl Page for AboutPage {
             group(ui, &t("about.community"), |ui| {
                 ui.wrap(lay().gap(10.0).pads(0.0, 16.0, 0.0, 0.0), |ui| {
                     if Button::new(&t("about.support")).icon("heart").primary().show(ui).clicked { rune_win::open(info::SUPPORT_URL); }
-                    if Button::new(&t("about.discord")).icon("chats-circle").show(ui).clicked { rune_win::open(info::DISCORD_URL); }
+                    if Button::new(&t("about.accounts")).icon("link").show(ui).clicked { rune_win::open(info::ACCOUNTS_URL); }
+                    if Button::new(&t("about.discord")).icon("chats-circle").kind(Kind::Discord).show(ui).clicked { rune_win::open(info::DISCORD_URL); }
                 });
             });
         });

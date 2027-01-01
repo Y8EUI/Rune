@@ -65,5 +65,3 @@ float4 pointer_y(V v) : SV_Target { float4 c = pointer(v); return float4(c.x, 0,
 float4 pointer_c(V v) : SV_Target { float4 c = pointer(v); return float4(c.yz, 0, c.a); }
 float4 camera_y(V v) : SV_Target { float4 c = camera(v); return float4(c.x, 0, 0, c.a); }
 float4 camera_c(V v) : SV_Target { float4 c = camera(v); return float4(c.yz, 0, c.a); }
-// One value everywhere: the colour pass (see `Painter::saturate`).
-float4 flat_colour(V v) : SV_Target { return key; }

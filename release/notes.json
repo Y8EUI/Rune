@@ -4,17 +4,31 @@
       "title": "New",
       "icon": "sparkle",
       "lines": [
-        "Record all screens: turn it on under Capture, and pick your screens, and each save makes a clip of every one, in a folder with its name. With a folder for each game, that one is inside it",
-        "Recordings do the same, and a screenshot is of the screen you are on"
+        "The editor is a stage: your clip stands in its own light, and the tools and properties float in only when you want them",
+        "Sharing is one page: your clip in the middle, the places it can go on the sun's path",
+        "The simple editor's tools stand on the same path, and saving is a ring of light",
+        "Filters, effects and text styles of Rune's own: Dune, Dusk, Oasis, Beat, Lightning, Halo",
+        "Twenty sound effects of Rune's own, and a screenshot sounds like a saved clip",
+        "Our accounts are one press away, on the About page"
       ]
     },
     {
       "title": "Better",
       "icon": "lightning",
       "lines": [
-        "A saved clip shows itself: its picture at the top right, in a frame of light",
-        "A sound of Rune's own when a clip is saved, soft and quiet",
-        "Your clips go to a folder called Rune"
+        "The bar on top stays wherever you go, and pages come in softly",
+        "Recording every screen shows every screen on the first page, side by side as they stand on your desk",
+        "Settings in three groups, with pages of their own for instant replay and storage",
+        "Clearer words all over Rune",
+        "The page on your phone wears Rune's colours",
+        "The buttons on the last clip of the first page work again: share, edit and show in folder"
+      ]
+    },
+    {
+      "title": "Gone",
+      "icon": "minus",
+      "lines": [
+        "The Gaming page, with vibrance, achievement cards and Steam's achievements"
       ]
     }
   ],
@@ -23,17 +37,31 @@
       "title": "جديد",
       "icon": "sparkle",
       "lines": [
-        "تسجيل كل الشاشات: فعله من صفحة الالتقاط واختر شاشاتك، وكل حفظ يعطيك مقطعا لكل شاشة في مجلد باسمها، وإن كان لكل لعبة مجلد فهو داخله",
-        "والتسجيل الكامل كذلك، ولقطة الشاشة تكون للشاشة التي أنت عليها"
+        "المحرر صار مسرحا: مقطعك يقف في ضوئه، والأدوات والخصائص تظهر حوله حين تريدها فقط",
+        "المشاركة صفحة واحدة: مقطعك في الوسط، والأماكن التي يذهب إليها على مسار الشمس",
+        "أدوات المحرر البسيط على المسار نفسه، والحفظ حلقة من ضوء",
+        "فلاتر ومؤثرات وأشكال نص خاصة برون: كثبان وغروب وواحة ونبض وبرق وهالة",
+        "عشرون مؤثرا صوتيا خاصا برون، ولقطة الشاشة بصوت حفظ المقطع نفسه",
+        "حساباتنا على بعد ضغطة، في صفحة «حول»"
       ]
     },
     {
       "title": "أفضل",
       "icon": "lightning",
       "lines": [
-        "إشعار الحفظ صار صورة المقطع نفسه أعلى يمين الشاشة، بإطار ذهبي",
-        "صوت خاص برون عند حفظ المقطع، هادئ وناعم",
-        "مقاطعك في مجلد اسمه Rune"
+        "الشريط العلوي ثابت أينما ذهبت، والصفحات تدخل بنعومة",
+        "عند تسجيل كل الشاشات تراها كلها في الصفحة الأولى، جنبا إلى جنب كما هي على مكتبك",
+        "الإعدادات في ثلاث مجموعات، وللإعادة الفورية والتخزين صفحتان خاصتان",
+        "كلام أوضح في كل رون",
+        "صفحة الهاتف بألوان رون",
+        "أزرار آخر مقطع في الصفحة الأولى تستجيب من جديد: المشاركة والتعديل والعرض في المجلد"
+      ]
+    },
+    {
+      "title": "أزلناه",
+      "icon": "minus",
+      "lines": [
+        "صفحة الألعاب، ومعها تقوية الألوان وبطاقات الإنجازات وإنجازات Steam"
       ]
     }
   ]

@@ -26,8 +26,11 @@ impl Load {
 }
 
 enum Job { Ask(Request), Save(Box<Settings>), Start, Look }
+/// The live picture, or one of each screen where several are recorded.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Seen { pub picture: Option<Preview>, pub screens: Vec<Shown> }
 #[derive(Default)]
-struct Inbox { preview: Option<Option<Preview>>, status: Option<Option<Box<Status>>>, caps: Option<Box<Caps>>, levels: Option<Vec<(String, f32)>>, load: Option<Option<Load>>, error: Option<String>, save_failed: bool, original: Option<bool> }
+struct Inbox { preview: Option<Seen>, status: Option<Option<Box<Status>>>, caps: Option<Box<Caps>>, levels: Option<Vec<(String, f32)>>, load: Option<Option<Load>>, error: Option<String>, save_failed: bool, original: Option<bool> }
 #[derive(Default)]
 struct Shared {
     inbox: Mutex<Inbox>,
@@ -50,7 +53,7 @@ pub struct EngineLink {
     status: Option<Status>,
     caps: Option<Caps>,
     levels: Vec<(String, f32)>,
-    preview: Option<Preview>,
+    preview: Seen,
     load: Option<Load>,
     error: Option<String>,
     save_failed: bool,
@@ -70,7 +73,7 @@ impl EngineLink {
         let (to, jobs) = channel();
         let s = shared.clone();
         let thread = if demo { None } else { std::thread::Builder::new().name("engine link".into()).stack_size(512 << 10).spawn(move || run(&s, &jobs, &waker)).inspect_err(|e| warn!("engine link: {e}")).ok() };
-        EngineLink { status: None, caps: None, levels: vec![], preview: None, load: None, error: None, save_failed: false, known: demo, original: false, started: demo, typed: -9.0, to: thread.is_some().then_some(to), thread, shared }
+        EngineLink { status: None, caps: None, levels: vec![], preview: Seen::default(), load: None, error: None, save_failed: false, known: demo, original: false, started: demo, typed: -9.0, to: thread.is_some().then_some(to), thread, shared }
     }
     /// For a picture of a page.
     #[cfg(debug_assertions)]
@@ -84,10 +87,10 @@ impl EngineLink {
     pub fn levels(&self) -> &[(String, f32)] { &self.levels }
     pub fn load(&self) -> Option<Load> { self.load }
     /// Where the picture of what is recorded now is, as long as this is said every three seconds at least (or `preview_wanted`).
-    pub fn preview(&self) -> Option<Preview> {
+    pub fn preview(&self) -> &Seen {
         let now = rune_win::now();
         if self.shared.preview.swap(now + PREVIEW_HELD, Relaxed) < now { self.job(Job::Look); }
-        self.preview
+        &self.preview
     }
     /// Says the same between two frames.
     pub fn preview_wanted(&self) -> impl Fn() + use<> { let s = self.shared.clone(); move || s.preview.store(rune_win::now() + PREVIEW_HELD, Relaxed) }
@@ -129,7 +132,7 @@ impl EngineLink {
     }
     pub fn poll(&mut self) {
         let i = std::mem::take(&mut *self.shared.inbox());
-        if let Some(s) = i.status { self.known = true; self.status = s.map(|b| *b); if self.status.is_none() { self.load = None; self.levels.clear(); self.preview = None; } }
+        if let Some(s) = i.status { self.known = true; self.status = s.map(|b| *b); if self.status.is_none() { self.load = None; self.levels.clear(); self.preview = Seen::default(); } }
         if let Some(c) = i.caps { self.caps = Some(*c); }
         if let Some(l) = i.levels { self.levels = l; }
         if let Some(p) = i.preview { self.preview = p; }
@@ -168,7 +171,7 @@ fn run(s: &Shared, jobs: &Receiver<Job>, waker: &Waker) {
     let mut launched = false;
     let mut looked = 0i64;
     let mut turn = 0u32;
-    let (mut picture, mut hangs) = (None, false);
+    let (mut picture, mut hangs) = (Seen::default(), false);
     // The load the window knows; when it was woken for a look and has not drawn since.
     let (mut load, mut woke, mut other) = (None, 0i64, false);
     loop {
@@ -227,10 +230,10 @@ fn run(s: &Shared, jobs: &Receiver<Job>, waker: &Waker) {
             wait_for_it();
             status = match ask(&Request::Status) { Some(Reply::Status(b)) => Some(b), _ => None };
         }
-        if s.preview.load(Relaxed) > now || picture.is_some() {
+        if s.preview.load(Relaxed) > now || picture != Seen::default() {
             // Not wanted any more: not asked for, and it ends by itself.
-            let p = if s.preview.load(Relaxed) > now && status.is_some() { match ask(&Request::Preview) { Some(Reply::Preview { picture }) => picture, _ => None } } else { None };
-            if p != picture { picture = p; s.inbox().preview = Some(p); waker.wake(); }
+            let p = if s.preview.load(Relaxed) > now && status.is_some() { match ask(&Request::Preview) { Some(Reply::Preview { picture, screens }) => Seen { picture, screens }, _ => Seen::default() } } else { Seen::default() };
+            if p != picture { picture = p.clone(); s.inbox().preview = Some(p); waker.wake(); }
         }
         // One that was woken and draws nothing for long hangs. Written down once.
         if see != Sight::Shown || s.frame.load(Relaxed) >= woke { (hangs, woke) = (false, 0); }

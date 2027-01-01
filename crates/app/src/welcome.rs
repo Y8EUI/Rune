@@ -10,6 +10,7 @@ pub fn open() -> Box<dyn Overlay> { Box::<Welcome>::default() }
 struct Welcome { picking: Task<Option<PathBuf>> }
 
 impl Overlay for Welcome {
+    fn barred(&self) -> bool { false }
     fn show(&mut self, ui: &mut Ui, ctx: &mut Ctx) -> bool {
         let mut on = true;
         if let Some(Some(p)) = self.picking.take() && let Some(p) = p.to_str() { ctx.settings.output.folder = p.into(); ctx.saved(); }

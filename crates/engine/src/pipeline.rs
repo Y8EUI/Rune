@@ -30,8 +30,6 @@ pub struct Want {
     pub screen: Screen,
     pub window: Option<isize>,
     pub game: u32,
-    /// Stronger colours for this game's recording, 0 to 1.
-    pub colours: f64,
     pub replay: bool,
     pub clips: PathBuf,
     /// Smart Save listens: a microphone is opened for it even with none recorded.
@@ -123,7 +121,7 @@ impl Pipeline {
         let lost = Arc::new(Mutex::new(Some(hooks.lost)));
         let r = router.clone();
         let (video, started) = Video::start(gpu.clone(), video::Config {
-            screen: want.screen.clone(), window: want.window, elsewhere, cursor: s.capture.capture_cursor, colours: want.colours as f32, camera: s.camera.clone(), encoders: encoders(v, size, hdr), preset: preset(v),
+            screen: want.screen.clone(), window: want.window, elsewhere, cursor: s.capture.capture_cursor, camera: s.camera.clone(), encoders: encoders(v, size, hdr), preset: preset(v),
             // The camera's file has the camera's own size and rate.
             camera_file: camera_file.then(|| EncoderConfig { codec: Codec::H264, fps: (v.fps.min(30), 1), rate: RateMode::Quality { cq: 21, max_kbps: 16_000 }, gop_frames: v.fps.min(30), speed: if v.on_cpu { 2 } else { 0 }, software: v.on_cpu, ..Default::default() }),
         }, Box::new(move |track, which| r.video(track, which == Which::Camera)), Box::new(move |e: Error| {
@@ -230,7 +228,6 @@ impl Pipeline {
         self.sound_config.voice = on;
         if let Some(s) = &self.sound { s.configure(self.sound_config.clone()); }
     }
-    pub fn colours(&mut self, k: f64) { if self.want.colours != k { self.want.colours = k; self.video.send(Cmd::Colours(k as f32)); } }
     pub fn ease(&self, n: u8) { self.video.send(Cmd::Ease(n)); }
     /// What is recorded now, shared on the card; the first ask only starts it.
     pub fn preview(&self) -> Option<rune_core::ipc::Preview> { self.video.send(Cmd::Preview); *self.stats().preview.lock().unwrap_or_else(|e| e.into_inner()) }

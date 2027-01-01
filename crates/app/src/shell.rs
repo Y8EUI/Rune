@@ -15,16 +15,21 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{SIZE_MINIMIZED, WM_SIZE};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum PageId { Status, Library, Capture, Quality, Audio, Gaming, Hotkeys, SmartSave, Accounts, General, About }
+pub enum PageId { Status, Library, Capture, Quality, Replay, Audio, Hotkeys, SmartSave, Storage, Accounts, General, About }
 /// Every page: its id on the command line, its icon, its name's key.
-pub const PAGES: [(PageId, &str, &str, &str); 11] = [
+pub const PAGES: [(PageId, &str, &str, &str); 12] = [
     (PageId::Status, "status", "gauge", "nav.home"), (PageId::Library, "library", "film-strip", "nav.clips"), (PageId::Capture, "capture", "monitor-play", "nav.capture"),
-    (PageId::Quality, "quality", "hd", "nav.quality"), (PageId::Audio, "audio", "speaker-high", "nav.audio"), (PageId::Gaming, "gaming", "game-controller", "nav.looks"),
-    (PageId::Hotkeys, "hotkeys", "keyboard", "nav.hotkeys"), (PageId::SmartSave, "smart-save", "microphone", "nav.voice"), (PageId::Accounts, "accounts", "user-circle", "nav.connections"),
+    (PageId::Quality, "quality", "hd", "nav.quality"), (PageId::Replay, "replay", "clock-counter-clockwise", "capture.replay"), (PageId::Audio, "audio", "speaker-high", "nav.audio"),
+    (PageId::Hotkeys, "hotkeys", "keyboard", "nav.hotkeys"), (PageId::SmartSave, "smart-save", "microphone", "nav.voice"), (PageId::Storage, "storage", "hard-drive", "general.cardStorage"),
+    (PageId::Accounts, "accounts", "user-circle", "nav.connections"),
     (PageId::General, "general", "gear-six", "nav.general"), (PageId::About, "about", "info", "nav.about"),
 ];
-/// The settings, in their list's order.
-const SETTINGS: [PageId; 9] = [PageId::Quality, PageId::Capture, PageId::Audio, PageId::Hotkeys, PageId::SmartSave, PageId::Gaming, PageId::Accounts, PageId::General, PageId::About];
+/// The settings, in their list's order: what is recorded, how it is saved, the program (under its own name).
+const SETTINGS: [(&str, &[PageId]); 3] = [
+    ("hotkeys.cardRecording", &[PageId::Quality, PageId::Capture, PageId::Replay, PageId::Audio]), ("nav.saving", &[PageId::Hotkeys, PageId::SmartSave, PageId::Storage]),
+    ("", &[PageId::General, PageId::Accounts, PageId::About]),
+];
+fn is_setting(p: PageId) -> bool { SETTINGS.iter().any(|g| g.1.contains(&p)) }
 /// How high the bar on top is.
 pub const TOP: f32 = 64.0;
 impl PageId {
@@ -50,6 +55,12 @@ pub trait Overlay {
     fn closing(&mut self, _ui: &mut Ui, _ctx: &mut Ctx) -> bool { true }
     /// The window was minimised: nothing goes on (a player pauses).
     fn hidden(&mut self) {}
+    /// The bar on top stays over it, unless it fills the whole screen.
+    fn barred(&self) -> bool { true }
+    /// Which of the bar's places it is; None: it lies over the page that was there.
+    fn place(&self) -> Option<&'static str> { None }
+    /// One goes elsewhere by the bar: it is dropped after this.
+    fn left(&mut self, _ctx: &mut Ctx) {}
 }
 
 /// What the program was started with, or another start of it handed over.
@@ -182,7 +193,7 @@ pub fn size_words(bytes: u64) -> String {
     if bytes as f64 >= GB { format!("{:.1} {}", bytes as f64 / GB, t("unit.gb")) } else if bytes >= 1 << 20 { format!("{} {}", bytes >> 20, t("unit.mb")) } else { format!("{} {}", bytes.div_ceil(1024), t("unit.kb")) }
 }
 
-pub struct Shell { pub ctx: Ctx, pub entrance: Option<crate::entrance::Entrance>, pages: Vec<Box<dyn Page>>, page: PageId, overlays: Vec<Box<dyn Overlay>>, /** The settings page shown last. */ set: PageId, look: rune_core::settings::Appearance, started: bool }
+pub struct Shell { pub ctx: Ctx, pub entrance: Option<crate::entrance::Entrance>, pages: Vec<Box<dyn Page>>, page: PageId, overlays: Vec<Box<dyn Overlay>>, /** The settings page shown last. */ set: PageId, look: rune_core::settings::Appearance, started: bool, /** What shows, and how many of those there were: each comes in softly. */ scene: (u64, u32), }
 
 impl Shell {
     pub fn new(ui: &mut Ui, ctx: Ctx, args: Args, page: PageId) -> Shell {
@@ -191,7 +202,7 @@ impl Shell {
         // Asked for a clip or a page, the window goes straight there.
         let plain = args.play.is_none() && args.edit.is_none() && args.share.is_empty() && args.page.is_none();
         let entrance = (plain && !ctx.demo() && !ctx.first_run).then(crate::entrance::Entrance::new).flatten();
-        let mut s = Shell { ctx, entrance, pages: PAGES.iter().map(|p| pages::make(p.0)).collect(), page, overlays: vec![], set: if SETTINGS.contains(&page) { page } else { PageId::Quality }, look, started: false };
+        let mut s = Shell { ctx, entrance, pages: PAGES.iter().map(|p| pages::make(p.0)).collect(), page, overlays: vec![], set: if is_setting(page) { page } else { PageId::Quality }, look, started: false, scene: (0, 0) };
         if s.ctx.first_run { s.overlays.push(crate::welcome::open()); }
         // The page is the one it was made with: going there would shut the welcome.
         share::greet(&mut s.ctx);
@@ -212,14 +223,30 @@ impl Shell {
         if self.started { self.pages[self.page as usize].closed(&mut self.ctx); }
         self.started = true;
         self.page = to;
-        if SETTINGS.contains(&to) { self.set = to; }
+        if is_setting(to) { self.set = to; }
         self.pages[to as usize].opened(&mut self.ctx);
+    }
+    /// Everything over the pages goes: the editor keeps its draft, a share goes on by itself.
+    fn leave(&mut self, ui: &mut Ui) {
+        if self.overlays.is_empty() { return; }
+        for mut o in std::mem::take(&mut self.overlays).into_iter().rev() { o.left(&mut self.ctx); }
+        ui.command(Cmd::GiveBack);
+        ui.repaint();
+    }
+    /// A place of the bar was pressed.
+    fn turn(&mut self, ui: &mut Ui, to: PageId) { self.leave(ui); self.go(to); }
+    /// How far what shows now has come in: a quarter of a second after it changed it stands, and nothing is drawn for it any more.
+    fn come(&mut self, ui: &mut Ui, covered: Option<usize>) -> f32 {
+        let what = Id::new((self.page, covered, covered.map(|c| self.overlays[c].place()))).0;
+        if self.scene.0 != what { self.scene = (what, if self.scene.0 == 0 { 0 } else { self.scene.1 + 1 }); }
+        if self.scene.1 == 0 || !rune_win::animations() { return 1.0; }
+        ui.anim_from(Id::new(("scene", self.scene.1)), 0.0, 1.0, 260.0)
     }
     fn answer_asks(&mut self, ui: &mut Ui) {
         while !self.ctx.asks.is_empty() {
             for a in std::mem::take(&mut self.ctx.asks) {
                 match a {
-                    Ask::Go(p) => { self.overlays.retain(|o| !o.covers()); self.go(p); }
+                    Ask::Go(p) => self.turn(ui, p),
                     Ask::Play(f) => {
                         let o = if rune_core::library::kind_of(&f) == Some(rune_core::library::Kind::Picture) { crate::picture::open(f) } else { crate::player::open(f) };
                         self.overlays.push(o);
@@ -247,17 +274,18 @@ impl Shell {
         let full = ui.window().fullscreen;
         ui.row(lay().h(TOP).wide().gap(if narrow { 14.0 } else { 34.0 }).pads(if narrow { 18.0 } else { 28.0 }, 0.0, if full { 12.0 } else { CAPTION }, 0.0).drag_window(), |ui| {
             let r = ui.sensed_row(lay().fit(), Sense::CLICK, |ui, _| { ui.wordmark(if narrow { 26.0 } else { 30.0 }); });
-            if r.clicked { self.go(PageId::Status); }
+            if r.clicked { self.turn(ui, PageId::Status); }
             let set = self.set;
+            let over = self.overlays.iter().rev().find_map(|o| o.place());
             let mut edit = false;
             ui.row(lay().fit().gap(if narrow { 0.0 } else { 6.0 }), |ui| {
                 for (name, to) in [("nav.home", Some(PageId::Status)), ("nav.clips", Some(PageId::Library)), ("nav.editor", None), ("nav.settings", Some(set))] {
-                    let on = to == Some(self.page);
+                    let on = over.map_or(to == Some(self.page), |o| o == name);
                     let r = ui.key(name, |ui| self.tab(ui, &t(name), on, narrow));
-                    if r.clicked { match to { Some(p) => self.go(p), None => edit = true } }
+                    if r.clicked { match to { Some(p) => self.turn(ui, p), None => edit = over != Some("nav.editor") } }
                 }
             });
-            if edit { self.edit_newest(ui); }
+            if edit { self.leave(ui); self.edit_newest(ui); }
             ui.spacer();
             ui.row(lay().fit().gap(4.0), |ui| share::foot(ui, &mut self.ctx, narrow));
         });
@@ -285,26 +313,31 @@ impl Shell {
     }
     /// The settings' own list, beside the page.
     fn settings_list(&mut self, ui: &mut Ui, narrow: bool) {
-        let mut to = None;
-        ui.scroll(lay().w(if narrow { 150.0 } else { 196.0 }).tall().pads(if narrow { 12.0 } else { 22.0 }, 14.0, 0.0, 16.0), |ui| ui.col(lay().wide().gap(2.0), |ui| for id in SETTINGS {
-            let words = id.name();
-            let on = self.page == id;
-            let r = ui.key(id, |ui| ui.sensed_row(lay().h(38.0).wide().radius(12.0).pad_xy(8.0, 0.0).gap(9.0), Sense::CLICK | Sense::FOCUS, |ui, r| {
-                let h = ui.fade(r.id.with("h"), r.hovered);
-                let k = ui.anim(r.id.with("on"), on as u8 as f32, 180.0);
-                let (ink, ring) = (ui.theme.text2.mix(ui.theme.text, h.max(k)), ui.theme.accent);
-                if k > 0.0 { ui.canvas(lay().size(11.0 * k, 11.0), Sense::NONE, |p, _| { let m = p.rect().center(); p.ring(m, 4.0 * k, 2.4 * k, ring); }); }
-                let words = Text::new(&words).size(if narrow { 13.5 } else { 15.0 }).color(ink);
-                ui.text_in(if on { words.semi() } else { words }, lay().grow());
-            }));
-            ui.name(r.id, &words, Role::Choice);
-            if r.clicked { to = Some(id); }
+        let (wide, mut to) = (if narrow { 156.0 } else { 212.0 }, None);
+        ui.scroll(lay().w(wide).tall().pads(if narrow { 12.0 } else { 22.0 }, 14.0, 0.0, 16.0), |ui| ui.col(lay().wide().gap(2.0), |ui| for (n, (head, pages)) in SETTINGS.iter().enumerate() {
+            let head = if head.is_empty() { rune_core::info::NAME.to_string() } else { t(head) };
+            ui.key(("head", n), |ui| ui.text_in(Text::new(head).size(12.0).semi().muted(), lay().pads(8.0, if n == 0 { 4.0 } else { 16.0 }, 8.0, 5.0)));
+            for id in *pages {
+                let words = id.name();
+                let on = self.page == *id;
+                let r = ui.key(id, |ui| ui.sensed_row(lay().h(36.0).wide().radius(12.0).pad_xy(8.0, 0.0).gap(9.0), Sense::CLICK | Sense::FOCUS, |ui, r| {
+                    let h = ui.fade(r.id.with("h"), r.hovered);
+                    let k = ui.anim(r.id.with("on"), on as u8 as f32, 180.0);
+                    let (ink, ring) = (ui.theme.text2.mix(ui.theme.text, h.max(k)), ui.theme.accent);
+                    if k > 0.0 { ui.canvas(lay().size(11.0 * k, 11.0), Sense::NONE, |p, _| { let m = p.rect().center(); p.ring(m, 4.0 * k, 2.4 * k, ring); }); }
+                    // A long name is written smaller, never cut: beside it is the mark, whether it shows or not.
+                    let (size, room) = (if narrow { 13.0 } else { 14.5 }, wide - if narrow { 50.0 } else { 60.0 });
+                    let long = ui.measure(Text::new(&words).size(size).semi()).x;
+                    let words = Text::new(&words).size((size * room / long.max(1.0)).clamp(10.0, size)).color(ink);
+                    ui.text_in(if on { words.semi() } else { words }, lay().grow());
+                }));
+                ui.name(r.id, &words, Role::Choice);
+                if r.clicked { to = Some(*id); }
+            }
         }));
         match to {
-            // The page itself again, from whatever was open in it.
-            Some(p) if p == self.page => if p == PageId::Gaming { self.pages[p as usize].closed(&mut self.ctx); self.pages[p as usize].opened(&mut self.ctx); }
-            Some(p) => self.go(p),
-            None => {}
+            Some(p) if p != self.page => self.go(p),
+            _ => {}
         }
     }
 }
@@ -325,6 +358,8 @@ impl App for Shell {
         let covered = self.overlays.iter().rposition(|o| o.covers());
         if covered.is_none() && !self.overlays.iter().any(|o| !o.covers()) { self.keys(ui); }
         self.ctx.front = self.overlays.is_empty();
+        let come_in = self.come(ui, covered);
+        let bar = covered.is_none_or(|c| self.overlays[c].barred() && !ui.window().fullscreen);
         if covered.is_none() {
             let full = ui.window().fullscreen;
             if full { ui.command(Cmd::Fullscreen(false)); }
@@ -332,12 +367,12 @@ impl App for Shell {
             let come = self.ctx.entering;
             ui.stack(lay().fill().zoom(crate::entrance::page_zoom(come, ui.size())), |ui| {
                 // The first page lies under the bar too: it is a picture.
-                if self.page == PageId::Status { ui.key(self.page, |ui| ui.stack(lay().over(), |ui| self.pages[self.page as usize].show(ui, &mut self.ctx))); }
+                if self.page == PageId::Status { ui.key(self.page, |ui| ui.stack(lay().over().fade(come_in), |ui| self.pages[self.page as usize].show(ui, &mut self.ctx))); }
                 else {
                     ui.row(lay().over().align(Align::Stretch).pads(0.0, TOP, 0.0, 0.0).fade(self.ctx.there(1.65)), |ui| {
-                        let settings = SETTINGS.contains(&self.page);
+                        let settings = is_setting(self.page);
                         if settings { self.settings_list(ui, narrow); }
-                        ui.key(self.page, |ui| ui.col(lay().grow().pads(if settings { 14.0 } else { 28.0 }, 0.0, 16.0, 0.0), |ui| self.pages[self.page as usize].show(ui, &mut self.ctx)));
+                        ui.key(self.page, |ui| ui.col(lay().grow().fade(come_in).shift(0.0, 10.0 * (1.0 - come_in)).pads(if settings { 14.0 } else { 28.0 }, 0.0, 16.0, 0.0), |ui| self.pages[self.page as usize].show(ui, &mut self.ctx)));
                     });
                 }
                 let own = (ui.theme.light && self.pages[self.page as usize].dark()).then(|| std::mem::replace(&mut ui.theme, Theme::own()));
@@ -345,6 +380,13 @@ impl App for Shell {
                 ui.row(lay().float(Align::Stretch, Align::Start).fade(bar).shift(0.0, -12.0 * (1.0 - bar)), |ui| self.top_bar(ui, narrow));
                 ui.row(lay().float(Align::End, Align::Start).fade(bar), |ui| ui.caption_buttons());
                 if let Some(t) = own { ui.theme = t; }
+            });
+        }
+        if covered.is_some() && bar {
+            let (narrow, sky) = (ui.size().x < 900.0, ui.theme.window_fill());
+            ui.stack(lay().over().bg(sky), |ui| {
+                ui.row(lay().float(Align::Stretch, Align::Start), |ui| self.top_bar(ui, narrow));
+                ui.row(lay().float(Align::End, Align::Start), |ui| ui.caption_buttons());
             });
         }
         let mut over = std::mem::take(&mut self.overlays);
@@ -355,8 +397,12 @@ impl App for Shell {
             n += 1;
             self.ctx.front = at == last;
             // One that is covered whole still hears that it is not in front (a player stops).
-            if !shown { return true; }
-            ui.key(("over", at), |ui| o.show(ui, &mut self.ctx))
+            if !shown { o.hidden(); return true; }
+            ui.key(("over", at), |ui| {
+                if !o.covers() || !o.barred() { return o.show(ui, &mut self.ctx); }
+                let top = if bar { TOP } else { 0.0 };
+                ui.col(lay().over().pads(0.0, top, 0.0, 0.0), |ui| ui.col(lay().grow().wide().fade(come_in).shift(0.0, 12.0 * (1.0 - come_in)), |ui| ui.below(top, |ui| o.show(ui, &mut self.ctx))))
+            })
         });
         // A player or the editor is gone, and with it most of what the window held.
         if over.len() < n { ui.command(Cmd::GiveBack); }

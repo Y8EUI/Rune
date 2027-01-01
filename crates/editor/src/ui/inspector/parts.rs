@@ -6,7 +6,7 @@ use rune_uikit::*;
 /// The width of a name before its control.
 const NAME: f32 = 80.0;
 /// The colours offered first everywhere.
-pub const PALETTE: [&str; 7] = ["#FFFFFF", "#F48BA4", "#FFD54A", "#FF5A5A", "#3DDC84", "#4FC3F7", "#111111"];
+pub const PALETTE: [&str; 7] = ["#FFFFFF", "#FFB45C", "#FFD54A", "#FF5A5A", "#3DDC84", "#4FC3F7", "#111111"];
 
 pub fn percent(v: f64) -> String { format!("{}%", (v * 100.).round()) }
 pub fn signed(v: f64) -> String { let n = (v * 100.).round() as i32; if n > 0 { format!("+{n}") } else { n.to_string() } }

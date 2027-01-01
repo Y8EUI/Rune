@@ -2,7 +2,7 @@
 use crate::clips;
 use crate::pages::status::reveal;
 use crate::playback::Playback;
-use crate::shell::{CAPTION, Ctx, Overlay, Task};
+use crate::shell::{Ctx, Overlay, Task};
 use rune_core::library::{Item, Kind};
 use rune_core::packet::{Codec, SECOND, Ticks, TrackKind};
 use rune_core::text::{duration, ltr, t, tf};
@@ -244,8 +244,7 @@ impl Player {
     fn top(&mut self, ui: &mut Ui, ctx: &mut Ctx) -> bool {
         let mut on = true;
         let ink = ui.theme.on_video;
-        let full = ui.window().fullscreen;
-        ui.row(lay().h(52.0).gap(10.0).pads(12.0, 6.0, if full { 12.0 } else { CAPTION }, 0.0).drag_window(), |ui| {
+        ui.row(lay().h(52.0).gap(10.0).pads(12.0, 6.0, 12.0, 0.0).drag_window(), |ui| {
             if ui.icon_button("arrow-left", &t("viewer.back")).clicked { on = false; }
             ui.col(lay().grow().min_w(60.0), |ui| {
                 if let Some(i) = &self.item {
@@ -518,6 +517,7 @@ impl Overlay for Player {
         if !on && full { ui.command(Cmd::Fullscreen(false)); }
         on
     }
+    fn place(&self) -> Option<&'static str> { Some("nav.clips") }
     fn hidden(&mut self) { if let Some(p) = &mut self.play { p.pause(); } }
 }
 

@@ -234,7 +234,8 @@ fn progress(ui: &mut Ui, st: &mut EditorState) {
             ui.stack(lay().size(124., 124.), |ui| { let bg = ui.theme.accent_soft; ui.col(lay().over().radius(62.).bg(bg), |_| {}); ui.row(lay().over().center(), |ui| { ui.icon("check", 42., accent); }); });
             ui.space(6.);
             title(ui, &t("editor.savedTitle"));
-            note(ui, ltr(&f.file_name().unwrap_or_default().to_string_lossy()));
+            // An Arabic word in the name does not turn it round.
+            ui.text_in(Text::new(f.file_name().unwrap_or_default().to_string_lossy()).size(13.).muted().center().ltr().wrap(), lay().me(Align::Center));
             ui.row(lay().gap(8.).pads(0., 14., 0., 0.).justify(Justify::Center), |ui| {
                 if ui.primary(&t("clips.share")).clicked { did = Did::Share(f.clone()); }
                 if ui.button(&t("export.openFolder")).clicked { did = Did::Folder(f.clone()); }

@@ -18,6 +18,8 @@ impl Hand {
         let mut h = Hand { s, p: Page { e, outs: vec![], frames: 0 } };
         h.s.ui.language_changed();
         h.st().set_mode(Mode::Advanced);
+        // Every row of the demo in sight.
+        h.st().memory.timeline = 400.;
         h.s.settle(&mut h.p);
         h
     }
@@ -241,7 +243,7 @@ fn thousands_of_bars_stay_quick() {
 fn the_export_is_told_exactly() {
     let mut h = Hand::demo();
     h.key(b'S' as u16, Mods::CTRL);
-    assert!(h.s.find("Export").is_some());
+    assert!(h.st().export.open() && h.s.find("Save video").is_some());
     let st = h.st();
     st.export.choice.short_side = 720;
     st.export.choice.fps = 30;
@@ -380,4 +382,39 @@ fn an_open_menu_has_the_keys_first() {
     assert_eq!(h.st().chosen.parts, [1], "Esc closed the menu and nothing else");
     h.key(vk::ESCAPE, Mods::NONE);
     assert!(h.st().chosen.parts.is_empty());
+}
+#[test]
+fn the_cards_come_when_they_are_wanted() {
+    let mut h = Hand::demo();
+    (h.st().memory.drawer, h.st().memory.about) = (false, false);
+    h.s.settle(&mut h.p);
+    let alone = h.st().viewer.at;
+    assert!(h.s.find("Search").is_none() && h.s.find("Resolution").is_none());
+    // A tool under the picture opens its card, and again puts it away.
+    let effects = h.s.find("Effects").unwrap().center();
+    h.click(effects);
+    h.s.wait(&mut h.p, 300.);
+    assert!(h.st().memory.drawer && h.s.find("Search").is_some());
+    let at = h.s.find("Close").unwrap().center();
+    h.click(at);
+    assert!(!h.st().memory.drawer);
+    // What is chosen has its properties, for as long as it is.
+    let arrow = h.item(|i| matches!(i.what, What::Shape(_)));
+    h.st().choose(arrow, false);
+    h.s.wait(&mut h.p, 300.);
+    assert!(h.st().viewer.at.center().x < alone.center().x, "the picture makes room");
+    h.key(vk::ESCAPE, Mods::NONE);
+    h.s.wait(&mut h.p, 300.);
+    assert_eq!(h.st().viewer.at.center().x, alone.center().x);
+}
+
+/// What shows only under the pointer must still be there when the press on it ends, on every tab and in both editors.
+#[test]
+fn no_button_goes_away_under_a_press() {
+    let mut h = Hand::demo();
+    for tab in Tab::all(false) {
+        (h.st().memory.tab, h.st().memory.drawer) = (*tab, true);
+        h.s.wait(&mut h.p, 300.);
+        assert_eq!(h.s.lost_presses(&mut h.p), Vec::<String>::new(), "{tab:?}");
+    }
 }

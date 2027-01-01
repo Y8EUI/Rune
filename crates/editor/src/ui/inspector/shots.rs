@@ -44,7 +44,7 @@ const SHOTS: &[(&str, f32, Set, Act)] = &[
     ("track", 900., |st| st.choose_track(2, None), NOTHING),
     ("mixed", 900., |st| st.choose_all(), NOTHING),
     ("facts", 900., |_| {}, NOTHING),
-    ("typing", 900., |st| { st.memory.tab = Tab::Text; st.playhead = 10.; text_edit::add(st, Some(TextStyle::Neon)); }, |s, w| { rest(s, w); s.type_text(w, "لقطة GG رائعة"); rest(s, w); }),
+    ("typing", 900., |st| { st.memory.tab = Tab::Text; st.playhead = 10.; text_edit::add(st, Some(TextStyle::Tube)); }, |s, w| { rest(s, w); s.type_text(w, "لقطة GG رائعة"); rest(s, w); }),
     ("captions", 742., |st| { st.edit(|p| p.without(&p.items.iter().filter(|i| i.text().is_some_and(|x| x.group.is_some())).map(|i| i.id).collect::<Vec<_>>())); captions::open(st); }, NOTHING),
     ("voices", 900., |st| {
         st.memory.tab = Tab::Captions;
@@ -110,17 +110,17 @@ fn tiles_are_pressed_and_dragged_onto_the_edit() {
     { let st = w.0.state(); st.set_mode(Mode::Advanced); st.playhead = 2.4; st.memory.tab = Tab::Effects; }
     s.ui.language_changed();
     s.settle(&mut w);
-    let glow = s.find(&names::effect(EffectKind::Glow)).expect("the effects show");
+    let glow = s.find(&names::effect(EffectKind::Halo)).expect("the effects show");
     let count = w.0.state().p().items.len();
     s.click(&mut w, glow.center());
     let i = w.0.state().one().expect("it is chosen");
     let before = w.0.state().p().items.len();
     assert_eq!((before, i.start), (count + 1, 2.4));
 
-    let fx = s.find(&names::effect(EffectKind::Vhs)).expect("the effects show");
+    let fx = s.find(&names::effect(EffectKind::Tape)).expect("the effects show");
     s.drag(&mut w, fx.center(), vec2(900., 760.));
     let e = w.0.state().one().expect("the effect is chosen");
-    assert!(matches!(&e.what, What::Effect(e) if e.kind == EffectKind::Vhs) && e.start > 5., "{:?}", e.start);
+    assert!(matches!(&e.what, What::Effect(e) if e.kind == EffectKind::Tape) && e.start > 5., "{:?}", e.start);
     // Its strength on its slider's page, and back in one step.
     w.0.state().undo();
     assert_eq!(w.0.state().p().items.len(), before);

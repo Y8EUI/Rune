@@ -74,8 +74,7 @@ impl Amd {
     pub fn read(&mut self, device: &str) -> Option<Level> {
         let (adapter, display) = self.find(device)?;
         let (mut now, mut default, mut least, mut most, mut step) = (0, 0, 0, 0, 0);
-        (unsafe { (self.get)(adapter, display, SATURATION, &mut now, &mut default, &mut least, &mut most, &mut step) } == 0 && most > default).then_some(Level { now, default, most })
+        (unsafe { (self.get)(adapter, display, SATURATION, &mut now, &mut default, &mut least, &mut most, &mut step) } == 0 && most > default).then_some(Level { most })
     }
     pub fn write(&mut self, device: &str, level: i32) -> bool { self.find(device).is_some_and(|(a, d)| unsafe { (self.set)(a, d, SATURATION, level) } == 0) }
-    pub fn forget(&mut self) { self.screens.clear(); }
 }

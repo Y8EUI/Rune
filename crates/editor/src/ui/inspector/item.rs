@@ -183,7 +183,7 @@ pub fn effect(ui: &mut Ui, st: &mut EditorState) {
     let r = Slide::new(&t("editor.strength"), 0., 2., 1.).show(ui, &mut s);
     if r.changed { change(st, "strength", &|e| e.strength = s); }
     // The others stand still or have one speed of their own.
-    if items.iter().all(|i| i.effect().is_some_and(|x| matches!(x.kind, EffectKind::Shake | EffectKind::Glitch))) {
+    if items.iter().all(|i| i.effect().is_some_and(|x| x.kind.has_speed())) {
         let q = parts::speed_slide(ui, &t("editor.speed"), &mut v);
         if q.changed { change(st, "speed", &|e| e.speed = v); }
         if q.settled() { st.settle(); }

@@ -74,8 +74,6 @@ section!(Settings {
     voice: Voice = Voice::default(),
     share: Share = Share::default(),
     camera: Camera = Camera::default(),
-    colours: Colours = Colours::default(),
-    trophies: Trophies = Trophies::default(),
     appearance: Appearance = Appearance::default(),
 });
 section!(Capture {
@@ -188,14 +186,10 @@ section!(General {
     check_updates: bool = true,
 });
 section!(Voice { enabled: bool = false, sensitivity: VoiceSensitivity = VoiceSensitivity::Normal });
-section!(/// Game colours: 50 is the screen's own, 100 the driver's most.
-    Colours { games: Vec<GameColour> = vec![], on_recording: bool = false });
-section!(GameColour { exe: String = String::new(), label: String = String::new(), level: u32 = 75 });
-section!(Trophies { on: bool = false, save_clip: bool = false });
 section!(Appearance {
-    /// "kairos" or "custom" (the colours below).
-    theme: String = "kairos".into(),
-    first: String = "#F48BA4".into(),
+    /// "rune" or "custom" (the colours below).
+    theme: String = "rune".into(),
+    first: String = "#FFB45C".into(),
     second: Option<String> = None,
 });
 section!(Share {
@@ -291,6 +285,7 @@ impl Settings {
             if let Some(serde_json::Value::Bool(b)) = self.capture.more.get("gameFallbackToScreen") { self.general.only_when_gaming = !b; }
             self.capture.mode = CaptureMode::Screen;
         }
+        if !self.appearance.theme.eq_ignore_ascii_case("custom") { (self.appearance.theme, self.appearance.first) = ("rune".into(), Appearance::default().first); }
         self.capture.apps.retain(|a| !a.trim().is_empty());
         self.capture.apps.dedup();
         self.capture.apps.truncate(MAX_APPS);
@@ -329,8 +324,6 @@ impl Settings {
         self.output.max_folder_gb = self.output.max_folder_gb.min(100_000);
         if !is_full(&self.output.folder) { self.output.folder = default_clips().to_string_lossy().into_owned(); }
         if crate::text::find(&self.general.language).is_none() { self.general.language = "en".into(); }
-        self.colours.games.retain(|g| !g.exe.trim().is_empty());
-        for g in &mut self.colours.games { g.level = g.level.clamp(50, 100); }
         self.share.crop_position = finite(self.share.crop_position, 0.0, 1.0, 0.5);
         self.share.preview_volume = finite(self.share.preview_volume, 0.0, 1.0, 1.0);
         // Discord's free limit was 10 MB once.

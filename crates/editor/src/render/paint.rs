@@ -16,9 +16,11 @@ use windows::core::*;
 use windows_numerics::{Matrix3x2, Vector2};
 
 /// The word being said (the accent over a video); white when the text itself has that colour.
-const LIT: [u8; 3] = [0xF4, 0x8B, 0xA4];
+const LIT: [u8; 3] = [0xFF, 0xB4, 0x5C];
+/// Letters on the word lit in a box.
+const INK: [u8; 3] = [0x14, 0x20, 0x2F];
 /// Behind a boxed text.
-const BACKING: D2D1_COLOR_F = D2D1_COLOR_F { r: 0.078, g: 0.063, b: 0.063, a: 0.72 };
+const BACKING: D2D1_COLOR_F = D2D1_COLOR_F { r: 0.055, g: 0.094, b: 0.141, a: 0.76 };
 
 fn rgb(c: [u8; 3], a: f32) -> D2D1_COLOR_F { D2D1_COLOR_F { r: c[0] as f32 / 255., g: c[1] as f32 / 255., b: c[2] as f32 / 255., a } }
 fn color(s: &str) -> [u8; 3] { parse_color(s).unwrap_or([255; 3]) }
@@ -83,7 +85,7 @@ impl Painter {
     /// drawn once at its biggest.
     pub fn drawn(&mut self, item: &Item, frame: (u32, u32), source: f64) -> Result<Option<Arc<Drawn>>> {
         let state = match &item.what {
-            What::Text(t) => State { lit: if t.style == TextStyle::Words { t.lit(item.length(), source - item.start) } else { None }, typed: t.typed(item.start, item.end, source) },
+            What::Text(t) => State { lit: if t.style.follows() { t.lit(item.length(), source - item.start) } else { None }, typed: t.typed(item.start, item.end, source) },
             What::Stroke(_) | What::Shape(_) => State { lit: None, typed: 0 },
             _ => return Ok(None),
         };
@@ -212,6 +214,25 @@ unsafe fn text(d2d: &ID2D1Factory1, dc: &ID2D1RenderTarget, round_ends: &ID2D1St
             let r = D2D_RECT_F { left, top, right: left + bw, bottom: top + bh };
             dc.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: r, radiusX: bh.min(bw) * round, radiusY: bh.min(bw) * round }, &brush(second.map_or(BACKING, |c| rgb(c, 0.9)))?);
         }
+        let own_box = D2D_RECT_F { left, top, right: left + bw, bottom: top + bh };
+        match t.style {
+            // A strip with a bar of light where the line begins.
+            TextStyle::Band => {
+                let r = (bh * 0.06).max(1.);
+                dc.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: own_box, radiusX: r, radiusY: r }, &brush(second.map_or(BACKING, |c| rgb(c, 0.9)))?);
+                let bar = (bh * 0.085).max(2.);
+                let x = if t.rtl() { left + bw - bar } else { left };
+                dc.FillRectangle(&D2D_RECT_F { left: x, top, right: x + bar, bottom: top + bh }, &brush(rgb(if second.is_some() || own == LIT { own } else { LIT }, 1.))?);
+            }
+            // A tag: ringed in the letters' own colour.
+            TextStyle::Tag => {
+                let (r, w) = (bh.min(bw) * 0.5, (size * 0.07).max(1.));
+                dc.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: own_box, radiusX: r, radiusY: r }, &brush(second.map_or(BACKING, |c| rgb(c, 0.9)))?);
+                let inner = D2D_RECT_F { left: left + w * 1.5, top: top + w * 1.5, right: left + bw - w * 1.5, bottom: top + bh - w * 1.5 };
+                dc.DrawRoundedRectangle(&D2D1_ROUNDED_RECT { rect: inner, radiusX: r, radiusY: r }, &brush(rgb(own, 0.95))?, w, None);
+            }
+            _ => {}
+        }
         // Places in the text as DirectWrite counts them.
         let utf16 = |bytes: usize| t.text[..bytes].encode_utf16().count() as u32;
         let all = utf16(t.text.len());
@@ -225,7 +246,7 @@ unsafe fn text(d2d: &ID2D1Factory1, dc: &ID2D1RenderTarget, round_ends: &ID2D1St
             l.Draw(None, &r, origin.x + dx, origin.y + dx)?;
             Ok(r.cast_object::<Shapes>()?.made.take())
         };
-        let word = t.style == TextStyle::Words;
+        let word = t.style.follows();
         let edge = second.filter(|_| !word).unwrap_or(if is_light(own) { [0; 3] } else { [255; 3] });
         let edged = |all: &[ID2D1Geometry], c: D2D1_COLOR_F, width: f32| -> Result<()> {
             let b = brush(c)?;
@@ -242,6 +263,22 @@ unsafe fn text(d2d: &ID2D1Factory1, dc: &ID2D1RenderTarget, round_ends: &ID2D1St
             Ok(())
         };
         match t.style {
+            // Letters that stand out of the picture: their side in the other colour.
+            TextStyle::Lift => {
+                let side = second.unwrap_or(if own == LIT { INK } else { LIT });
+                for n in (1..=6).rev() { filled(&shapes(size * 0.014 * n as f32)?, rgb(side, 1.))?; }
+            }
+            TextStyle::Edge => { edged(&shapes((size * 0.04).max(1.))?, rgb(edge, 0.45), 0.2)?; edged(&shapes(0.)?, rgb(edge, 1.), 0.2)?; }
+            TextStyle::Follow => edged(&shapes(0.)?, rgb(edge, 0.85), 0.12)?,
+            TextStyle::Halo => { let g = shapes(0.)?; for (width, alpha) in [(0.7, 0.07), (0.5, 0.10), (0.32, 0.16), (0.16, 0.26)] { edged(&g, rgb(own, alpha), width)?; } }
+            TextStyle::Tube => {
+                // Only the letters' rim is lit; filled last, so that no seam shows where Arabic letters join.
+                let g = shapes(0.)?;
+                halo(&g, 0.7)?;
+                edged(&g, rgb(own, 1.), 0.13)?;
+                edged(&g, rgb(lighter(own, 0.7), 1.), 0.05)?;
+                return filled(&g, rgb(own.map(|v| (v as f32 * 0.16) as u8 + 8), 1.));
+            }
             TextStyle::Shadow => filled(&shapes((size * 0.07).max(1.))?, rgb(edge, 0.85))?,
             TextStyle::Outline | TextStyle::Words => edged(&shapes(0.)?, rgb(edge, 1.), 0.14)?,
             TextStyle::Glow => halo(&shapes(0.)?, 0.6)?,
@@ -252,11 +289,24 @@ unsafe fn text(d2d: &ID2D1Factory1, dc: &ID2D1RenderTarget, round_ends: &ID2D1St
                 edged(&g, rgb(own, 1.), 0.05)?;
                 return filled(&g, rgb(lighter(own, 0.6), 1.));
             }
-            TextStyle::Plain | TextStyle::Box | TextStyle::Pill => {}
+            TextStyle::Plain | TextStyle::Band | TextStyle::Tag | TextStyle::Box | TextStyle::Pill => {}
         }
         if let Some(word) = state.lit.clone().filter(|r| r.end <= state.typed) {
             let from = utf16(word.start);
+            if t.style == TextStyle::Follow {
+                // The word stands on a box of light.
+                let (mut found, mut n) = ([DWRITE_HIT_TEST_METRICS::default(); 4], 0);
+                if l.HitTestTextRange(from, utf16(word.end) - from, origin.x, origin.y, Some(&mut found), &mut n).is_ok() {
+                    let (c, pad) = (second.unwrap_or(LIT), size * 0.12);
+                    for f in &found[..(n as usize).min(4)] {
+                        let r = D2D_RECT_F { left: f.left - pad, top: f.top + f.height * 0.04, right: f.left + f.width + pad, bottom: f.top + f.height * 0.98 };
+                        dc.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: r, radiusX: size * 0.2, radiusY: size * 0.2 }, &brush(rgb(c, 1.))?);
+                    }
+                    l.SetDrawingEffect(&brush(rgb(if is_light(c) { INK } else { [255; 3] }, 1.))?, DWRITE_TEXT_RANGE { startPosition: from, length: utf16(word.end) - from })?;
+                }
+            } else {
             l.SetDrawingEffect(&brush(rgb(second.unwrap_or(if own == LIT { [255; 3] } else { LIT }), 1.))?, DWRITE_TEXT_RANGE { startPosition: from, length: utf16(word.end) - from })?;
+            }
         }
         dc.DrawTextLayout(origin, l, &brush(rgb(own, 1.))?, D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT);
         Ok(())

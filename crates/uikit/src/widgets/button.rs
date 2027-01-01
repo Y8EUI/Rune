@@ -17,6 +17,8 @@ pub enum Kind {
     /// Only an outline.
     Outline,
     Danger,
+    /// In Discord's own blue.
+    Discord,
 }
 
 /// A button with choices. `ui.button("..")`, `ui.primary("..")` and the like are the short ways.
@@ -58,6 +60,7 @@ impl<'a> Button<'a> {
             Kind::Soft => (t.hover_fill, t.ghost_hover, t.press_fill, t.text),
             Kind::Accent => (t.hover_fill, t.ghost_hover, t.press_fill, t.accent_text),
             Kind::Ghost | Kind::Outline => (Color::CLEAR, t.hover_fill, t.press_fill, t.text),
+            Kind::Discord => (Color::rgb(0x5865F2), Color::rgb(0x4752C4), Color::rgb(0x3C45A5), Color::rgb(0xFFFFFF)),
             Kind::Danger => (t.danger.fade(0.14), t.danger.fade(0.24), t.danger.fade(0.1), t.danger),
         };
         if self.kind == Kind::Ghost { ink = t.text2.mix(t.text, hover); }
@@ -77,7 +80,7 @@ impl<'a> Button<'a> {
             me.name = Some(self.label.into());
             let ic = if self.size > 13.0 { 20.0 } else { (self.size + 5.0).round() };
             if self.busy { ui.spinner(ic, ink); } else if let Some(i) = self.icon { ui.icon(i, ic, ink); }
-            if !bare { ui.text(Text::new(self.label).size(self.size).weight(if self.kind == Kind::Primary { crate::Weight::Semi } else { crate::Weight::Medium }).color(ink)); }
+            if !bare { ui.text(Text::new(self.label).size(self.size).weight(if matches!(self.kind, Kind::Primary | Kind::Discord) { crate::Weight::Semi } else { crate::Weight::Medium }).color(ink)); }
             if let Some(k) = self.keys { ui.key_caps(k, Some(ink)); }
             if let Some(i) = self.end_icon { ui.icon(i, ic - 4.0, ink.fade(0.8)); }
         });
@@ -149,6 +152,7 @@ impl Ui {
     #[track_caller]
     pub fn caption_buttons(&mut self) {
         let id = self.id();
+        if self.above > 0.0 { return; }
         let (max, full) = (self.win.maximized, self.win.fullscreen);
         self.boxed(id, crate::layout::Kind::Row, lay().fit(), Sense::NONE, |ui| {
             for (n, what) in [Caption::Min, Caption::Max, Caption::Close].into_iter().enumerate() {

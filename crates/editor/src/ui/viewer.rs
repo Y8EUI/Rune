@@ -1,6 +1,6 @@
 //! The picture: the player's newest frame, and on it what is chosen with its handles, the crop box and the zoom's area.
 use super::library::{self, Drag};
-use super::state::{EditorState, Mode, Place, Tool, View};
+use super::state::{EditorState, Place, Tool, View};
 use rune_core::edit::{Corner, Frame, FrameKind, Id, Item, Matrix, Part, Point, Project, Prop, Rect as Share, What, cover, lim, resize, turned, zoom};
 use rune_core::text::t;
 use rune_uikit::{Align, Color, Cursor, Dropdown, Id as Name, Painter, Rect, Response, Sense, Text, Texture, Ui, Vec2, lay, rect, vec2};
@@ -85,14 +85,14 @@ impl EditorState {
 /// Fills its box. `bare`: the picture alone, nothing chosen on it (full screen).
 pub fn show(ui: &mut Ui, st: &mut EditorState, bare: bool) {
     let mut v = std::mem::take(&mut st.viewer);
-    let dark = if bare { Color::BLACK } else if st.memory.mode == Mode::Simple { ui.theme.player } else { Color::CLEAR };
+    let dark = if bare { Color::BLACK } else { Color::CLEAR };
     ui.ltr(|ui| ui.stack(lay().fill().clip().bg(dark), |ui| {
         let id = ui.id();
         let sense = Sense::DRAG | Sense::MOVE | Sense::WHEEL | Sense::FILES | Sense::DROP;
         let r = ui.respond(id, sense);
         let area = r.rect.size();
         let shown = st.shown();
-        let margin = if bare || st.memory.mode == Mode::Simple { 0. } else { 6. };
+        let margin = if bare { 0. } else { 8. };
         let fit = rect(0., 0., area.x, area.y).shrink(margin).fit(shown.aspect() as f32, false);
         let picture = |v: &State| if bare || v.zoom <= 1. { fit } else { Rect::around(fit.center() + v.pan, fit.w * v.zoom, fit.h * v.zoom) };
         if area.x > 1. && !bare { looked(ui, &mut v, &r, fit); }
@@ -112,7 +112,8 @@ pub fn show(ui: &mut Ui, st: &mut EditorState, bare: bool) {
         }
         let carried = !bare && (ui.drag_over::<Drag>(&r) || ui.files_over(&r));
         ui.canvas_id(id, lay().over(), sense, |q, r| {
-            let round = if bare || v.zoom > 1. { 0. } else { 8. };
+            let round = if bare || v.zoom > 1. { 0. } else { 12. };
+            if round > 0. { q.shadow(picture, round, 26., 0.45); }
             let whole = Rect::of_size(q.size());
             if let Some(s) = &v.held[0] && let Some((_, x)) = v.opened.iter().find(|o| o.0.as_ptr() == Arc::as_ptr(&s.target)) {
                 q.video(&Texture { texture: x.clone(), slice: 0, serial: s.serial, hdr: false }, None, picture, round);

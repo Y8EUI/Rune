@@ -132,6 +132,7 @@ pub struct Ui {
     pub(crate) pos: Vec2,
     pub(crate) inside: bool,
     pub(crate) hot: Vec<Id>,
+    pub(crate) above: f32,
     pub(crate) press: Option<Press>,
     pub(crate) acts: Acts,
     pub(crate) mods: Mods,
@@ -168,7 +169,7 @@ impl Ui {
             tree: Tree::default(), prev: Tree::default(), seen: HashMap::new(), counts: HashMap::new(), cur: NONE, off: false,
             state: HashMap::new(), anims: HashMap::new(), springs: HashMap::new(), scrolls: HashMap::new(), deps: vec![], rows: vec![],
             now: 0.0, dt: 0.0, frame: 0, moving: false, again: false, wake_in: None, live: None, wish: None, menu_lit: None, floats: (None, None), in_float: 0, scale: 1.0, size: Vec2::ZERO,
-            pos: vec2(-1.0, -1.0), inside: false, hot: vec![], press: None, acts: Acts::default(), mods: Mods::NONE, last_click: (-9.0, Vec2::ZERO, Id(0)),
+            pos: vec2(-1.0, -1.0), inside: false, hot: vec![], above: 0.0, press: None, acts: Acts::default(), mods: Mods::NONE, last_click: (-9.0, Vec2::ZERO, Id(0)),
             focus: None, focus_shown: false, focus_ask: None, show_focus: false, tip: None, tip_since: (Id(0), 0.0), drag: None, files_over: false, files: None, files_out: None,
             toasts: vec![], toast_next: 1, toast_hit: None, caret: None, ime: None, cmds: vec![], win: WinState::default(), waker, d3d: None, device_epoch: 0, settled: false, was_moving: false,
         })
@@ -293,7 +294,7 @@ impl Ui {
         None
     }
     /// The widget under a point and those it lies in.
-    fn hit_chain(&self, p: Vec2) -> Vec<Id> {
+    pub(crate) fn hit_chain(&self, p: Vec2) -> Vec<Id> {
         let Some((_, mut i)) = self.hit(p, |n| n.sense != Sense::NONE || n.caption.is_some()) else { return vec![] };
         let mut v = vec![];
         while i != NONE {
@@ -825,7 +826,10 @@ impl Ui {
     // ---- The window ----
 
     /// The window's inside, in DIPs.
-    pub fn size(&self) -> Vec2 { self.size }
+    /// The room there is: the window, or what is left of it (see `below`).
+    pub fn size(&self) -> Vec2 { vec2(self.size.x, self.size.y - self.above) }
+    /// What `f` writes stands under a bar this high that is the window's own: it has that much less room, and no window buttons.
+    pub fn below<R>(&mut self, h: f32, f: impl FnOnce(&mut Ui) -> R) -> R { let was = std::mem::replace(&mut self.above, h); let r = f(self); self.above = was; r }
     /// Pixels in a DIP.
     pub fn scale(&self) -> f32 { self.scale }
     pub fn window(&self) -> &WinState { &self.win }

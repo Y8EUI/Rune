@@ -1,4 +1,5 @@
-//! The editor's window: the strip on top, the picture, the panes of the look it is in, and what lies over them.
+//! The editor's window, a stage: the clip's own light fills it, the picture stands in the middle, and what works on it floats round it:
+//! the library and the properties at its sides only while they are wanted, the tools under it, the timeline on a card at the bottom.
 use super::state::{EditorState, Job, Mode};
 use super::*;
 use crate::export::About;
@@ -6,7 +7,7 @@ use crate::files;
 use rune_core::edit::{Drafts, Project};
 use rune_core::text::{count, t, tf};
 use rune_media::{Extension, Gpu, missing_extension};
-use rune_uikit::{Align, Button, Cmd, Id, Kind, Lay, Question, Response, Role, Sense, Text, Theme, lay};
+use rune_uikit::{Align, Button, Cmd, Fill, Id, Justify, Kind, Lay, Question, Response, Role, Sense, Side, Text, Theme, lay};
 use std::sync::Arc;
 
 struct Opened { gpu: Option<Arc<Gpu>>, project: Project, about: About, draft: Option<Project> }
@@ -72,11 +73,17 @@ impl View for Editor {
                     full(ui, st, ui.time() - self.moved);
                 } else {
                     let loud = quieted(ui);
-                    ui.col(lay().fill().bg(bg), |ui| {
-                        head(ui, st, &loud);
-                        ui.divider();
-                        if st.ask_draft { draft(ui, st); }
-                        match st.memory.mode { Mode::Simple => simple_body(ui, st, &loud), Mode::Advanced => advanced_body(ui, st, &loud) }
+                    // The clip is there, or the other editor was asked for: it comes in, and does not jump.
+                    let soft = ui.anim_from(Id::new(("editor-in", st.memory.mode as u8)), 0., 1., 240.);
+                    ui.stack(lay().fill().bg(bg), |ui| {
+                        light(ui, st);
+                        ui.col(lay().over().fade(soft), |ui| match st.memory.mode {
+                            Mode::Simple => ui.stack(lay().grow().wide(), |ui| {
+                                ui.col(lay().over(), |ui| simple_body(ui, st, &loud));
+                                ui.col(lay().float(Align::Stretch, Align::Start), |ui| { head(ui, st, &loud); if st.ask_draft { draft(ui, st); } });
+                            }),
+                            Mode::Advanced => { head(ui, st, &loud); if st.ask_draft { draft(ui, st); } advanced_body(ui, st, &loud); }
+                        });
                     });
                     ui.theme = loud;
                 }
@@ -162,58 +169,67 @@ fn leave(st: &mut EditorState) {
 
 // ---------------------------------------------------------------- the strip on top
 
+const HEAD: f32 = 52.;
+/// The clip's name with the editor it is in, at the start; undoing and the like at the end. No strip: they stand on the stage.
 fn head(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
     let wide = ui.size().x;
-    ui.row(lay().h(56.).pads(10., 0., 0., 0.).gap(4.).drag_window(), |ui| {
+    ui.row(lay().h(HEAD).pads(10., 0., 12., 0.).gap(4.).drag_window(), |ui| {
         let back = t("editor.back");
-        let room = wide >= 1180.;
-        if if room { Button::new(&back).icon("arrow-left").kind(Kind::Ghost).show(ui) } else { ui.icon_toggle("arrow-left", &back, 36., false).tip(ui, back.clone()) }.clicked { leave(st); }
-        ui.col(lay().grow().min_w(0.).gap(1.).pads(4., 0., 8., 0.), |ui| {
-            ui.text(Text::new(st.clip.file_stem().unwrap_or_default().to_string_lossy()).size(14.).semi());
-            ui.text(Text::new(rune_core::text::ltr(&facts(st))).size(12.).muted());
+        if ui.icon_toggle("arrow-left", &back, 36., false).tip(ui, back.clone()).clicked { leave(st); }
+        ui.row(lay().grow().min_w(0.).gap(10.).pads(4., 0., 8., 0.), |ui| {
+            // As wide as what floats beside the picture may be.
+            ui.col(lay().fit_w().max_w((wide * 0.12).clamp(96., 260.)).gap(1.), |ui| {
+                ui.text(Text::new(st.clip.file_stem().unwrap_or_default().to_string_lossy()).size(13.5).semi());
+                ui.text(Text::new(rune_core::text::ltr(&facts(st))).size(11.5).muted());
+            });
+            looks(ui, st);
         });
-        looks(ui, st, wide >= 900.);
-        ui.space(6.);
         let small = |ui: &mut Ui, icon: &str, name: &str, keys: &str, on: bool| { let n = t(name); ui.enabled(on, |ui| ui.key(icon, |ui| ui.icon_toggle(icon, &n, 34., false).tip(ui, if keys.is_empty() { n.clone() } else { format!("{n} · {}", rune_core::text::ltr(keys)) }))).clicked };
         // They stand in the order of time, whatever the language.
         if small(ui, "arrow-counter-clockwise", "editor.undo", "Ctrl+Z", st.history.can_undo()) { st.undo(); }
         if small(ui, "arrow-clockwise", "editor.redo", "Ctrl+Y", st.history.can_redo()) { st.redo(); }
-        if room && small(ui, "keyboard", "editor.shortcuts", "?", true) { st.show_keys = true; }
         if small(ui, "arrows-counter-clockwise", "editor.resetTip", "", !st.p().is_unchanged()) { st.ask_reset = true; }
-        ui.space(8.);
-        if themed(ui, loud, |ui| Button::new(&t(if st.is_picture() { "editor.save" } else { "export.button" })).primary().large().icon("export").show(ui)).clicked { export::open(st); }
-        ui.space(10.);
+        if wide >= 1000. && small(ui, "keyboard", "editor.shortcuts", "?", true) { st.show_keys = true; }
+        // Simple has it at the end of the timeline.
+        if st.memory.mode == Mode::Advanced || st.is_picture() {
+            ui.space(8.);
+            if themed(ui, loud, |ui| Button::new(&save_words(st)).primary().icon("export").show(ui)).clicked { export::open(st); }
+        }
         ui.caption_buttons();
     });
 }
+fn save_words(st: &EditorState) -> String { t(if st.is_picture() { "editor.save" } else { "export.button" }) }
 /// An edit from before is there: a strip under the head asks whether to go on with it.
 fn draft(ui: &mut Ui, st: &mut EditorState) {
-    let bg = ui.theme.timeline_card;
-    ui.row(lay().h(46.).pad_xy(16., 0.).gap(10.).center().bg(bg), |ui| {
+    let l = card(ui, lay().h(46.).pads(18., 0., 8., 0.).gap(10.).fit_w());
+    ui.row(lay().wide().justify(Justify::Center).pads(0., 0., 0., 6.), |ui| ui.row(l, |ui| {
         let c = ui.theme.text2;
         ui.icon("clock-counter-clockwise", 17., c);
         ui.text(Text::new(t("editor.draft.ask")).size(13.).medium());
         if Button::new(&t("editor.draft.continue")).primary().small().show(ui).clicked { st.take_draft(); }
         if Button::new(&t("editor.draft.drop")).small().show(ui).clicked { st.refuse_draft(); }
-    });
-    ui.divider();
+    }));
 }
-/// Simple or Advanced: words side by side, the one that shows on a plate.
-fn looks(ui: &mut Ui, st: &mut EditorState, words: bool) {
-    let track = ui.theme.field;
-    ui.row(lay().fit_w().h(38.).pad(3.).gap(2.).radius(12.).bg(track), |ui| for (mode, icon, name) in [(Mode::Simple, "magic-wand", "editor.look.simple"), (Mode::Advanced, "stack", "editor.look.advanced")] {
-        let (name, on) = (t(name), st.memory.mode == mode);
-        let r = ui.key(icon, |ui| ui.sensed_row(lay().fit_w().tall().gap(7.).pad_xy(12., 0.).center().radius(9.), Sense::CLICK | Sense::FOCUS, |ui, r| {
-            let (h, k) = (ui.fade(r.id.with("h"), r.hovered), ui.fade(r.id.with("on"), on));
-            let (plate, ink) = (ui.theme.accent_chosen, ui.theme.text2.mix(ui.theme.text, h.max(k)));
-            ui.under(|p| { let b = p.rect(); p.fill(b, 9., plate.fade(k)); });
-            ui.icon(icon, 17., ink);
-            if words { ui.text(Text::new(name.as_str()).size(13.).medium().color(ink)); }
-        }));
-        ui.name(r.id, &name, Role::Choice);
-        if !words { ui.tip(&r, name); }
-        if r.clicked { st.set_mode(mode); }
+/// Which editor it is; a press offers the other.
+fn looks(ui: &mut Ui, st: &mut EditorState) {
+    let of = |m: Mode| match m { Mode::Simple => ("magic-wand", "editor.look.simple"), Mode::Advanced => ("stack", "editor.look.advanced") };
+    let (icon, name) = of(st.memory.mode);
+    let id = Id::new("editor-which");
+    let mut open = *ui.state::<bool>(id);
+    let r = ui.sensed_row(lay().fit_w().h(32.).pads(11., 0., 9., 0.).gap(6.).radius(16.).center(), Sense::CLICK | Sense::FOCUS, |ui, r| {
+        let h = ui.fade(r.id.with("h"), r.hovered || open);
+        let (bg, line, ink) = (timeline::card(&ui.theme).mix(ui.theme.card_hover, h), ui.theme.stroke, ui.theme.text2.mix(ui.theme.text, h));
+        ui.under(|p| { let b = p.rect(); p.fill(b, 16., bg); p.stroke(b, 16., 1., line); });
+        ui.icon(icon, 15., ink);
+        ui.text(Text::new(t(name)).size(12.5).medium().color(ink));
+        ui.icon("caret-down", 11., ink);
     });
+    ui.name(r.id, &t(name), Role::Button);
+    if r.clicked { open = !open; }
+    let mut to = None;
+    ui.menu(&r, &mut open, Side::Below, |m| for mode in [Mode::Simple, Mode::Advanced] { let (icon, name) = of(mode); if m.item(icon, &t(name)) { to = Some(mode); } });
+    *ui.state::<bool>(id) = open;
+    if let Some(m) = to { st.set_mode(m); }
 }
 /// "1080p · 60 fps · 0:06".
 fn facts(st: &EditorState) -> String {
@@ -226,111 +242,160 @@ fn facts(st: &EditorState) -> String {
 
 // ---------------------------------------------------------------- the two looks
 
-/// A part of the window: its own fill, parted from the others by thin lines only.
-fn pane(ui: &Ui, l: Lay) -> Lay { l.bg(ui.theme.panel).clip() }
-/// The line between two panes, and the handle on it that makes one of them bigger. `across`: they lie one over the other.
-fn split(ui: &mut Ui, across: bool, size: &mut f32, least: f32, most: f32, after: bool) -> Response {
-    let line = ui.theme.stroke;
-    ui.stack(if across { lay().h(9.).wide() } else { lay().w(9.).tall() }, |ui| {
-        ui.canvas(lay().over(), Sense::NONE, |p, _| { let b = p.rect(); let c = b.center(); p.fill(if across { rune_uikit::rect(0., c.y - 0.5, b.w, 1.) } else { rune_uikit::rect(c.x - 0.5, 0., 1., b.h) }, 0., line); });
-        if across { ui.col(lay().over(), |ui| ui.splitter(size, least, most, after)) } else { ui.row(lay().over(), |ui| ui.splitter(size, least, most, after)) }
-    })
+/// The room round the floating cards.
+fn margin(ui: &Ui) -> f32 { if ui.size().y < 640. || ui.size().x < 940. { 6. } else { 12. } }
+/// What floats over the stage: a card of its own.
+fn card(ui: &Ui, l: Lay) -> Lay { l.bg(timeline::card(&ui.theme)).radius(18.).stroke(ui.theme.stroke, 1.).clip() }
+/// A card that comes in from the side it stands at.
+fn from_side(ui: &mut Ui, name: &str, l: Lay, end: bool) -> Lay {
+    let k = ui.anim_from(Id::new(("editor-card", name)), 0., 1., 180.);
+    let way = if end != ui.rtl() { 1. } else { -1. };
+    l.fade(k).shift(way * 14. * (1. - k), 0.)
+}
+/// The clip's own light behind everything: a small picture of the part it stands in, far out of focus and dark. While it plays it stays as it is.
+fn light(ui: &mut Ui, st: &mut EditorState) {
+    let p = st.p();
+    if !st.playing || st.light.is_none() {
+        let i = p.part_playing(st.playhead).unwrap_or(0);
+        if let Some(src) = p.file_of(i).and_then(|(n, _)| p.sources.get(n)) {
+            // The key picture near the part's beginning: read once for a part, and with the timeline's own reader.
+            let at = if src.still { 0. } else { p.parts[i].start.floor() };
+            let id = Id::new((&src.file, at as i64)).0;
+            if st.light.as_ref().is_none_or(|l| l.0 != id) && let Some(i) = st.pictures.frame(&src.file, at, 96, false).and_then(|i| i.soft(9)) { st.light = Some((id, i)); }
+        }
+    }
+    let bg = ui.theme.bg;
+    let seen = st.light.clone();
+    ui.canvas(lay().over(), Sense::NONE, |q, _| if let Some((id, i)) = seen {
+        let r = q.rect();
+        q.kept(Id::new((id, bg.0)).0, r, |q| {
+            q.covered(&i, r, 0., 1.);
+            q.fill(r, 0., Fill::down(bg.fade(0.8), bg.fade(0.58)));
+        });
+    });
 }
 
 fn simple_body(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
-    let size = ui.size();
-    let picture = st.is_picture();
-    let dark = ui.theme.player;
-    ui.row(lay().grow().bg(dark).align(Align::Stretch), |ui| {
-        ui.stack(lay().grow().tall(), |ui| {
-            ui.col(lay().over().pad(12.), |ui| ui.stack(lay().grow(), |ui| { viewer::show(ui, st, false); voice::show(ui, st); }));
-        });
-        let open = simple::has_sheet(st);
-        let wide = if size.x >= 1500. { 420. } else if size.x >= 1100. { 372. } else { 316. };
-        let w = ui.anim(Id::new("editor-sheet"), if open { wide } else { 0. }, 180.);
-        if w > 1. { let (l, bg) = (pane(ui, lay().w(wide).tall()), ui.theme.bg); ui.row(lay().w(w).tall().bg(bg).clip(), |ui| ui.row(l, |ui| { ui.divider(); ui.col(lay().grow().tall(), |ui| if open { simple::sheet(ui, st) }); })); }
-    });
-    simple::row(ui, st);
-    if picture { return; }
-    ui.divider();
-    // As tall as what it holds: the picture has the rest.
-    let want = if size.y < 640. { 150. } else { st.timeline.simple_height() } + 46. + 6.;
-    let tall = ui.anim(Id::new("editor-low"), want, 180.);
-    let l = pane(ui, lay().h(tall));
-    ui.col(l, |ui| {
-        ui.row(lay().h(46.).pads(16., 0., 12., 0.).gap(8.), |ui| {
-            let quiet = ui.theme.text2;
-            let p = st.p();
-            ui.row(lay().weight(1.).gap(8.), |ui| {
-                if size.x < 900. { return; }
-                ui.icon("film-strip", 15., quiet);
-                ui.text(Text::new(count("editor.simple.parts", p.parts.len() as u64)).size(13.).semi());
-                let hint = if !st.chosen.parts.is_empty() && st.tile.is_none() { "editor.simple.pickTool" } else { "editor.simple.tapPart" };
-                if size.x >= 1180. { ui.text_in(Text::new(format!("· {}", t(hint))).size(12.5).muted(), lay().grow()); }
-            });
-            transport::bar(ui, st, size.x / 2. + 10.);
-            ui.row(lay().weight(1.).gap(6.).justify(rune_uikit::Justify::End), |ui| {
-                if p.parts.len() > 1 && st.chosen.parts.len() < p.parts.len() && size.x >= 1240. && Button::new(&t("editor.selectAllParts")).small().show(ui).clicked { st.choose_all_parts(); }
-                transport::zoom(ui, st);
-            });
-        });
-        ui.row(lay().grow().pads(6., 0., 6., 6.), |ui| themed(ui, loud, |ui| timeline::show(ui, st)));
-    });
-}
-
-fn advanced_body(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
-    let size = ui.size();
+    let (size, m) = (ui.size(), margin(ui));
     let clip = !st.is_picture();
-    let full = size.x >= 1600. && size.y >= 900.;
-    let small = size.x < 1180.;
-    // Room for one of them only: what is chosen has its properties there, else the library.
-    let one = size.x < 940.;
-    let props = !one || !(st.chosen.parts.is_empty() && st.chosen.items.is_empty());
-    let own = |v: f32, or: f32, least: f32, most: f32| if v > 0. { v.clamp(least, most.max(least)) } else { or.clamp(least, most.max(least)) };
-    // The picture keeps its room: the panes give way first.
-    let room = size.x - 2. * 9.;
-    let tallest = size.y - 57. - 260.;
-    let mut right = own(st.memory.inspector, if full { 348. } else if small { 268. } else { 304. }, 260., (room - 660.).min(520.));
-    let mut left = own(st.memory.library, if full { 404. } else if small { 280. } else { 340. }, 276., (room - right - 340.).min(560.));
-    let mut low = own(st.memory.timeline, if full { 372. } else if size.y >= 800. { 330. } else { 262. }, 170., tallest);
-    let was = (left, right, low);
-    let middle = room - if props { right } else { 0. } - if !one || !props { left } else { 0. };
-    let mut dragging = false;
-    let mut held = |r: Response, ui: &mut Ui, name: &str, v: &mut f32| { dragging |= r.dragged; if r.double_clicked { *v = 0.; } ui.tip(&r, t(name)); };
-    let dark = ui.theme.player;
-    ui.col(lay().grow(), |ui| {
-        ui.row(lay().grow().align(Align::Stretch), |ui| {
-            if !one || !props {
-                let l = pane(ui, lay().w(left).tall());
-                ui.col(l, |ui| library::show(ui, st));
-                let r = split(ui, false, &mut left, 276., (room - right - 340.).min(560.), false);
-                held(r, ui, "editor.divider.library", &mut left);
-            }
-            if !clip { let l = pane(ui, lay().w(210.).tall()); ui.col(l, |ui| timeline::layers(ui, st)); ui.divider(); }
-            let l = pane(ui, lay().grow().tall());
-            ui.col(l, |ui| {
-                if clip { ui.row(lay().h(46.).pad_xy(10., 0.).gap(10.), |ui| viewer::shape(ui, st)); }
-                ui.stack(lay().grow().bg(dark), |ui| { ui.col(lay().over().pad(6.), |ui| viewer::show(ui, st, false)); voice::show(ui, st); });
-                if clip { ui.row(lay().h(54.).center(), |ui| transport::bar(ui, st, middle)); }
-            });
-            if props {
-                let r = split(ui, false, &mut right, 260., (room - 660.).min(520.), true);
-                held(r, ui, "editor.divider.panel", &mut right);
-                let l = pane(ui, lay().w(right).tall());
-                ui.col(l, |ui| inspector::show(ui, st));
-            }
-        });
-        if clip {
-            let r = split(ui, true, &mut low, 170., tallest, true);
-            held(r, ui, "editor.divider.timeline", &mut low);
-            let l = pane(ui, lay().h(low));
-            ui.col(l, |ui| {
-                transport::tools(ui, st);
-                ui.divider();
-                ui.row(lay().grow(), |ui| themed(ui, loud, |ui| timeline::show(ui, st)));
+    let bow = simple::bow(ui, st);
+    // As tall as what it holds: the picture has the rest.
+    let want = if !clip { 0. } else { (if size.y < 640. { 120. } else { st.timeline.simple_height() } + 40. + 6.).max(128.) };
+    let tall = ui.anim(Id::new("editor-low"), want, 180.);
+    let sheet = simple::has_sheet(st);
+    // The name and the buttons stand beside the picture where it leaves them room, else over it.
+    let picture = (size.y - bow.tall - want - m) * st.p().aspect() as f32;
+    let head = if sheet || (size.x - picture) / 2. < 36. + 14. + 112. + (size.x * 0.12).clamp(96., 260.) { HEAD } else { 6. };
+    let head = ui.anim(Id::new("editor-head"), head, 180.);
+    ui.row(lay().grow().align(Align::Stretch).pads(m, 0., m, 0.).gap(m), |ui| {
+        ui.stack(lay().grow().tall().pads(0., head, 0., 0.), |ui| { viewer::show(ui, st, false); voice::show(ui, st); });
+        if sheet {
+            let wide = if size.x >= 1500. { 420. } else if size.x >= 1100. { 372. } else { 316. };
+            ui.col(lay().w(wide).tall().pads(0., HEAD, 0., 0.), |ui| {
+                let l = card(ui, lay().wide().grow());
+                let l = from_side(ui, "sheet", l, true);
+                ui.col(l, |ui| simple::sheet(ui, st));
             });
         }
     });
+    ui.row(lay().wide().justify(Justify::Center).pads(0., 2., 0., if clip { 4. } else { m }), |ui| themed(ui, loud, |ui| simple::tools(ui, st, &bow)));
+    if !clip { return; }
+    let l = card(ui, lay().h(tall));
+    ui.col(lay().pads(m, 0., m, m), |ui| ui.row(l.align(Align::Stretch), |ui| {
+        let big = if size.x >= 1000. { 64. } else { 52. };
+        ui.col(lay().w(big + 32.).tall().center().gap(8.), |ui| {
+            if themed(ui, loud, |ui| transport::play(ui, st.playing, big)).clicked { st.toggle_play(); }
+            ui.text(Text::new(names::clock(st.playhead, true)).size(12.5).semi().mono().ltr());
+        });
+        ui.col(lay().grow().tall().min_w(0.), |ui| {
+            ui.row(lay().h(38.).pads(6., 0., 6., 0.).gap(8.), |ui| {
+                let p = st.p();
+                ui.row(lay().weight(1.).gap(8.), |ui| if size.x >= 1000. {
+                    ui.text(Text::new(count("editor.simple.parts", p.parts.len() as u64)).size(12.5).semi());
+                    if p.parts.len() > 1 && st.chosen.parts.len() < p.parts.len() && size.x >= 1240. && Button::new(&t("editor.selectAllParts")).small().show(ui).clicked { st.choose_all_parts(); }
+                });
+                transport::side(ui, st, size.x / 2.5);
+                ui.row(lay().weight(1.).gap(6.).justify(Justify::End), |ui| transport::zoom(ui, st));
+            });
+            ui.row(lay().grow().pads(0., 0., 0., 6.), |ui| themed(ui, loud, |ui| timeline::show(ui, st)));
+        });
+        ui.col(lay().w(big + 32.).tall().center().gap(8.), |ui| {
+            let words = save_words(st);
+            if themed(ui, loud, |ui| save_ring(ui, &words, big)).clicked { export::open(st); }
+            ui.text(Text::new(words.as_str()).size(12.).semi().center().lines(2));
+        });
+    }));
+}
+/// Saving is the first page's ring again: a disc of light in a ring.
+fn save_ring(ui: &mut Ui, words: &str, size: f32) -> Response {
+    let r = ui.canvas(lay().size(size, size), Sense::CLICK | Sense::FOCUS, |p, r| {
+        let k = p.anim(r.id.with("h"), r.hovered as u8 as f32, 120.);
+        let (gold, over, ink) = (p.theme().accent, p.theme().accent_hover, p.theme().on_accent);
+        let (c, z) = (p.rect().center(), size / 2.);
+        p.ring(c, z - 1.5, 2., gold);
+        p.circle(c, z - 6. + k - if r.down { 1.5 } else { 0. }, gold.mix(over, k));
+        p.icon("export", rune_uikit::Rect::around(c, size * 0.38, size * 0.38), ink);
+    });
+    ui.name(r.id, words, Role::Button);
+    r
+}
+
+/// Something is chosen, or a tool is held that has choices of its own: its properties show. Those of the whole clip, only when they are asked for.
+fn has_properties(st: &EditorState) -> bool { st.memory.about || !matches!(st.page(), Page::Facts | Page::Clip) }
+
+fn advanced_body(ui: &mut Ui, st: &mut EditorState, loud: &Theme) {
+    let (size, m) = (ui.size(), margin(ui));
+    let clip = !st.is_picture();
+    let full = size.x >= 1600. && size.y >= 900.;
+    let small = size.x < 1180.;
+    let props = has_properties(st);
+    // Room for one of them only: the properties go first.
+    let library = st.memory.drawer && !(props && size.x < 940.);
+    let own = |v: f32, or: f32, least: f32, most: f32| if v > 0. { v.clamp(least, most.max(least)) } else { or.clamp(least, most.max(least)) };
+    let tallest = size.y - 57. - 56. - 230.;
+    let most = (size.x - 340.) / 2.;
+    let mut right = own(st.memory.inspector, if full { 340. } else if small { 268. } else { 304. }, 260., most.min(520.));
+    let mut left = own(st.memory.library, if full { 372. } else if small { 280. } else { 320. }, 276., most.min(560.));
+    let mut low = own(st.memory.timeline, if full { 340. } else if size.y >= 800. { 290. } else { 236. }, 170., tallest);
+    let was = (left, right, low);
+    let mut dragging = false;
+    let mut held = |r: Response, ui: &mut Ui, name: &str, v: &mut f32| { dragging |= r.dragged; if r.double_clicked { *v = 0.; } ui.tip(&r, t(name)); };
+    ui.row(lay().grow().align(Align::Stretch).pads(m, 0., m, 0.), |ui| {
+        if library {
+            let l = card(ui, lay().w(left).tall());
+            let l = from_side(ui, "library", l, false);
+            ui.col(l, |ui| library::show(ui, st));
+            let r = ui.splitter(&mut left, 276., most.min(560.), false);
+            held(r, ui, "editor.divider.library", &mut left);
+        }
+        if !clip { let l = card(ui, lay().w(210.).tall()); ui.col(l, |ui| timeline::layers(ui, st)); ui.space(m); }
+        ui.stack(lay().grow().tall(), |ui| { viewer::show(ui, st, false); voice::show(ui, st); });
+        if props {
+            let r = ui.splitter(&mut right, 260., most.min(520.), true);
+            held(r, ui, "editor.divider.panel", &mut right);
+            let l = card(ui, lay().w(right).tall());
+            let l = from_side(ui, "properties", l, true);
+            ui.col(l, |ui| inspector::show(ui, st));
+        }
+    });
+    // The tools under the picture, what frames it at one side.
+    let beside = size.x >= 1100.;
+    ui.row(lay().h(56.).pads(m + 2., 0., m + 2., 0.).gap(8.), |ui| {
+        if clip { ui.row(if beside { lay().weight(1.).gap(8.) } else { lay().fit_w().gap(8.) }, |ui| viewer::shape(ui, st)); if !beside { ui.spacer(); } } else { ui.spacer(); }
+        library::dock(ui, st);
+        if beside { ui.row(lay().weight(1.), |_| {}); }
+    });
+    if clip {
+        // Its upper edge makes it taller.
+        let r = ui.splitter(&mut low, 170., tallest, true);
+        held(r, ui, "editor.divider.timeline", &mut low);
+        let l = card(ui, lay().h(low));
+        ui.col(lay().pads(m, 0., m, m), |ui| ui.col(l, |ui| {
+            transport::tools(ui, st, size.x - 2. * m);
+            ui.divider();
+            ui.row(lay().grow().pads(0., 0., 0., 10.), |ui| themed(ui, loud, |ui| timeline::show(ui, st)));
+        }));
+    }
     *ui.state::<bool>(Id::new("editor-pane")) = dragging;
     let m = &mut st.memory;
     if left != was.0 { m.library = left; }

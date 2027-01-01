@@ -11,7 +11,7 @@ Whatever is not recording lives in `RuneStudio.exe`, which exists only while its
 ## Programs
 | Program | Crate | What |
 |---|---|---|
-| `RuneRecorder.exe` | `engine` | Tray icon, hotkeys, capture, replay, recording, screenshots, trophies watcher, vibrance, Smart Save. Starts with Windows. |
+| `RuneRecorder.exe` | `engine` | Tray icon, hotkeys, capture, replay, recording, screenshots, Smart Save. Starts with Windows. |
 | `RuneStudio.exe` | `app` | The window: status, library, player, editor, sharing, settings. `--page <id>`, `--edit <file>`, `--share <file>`, and hidden worker modes (`--captions-worker`). Its process ends when closed. |
 
 They share the settings file (`core::settings`) and talk over a pipe, one JSON line each way (`core::ipc`, `win::pipe`).
@@ -20,7 +20,7 @@ They share the settings file (`core::settings`) and talk over a pipe, one JSON l
 - `core` no Windows at all; tested on Linux (`cargo test -p rune-core --target x86_64-unknown-linux-gnu`): settings, texts, ipc,
   `mp4` (mux/demux), `ring`, `names`, `games`, `keys`, `quality`, `library`, `edit` (the editor's model), `share_plan`, `captions` text rules
 - `win` small Windows helpers · `media` Direct3D 11 + Media Foundation: encode, decode, convert, resample
-- `voice` Smart Save's DSP and matching (`measure.rs`: the learned measure and each phrase's own line, from `assets/models/phrase.bin`) · `gaming` vibrance, Steam achievements (read only) and trophies
+- `voice` Smart Save's DSP and matching (`measure.rs`: the learned measure and each phrase's own line, from `assets/models/phrase.bin`) · `gaming` puts back what earlier versions left beside games and on screens
 - `share` preparing files, phone server, Streamable, posting through WebView2 · `captions` the speech engine
 - `uikit` the window toolkit (Direct2D/DirectWrite, immediate mode, right-to-left) · `editor` compositor, export and the editor's UI
 - `app` the pages · `engine` the recorder
