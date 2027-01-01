@@ -341,6 +341,16 @@ fn drafts_come_back_and_damage_is_survived() {
     std::fs::rename(&file, &to).unwrap();
     d.renamed(&file, &to);
     assert_eq!(d.load(&to, 30.).unwrap().sources[0].file, to.to_string_lossy());
+    // All of them, with what was done; the finished file it is in is told until it changes again.
+    let all = d.all();
+    assert_eq!((all.len(), &all[0].clip, &all[0].made), (1, &to, &None));
+    assert_eq!(all[0].did, [(Did::Cut, 1), (Did::Text, 1), (Did::Colours, 1)]);
+    let q = d.load(&to, 30.).unwrap();
+    d.save_made(&to, &q, Some(std::path::Path::new("done.mp4"))).unwrap();
+    assert_eq!(d.all()[0].made.as_deref(), Some(std::path::Path::new("done.mp4")));
+    assert_eq!(d.load(&to, 30.), Some(q.clone()));
+    d.save(&to, &q).unwrap();
+    assert_eq!(d.all()[0].made, None);
     // Every way a file can be cut short or changed: an answer or none, never a panic.
     for n in (0..json.len()).step_by(7) {
         let path = std::fs::read_dir(&d.folder).unwrap().flatten().find(|e| e.path().extension().is_some_and(|x| x == "json")).map(|e| e.path()).unwrap_or(path.clone());

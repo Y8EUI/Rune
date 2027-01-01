@@ -253,7 +253,7 @@ impl Shell {
                         let o = if rune_core::library::kind_of(&f) == Some(rune_core::library::Kind::Picture) { crate::picture::open(f) } else { crate::player::open(f) };
                         self.overlays.push(o);
                     }
-                    Ask::Edit(f) => match crate::editor::open(f, &self.ctx) { Some(o) => self.overlays.push(o), None => ui.toast(Toast::bad(t("error.generic"))) },
+                    Ask::Edit(f) => match crate::editor::open(f, false, &self.ctx) { Some(o) => self.overlays.push(o), None => ui.toast(Toast::bad(t("error.generic"))) },
                     Ask::Share(files) => { let o = share::open(files, &mut self.ctx); self.overlays.push(o); }
                     Ask::Over(o) => self.overlays.push(o),
                 }

@@ -242,7 +242,7 @@ pub struct EditorState {
     clipboard: Vec<Arc<Item>>,
     looked_up: RefCell<(u64, Vec<Id>, Vec<Arc<Item>>)>,
     /// The version whose choice was looked through, and the one that is in a saved file (with its draft's file).
-    tidied: u64, exported: Option<(u64, Option<PathBuf>)>,
+    tidied: u64, exported: Option<(u64, PathBuf)>, /** The draft of a clip that was replaced since. */ over: Option<PathBuf>,
     adding: Vec<(Job<Vec<Result<Loaded, String>>>, Place, f64)>,
     picking: Option<(Job<Vec<PathBuf>>, Pick, Place)>,
     toasts: Vec<Toast>,
@@ -265,7 +265,7 @@ impl EditorState {
             demo: false, show_keys: false, ask_leave: false, ask_reset: false, ask_draft: false, full: false,
             library: Default::default(), inspector: Default::default(), captions: Default::default(), draw: Default::default(), text_edit: Default::default(), export: Default::default(), voice: Default::default(),
             timeline: Default::default(), viewer: Default::default(), light: None,
-            draft: None, clipboard: vec![], looked_up: Default::default(), tidied: 0, exported: None, adding: vec![], picking: None, toasts: vec![], sent: 1, sent_tool: false, waiting: 1, due: 0., saving: None,
+            draft: None, clipboard: vec![], looked_up: Default::default(), tidied: 0, exported: None, over: None, adding: vec![], picking: None, toasts: vec![], sent: 1, sent_tool: false, waiting: 1, due: 0., saving: None,
         }
     }
 
@@ -634,35 +634,62 @@ impl EditorState {
         if self.demo { return; }
         if self.memory != self.kept { self.memory.save(); self.kept = self.memory.clone(); }
         if self.draft.is_some() || !self.history.unsaved() { return; }
+        self.write_draft(now);
+    }
+    /// Waits for the draft that is being written: what comes after it is not overtaken, and the program does not end meanwhile.
+    fn written(&mut self) {
+        let from = std::time::Instant::now();
+        while let Some(j) = &mut self.saving { if j.take().is_some() || j.over() || from.elapsed().as_secs() > 3 { self.saving = None; } else { std::thread::sleep(std::time::Duration::from_millis(2)); } }
+    }
+    fn write_draft(&mut self, now: bool) {
         self.history.mark_saved();
         let (clip, p, nothing, folder) = (self.clip.clone(), self.p(), self.nothing_to_keep(), self.drafts.folder.clone());
+        let made = self.exported.as_ref().filter(|_| self.is_exported()).map(|e| e.1.clone());
         let work = move || {
             let d = Drafts::new(folder);
             // A take that was undone can be redone while the editor is open: only the draft's own file is emptied then.
-            let ok = if nothing && d.takes(&clip).is_none_or(|t| !t.exists()) { d.delete(&clip); Ok(()) } else { d.save(&clip, &p) };
+            let ok = if nothing && d.takes(&clip).is_none_or(|t| !t.exists()) { d.delete(&clip); Ok(()) } else { d.save_made(&clip, &p, made.as_deref()) };
             ok.inspect_err(|e| rune_core::warn!("the draft was not written: {e}")).is_ok()
         };
-        if now { self.saving = None; work(); } else { self.saving = Some(Job::run(&self.waker, work)); }
+        if now { self.written(); work(); } else { self.saving = Some(Job::run(&self.waker, work)); }
     }
-    /// The edit as it is now is in a finished file. Its draft goes when the editor closes: its voice-over is still played from there.
-    pub fn was_exported(&mut self, draft: Option<PathBuf>) { self.saving = None; self.history.mark_saved(); self.exported = Some((self.history.version, draft)); }
+    /// The edit as it is now is in a finished file. It stays among the edits and says so; one whose clip was replaced is in the clip itself
+    /// now, and its draft goes when the editor closes: its voice-over is still played from there.
+    pub fn was_exported(&mut self, draft: Option<PathBuf>, file: &Path) {
+        self.saving = None;
+        self.history.mark_saved();
+        self.over = draft.filter(|d| self.drafts.file(&self.clip).as_ref() != Some(d));
+        self.exported = Some((self.history.version, file.into()));
+        if self.over.is_none() && !self.demo && self.draft.is_none() { self.write_draft(false); }
+    }
     pub fn is_exported(&self) -> bool { self.exported.as_ref().is_some_and(|e| e.0 == self.history.version) }
-    /// The editor closes: everything is written, or its draft goes when a finished file holds it all.
+    /// The editor closes: everything is written.
     pub fn finish(&mut self) {
         super::voice::stop(self);
         super::text_edit::stop(self);
         self.save_draft(true);
-        if !self.demo && self.is_exported() && let Some((_, Some(f))) = self.exported.take() { self.player = None; Drafts::remove(&f); }
+        self.written();
+        if !self.demo && let Some(f) = self.over.take() { self.player = None; Drafts::remove(&f); }
     }
-    /// Goes on with the draft that was found.
-    pub fn take_draft(&mut self) {
-        let Some(mut d) = self.draft.take() else { return };
-        self.ask_draft = false;
+    /// A draft as it is today: the pointer read again, the camera's file where it is now.
+    fn as_today(&self, mut d: Project) -> Project {
         d.pointer = self.opened.pointer.clone();
         if let Some(f) = d.frame.as_mut().filter(|f| f.kind == FrameKind::Camera) {
             match Some(rune_core::library::camera_of(&self.clip)).filter(|c| c.is_file()) { Some(c) => f.camera = Some(c.to_string_lossy().into_owned()), None => d = d.reframed(|p| if let Some(f) = &mut p.frame { f.kind = FrameKind::Fill }) }
         }
+        d
+    }
+    /// Goes on with the draft that was found.
+    pub fn take_draft(&mut self) {
+        let Some(d) = self.draft.take() else { return };
+        self.ask_draft = false;
+        let d = self.as_today(d);
         self.edit(|_| d);
+    }
+    /// Starts from an edit that was chosen: what it did is where undoing ends.
+    pub fn go_on(&mut self, d: Project) {
+        self.history = History::new(self.as_today(d));
+        self.sent = 0;
     }
     pub fn refuse_draft(&mut self) { self.draft = None; self.ask_draft = false; self.drafts.delete(&self.clip); }
 

@@ -79,7 +79,7 @@ fn turn(st: &mut EditorState) {
         *replaced = st.export.choice.replace;
         if *replaced && st.export.choice.name != st.clip.file_stem().unwrap_or_default().to_string_lossy() { *replaced = false; }
         let draft = st.export.draft.take();
-        st.was_exported(draft);
+        st.was_exported(draft, f);
         st.outs.push(Out::Saved(f.clone()));
     }
     // The player let go of the file that was to be replaced.

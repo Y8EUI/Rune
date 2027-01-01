@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 struct Opened { gpu: Option<Arc<Gpu>>, project: Project, about: About, draft: Option<Project> }
 enum Now { Opening(Job<Result<Opened, (String, Option<Extension>)>>), Ready(Box<EditorState>), Failed(Option<Extension>) }
-pub struct Editor { clip: PathBuf, settings: Settings, waker: Waker, now: Now, front: bool, was_full: bool, moved: f64, at: rune_uikit::Vec2 }
+pub struct Editor { clip: PathBuf, settings: Settings, waker: Waker, go_on: bool, now: Now, front: bool, was_full: bool, moved: f64, at: rune_uikit::Vec2 }
 
 impl Editor {
     pub fn open(clip: &Path, host: Host) -> Editor {
@@ -30,12 +30,12 @@ impl Editor {
         Editor::with(clip, host, Now::Opening(job))
     }
     fn with(clip: &Path, host: Host, now: Now) -> Editor {
-        Editor { clip: clip.into(), settings: host.settings, waker: host.waker, now, front: true, was_full: false, moved: 0., at: rune_uikit::Vec2::ZERO }
+        Editor { clip: clip.into(), settings: host.settings, waker: host.waker, go_on: host.go_on, now, front: true, was_full: false, moved: 0., at: rune_uikit::Vec2::ZERO }
     }
     /// One that is open already, on made-up media.
     #[cfg(debug_assertions)]
     pub fn on(st: EditorState) -> Editor {
-        let host = Host { waker: st.waker.clone(), settings: st.settings.clone() };
+        let host = Host { waker: st.waker.clone(), settings: st.settings.clone(), go_on: false };
         Editor::with(&st.clip.clone(), host, Now::Ready(Box::new(st)))
     }
     #[cfg(debug_assertions)]
@@ -48,8 +48,7 @@ impl View for Editor {
             match j.take() {
                 Some(Ok(o)) => {
                     let mut st = EditorState::new(&self.clip, o.project, o.about, self.settings.clone(), self.waker.clone(), o.gpu);
-                    st.ask_draft = o.draft.is_some();
-                    st.draft = o.draft;
+                    match o.draft { Some(d) if self.go_on => st.go_on(d), d => { st.ask_draft = d.is_some(); st.draft = d; } }
                     self.now = Now::Ready(Box::new(st));
                 }
                 Some(Err((e, m))) => { rune_core::warn!("the editor could not open {}: {e}", self.clip.display()); self.now = Now::Failed(m); }

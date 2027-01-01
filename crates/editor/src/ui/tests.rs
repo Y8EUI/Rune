@@ -335,14 +335,15 @@ fn an_edit_is_kept_and_offered_again() {
     rune_media::startup().unwrap();
     rune_media::save_png(&file, &rune_media::Image { width: 320, height: 180, pixels: vec![200; 320 * 180 * 4] }).unwrap();
     rune_core::text::set_language("en");
-    let open = |file: &std::path::Path| {
+    let open_as = |file: &std::path::Path, go_on: bool| {
         let mut s = Stage::new(1320., 742., 1., Theme::own()).unwrap();
         s.ui.language_changed();
-        let e = super::Editor::open(file, Host { waker: s.ui.waker(), settings: Default::default() });
+        let e = super::Editor::open(file, Host { waker: s.ui.waker(), settings: Default::default(), go_on });
         let mut p = Page { e, outs: vec![], frames: 0 };
         for _ in 0..300 { s.frame(&mut p, 16.); if s.find("Crop").is_some() || s.find("Transitions").is_some() { break; } std::thread::sleep(std::time::Duration::from_millis(20)); }
         Hand { s, p }
     };
+    let open = |file: &std::path::Path| open_as(file, false);
     let mut h = open(&file);
     assert!(h.st().is_picture() && !h.st().ask_draft);
     let i = h.st().p().new_image("C:\\fire.png", 160, 160, 0.2, 0.);
@@ -357,7 +358,7 @@ fn an_edit_is_kept_and_offered_again() {
     let yes = h.s.find("Continue").unwrap().center();
     h.click(yes);
     assert_eq!(h.st().p().items.len(), 1);
-    // Saved as a picture of its own: the draft goes with the editor.
+    // Saved as a picture of its own: the edit stays, and says so.
     super::export::open(h.st());
     h.s.settle(&mut h.p);
     let save = h.s.find("Save").unwrap().center();
@@ -368,7 +369,15 @@ fn an_edit_is_kept_and_offered_again() {
     let i = rune_media::load_image(&made).unwrap();
     assert_eq!((i.width, i.height), (320, 180));
     drop(h);
-    assert!(Drafts::standard().load(&file, 0.).is_none());
+    let kept = |file: &std::path::Path| Drafts::standard().all().into_iter().find(|k| k.clip == file);
+    assert_eq!(kept(&file).unwrap().made, Some(made.clone()));
+    // Chosen on the page of edits it goes on at once; looked at and closed, nothing about it is new.
+    let was = kept(&file).unwrap();
+    let mut h = open_as(&file, true);
+    assert!(!h.st().ask_draft && h.st().p().items.len() == 1 && !h.st().history.can_undo());
+    for _ in 0..90 { h.s.frame(&mut h.p, 16.); }
+    drop(h);
+    assert_eq!(kept(&file), Some(was));
     let _ = std::fs::remove_dir_all(folder);
 }
 #[test]

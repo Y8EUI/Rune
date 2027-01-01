@@ -5,7 +5,8 @@ use rune_uikit::Ui;
 use std::path::PathBuf;
 
 struct Editor(Box<dyn View>);
-pub fn open(clip: PathBuf, ctx: &Ctx) -> Option<Box<dyn Overlay>> {
+/// `go_on`: from the edit that is kept, without asking.
+pub fn open(clip: PathBuf, go_on: bool, ctx: &Ctx) -> Option<Box<dyn Overlay>> {
     crate::clips::media();
     // The editor on made-up media in the real window, where nothing decodes video (Wine).
     #[cfg(debug_assertions)]
@@ -14,7 +15,7 @@ pub fn open(clip: PathBuf, ctx: &Ctx) -> Option<Box<dyn Overlay>> {
         let folder = std::env::temp_dir();
         return Some(Box::new(Editor(Box::new(demo::editor(&folder, demo::project(&folder, rune_core::text::rtl()), ctx.waker.clone())))));
     }
-    let host = Host { waker: ctx.waker.clone(), settings: ctx.settings.clone() };
+    let host = Host { waker: ctx.waker.clone(), settings: ctx.settings.clone(), go_on };
     rune_editor::ui::open(&clip, host).map(|v| Box::new(Editor(v)) as _)
 }
 impl Overlay for Editor {

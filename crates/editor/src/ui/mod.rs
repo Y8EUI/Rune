@@ -33,7 +33,7 @@ pub use state::{Brush, Chosen, EditorState, Job, Memory, Mode, Page, Pick, Place
 /// What the editor asks of the program around it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Out { Close, Share(PathBuf), Saved(PathBuf), Play(PathBuf) }
-pub struct Host { pub waker: Waker, pub settings: Settings }
+pub struct Host { pub waker: Waker, pub settings: Settings, /** It goes on from the draft without asking: the edit itself was chosen. */ pub go_on: bool }
 
 /// An open editor. It fills the window.
 pub trait View {
@@ -43,5 +43,5 @@ pub trait View {
     /// Another thing lies over it, or not any more: it stops playing and takes no keys meanwhile.
     fn front(&mut self, _yes: bool) {}
 }
-/// Opens the editor on a clip, going on from its draft; None: the file is not there.
+/// Opens the editor on a clip; None: the file is not there.
 pub fn open(clip: &Path, host: Host) -> Option<Box<dyn View>> { clip.is_file().then(|| Box::new(Editor::open(clip, host)) as _) }

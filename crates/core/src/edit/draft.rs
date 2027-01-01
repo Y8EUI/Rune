@@ -16,15 +16,25 @@ pub(super) mod items {
 }
 
 #[derive(serde::Serialize)]
-struct Written<'a> { v: u32, project: &'a Project }
+struct Written<'a> { v: u32, project: &'a Project, #[serde(skip_serializing_if = "Option::is_none")] made: Option<&'a str> }
 #[derive(serde::Deserialize)]
-struct Read { v: u32, project: Project }
+struct Read { v: u32, project: Project, #[serde(default)] made: Option<String> }
+/// One of the edits that are kept.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Kept {
+    pub clip: PathBuf,
+    /// When it was last changed, in milliseconds since 1970.
+    pub time: i64,
+    pub did: Vec<(Did, u32)>,
+    /// The finished file it was last saved as; None: not since it was changed.
+    pub made: Option<PathBuf>,
+}
 
 pub struct Drafts { pub folder: PathBuf }
 impl Drafts {
     const VERSION: u32 = 1;
     /// How many are kept, the newest.
-    const KEPT: usize = 20;
+    const KEPT: usize = 200;
     pub fn new(folder: impl Into<PathBuf>) -> Drafts { Drafts { folder: folder.into() } }
     /// %LocalAppData%\RuneRecorder\Drafts.
     pub fn standard() -> Drafts { Drafts::new(crate::paths::local().join("Drafts")) }
@@ -43,12 +53,13 @@ impl Drafts {
     pub fn takes(&self, clip: &Path) -> Option<PathBuf> { self.path(clip).map(|p| Self::takes_of(&p)) }
     fn takes_of(draft: &Path) -> PathBuf { draft.parent().unwrap_or(Path::new("")).join("Voice").join(draft.file_stem().unwrap_or_default()) }
 
-    /// Writes the draft, whole or not at all, and lets the oldest go.
-    pub fn save(&self, clip: &Path, p: &Project) -> std::io::Result<()> {
+    pub fn save(&self, clip: &Path, p: &Project) -> std::io::Result<()> { self.save_made(clip, p, None) }
+    /// Writes the draft, whole or not at all, and lets the oldest go. `made`: the finished file that holds all of it.
+    pub fn save_made(&self, clip: &Path, p: &Project, made: Option<&Path>) -> std::io::Result<()> {
         std::fs::create_dir_all(&self.folder)?;
         let path = self.path(clip).ok_or(std::io::ErrorKind::NotFound)?;
         let new = path.with_extension("new");
-        std::fs::write(&new, serde_json::to_vec(&Written { v: Self::VERSION, project: p })?)?;
+        std::fs::write(&new, serde_json::to_vec(&Written { v: Self::VERSION, project: p, made: made.and_then(|m| m.to_str()) })?)?;
         std::fs::rename(&new, &path)?;
         let mut all: Vec<_> = std::fs::read_dir(&self.folder)?.flatten().filter(|e| e.path().extension().is_some_and(|x| x == "json"))
             .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path()))).collect();
@@ -68,6 +79,20 @@ impl Drafts {
         // A clip renamed keeps its draft; the draft follows the name.
         p.sources[0].file = clip.to_string_lossy().into_owned();
         Some(p)
+    }
+    /// Every edit whose clip is there as it was, the newest first.
+    pub fn all(&self) -> Vec<Kept> {
+        let Ok(files) = std::fs::read_dir(&self.folder) else { return vec![] };
+        let mut all: Vec<Kept> = files.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).filter_map(|path| {
+            let time = std::fs::metadata(&path).ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as i64;
+            let d = serde_json::from_slice::<Read>(&std::fs::read(&path).ok()?).ok().filter(|d| d.v == Self::VERSION)?;
+            let p = d.project.checked()?;
+            let clip = PathBuf::from(&p.sources.first()?.file);
+            // Named by what its clip was: another file there by now is another clip.
+            (self.path(&clip)? == path).then(|| Kept { clip, time, did: p.did(), made: d.made.map(PathBuf::from) })
+        }).collect();
+        all.sort_by_key(|k| std::cmp::Reverse(k.time));
+        all
     }
     pub fn delete(&self, clip: &Path) { if let Some(p) = self.path(clip) { Self::remove(&p); } }
     /// The draft's own file as the clip is now: to `remove` it once the clip was replaced and leads to another.
@@ -91,6 +116,6 @@ impl Drafts {
                 else if s.file.eq_ignore_ascii_case(&from) { to.to_string() } else { continue };
             if let What::Sound(s) = &mut Arc::make_mut(item).what { s.file = file; }
         }
-        if serde_json::to_vec(&Written { v: d.v, project: &d.project }).is_ok_and(|t| std::fs::write(&now, t).is_ok()) { let _ = std::fs::remove_file(&was); }
+        if serde_json::to_vec(&Written { v: d.v, project: &d.project, made: d.made.as_deref() }).is_ok_and(|t| std::fs::write(&now, t).is_ok()) { let _ = std::fs::remove_file(&was); }
     }
 }

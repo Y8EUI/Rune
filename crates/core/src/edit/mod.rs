@@ -3,6 +3,7 @@
 //!
 //! Two clocks: *source* seconds (the clip's own time, all its files laid end to end) for what is drawn, so a text stays on
 //! its pictures when parts are cut; *edit* seconds (what the viewer sees) for added sounds and the playhead.
+mod did;
 mod draft;
 pub mod dsp;
 mod effects;
@@ -20,6 +21,7 @@ mod ramp;
 mod timeline;
 mod tracks;
 
+pub use did::*;
 pub use draft::*;
 pub use effects::*;
 pub use export::*;
