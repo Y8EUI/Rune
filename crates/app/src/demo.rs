@@ -73,6 +73,13 @@ fn act(s: &mut Stage, app: &mut Shell, step: &str) {
         },
         "at" => { s.point(app, vec2(a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0))); s.wait(app, 700.0); }
         "tap" => s.tap(app, vec2(a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0))),
+        // Held there and moved that far, not let go.
+        "hold" => {
+            let (x, y, by): (f32, f32, f32) = (a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0), p.next().and_then(|v| v.parse().ok()).unwrap_or(0.0));
+            s.point(app, vec2(x, y));
+            s.press(app);
+            for i in 1..=10 { s.point(app, vec2(x + by * i as f32 / 10.0, y)); }
+        }
         "press" => s.click(app, vec2(a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0))),
         "scroll" => { s.point(app, vec2(500.0, 500.0)); s.wheel(app, a.parse().unwrap_or(-5.0)); }
         // Every button held down a moment: "lost" are those that go away under the finger.

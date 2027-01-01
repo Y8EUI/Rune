@@ -110,10 +110,10 @@ fn pack(p: &Project, bars: Vec<(Id, Bar)>) -> Vec<Bar> {
 
 /// Seconds and places across.
 #[derive(Clone, Copy, Debug)]
-pub struct Scale { pub per_second: f64, pub scroll: f64, pub wide: f32, pub total: f64 }
+pub struct Scale { pub per_second: f64, pub scroll: f64, /** Pixels everything stands further right than its time says: a start that is being cut follows the hand. */ pub slip: f64, pub wide: f32, pub total: f64 }
 impl Scale {
-    pub fn x(&self, t: f64) -> f32 { (PAD as f64 + t * self.per_second - self.scroll) as f32 }
-    pub fn t(&self, x: f32) -> f64 { (x as f64 - PAD as f64 + self.scroll) / self.per_second.max(1e-9) }
+    pub fn x(&self, t: f64) -> f32 { (PAD as f64 + t * self.per_second - self.scroll + self.slip) as f32 }
+    pub fn t(&self, x: f32) -> f64 { (x as f64 - PAD as f64 + self.scroll - self.slip) / self.per_second.max(1e-9) }
     pub fn inside(&self, x: f32) -> f64 { lim(self.t(x), 0., self.total) }
     pub fn content(&self) -> f64 { self.total * self.per_second + 2. * PAD as f64 }
     pub fn most(&self) -> f64 { (self.content() - self.wide as f64).max(0.) }

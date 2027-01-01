@@ -50,6 +50,10 @@ pub struct State {
     pub open: bool,
     rows: Rows,
     grab: Option<Grab>,
+    /// See [`Scale::slip`].
+    slip: f64,
+    /// A cut edge was let go: from this scale and this offset the lanes glide to where they belong, since when, how far.
+    rest: Option<(f64, f64, f64, f64)>,
     guide: Option<f64>,
     boxed: Option<Rect>,
     /// A track's name being typed; true: the field has had the keyboard.
@@ -283,8 +287,14 @@ fn scale(tl: &State, wide: f32) -> Scale {
     let total = tl.rows.total().max(1e-3);
     let fit = (wide as f64 - 2. * PAD as f64).max(1.) / total;
     let per_second = if let Some(Grab::PartEdge { scale, .. }) = &tl.grab { *scale } else { fit * tl.zoom.max(1.) };
-    let mut s = Scale { per_second, scroll: tl.scroll, wide, total };
+    let mut s = Scale { per_second, scroll: tl.scroll, slip: 0., wide, total };
+    // While an edge is held nothing but it moves: what is shorter now does not pull the rest along.
+    if matches!(tl.grab, Some(Grab::PartEdge { .. })) { s.slip = tl.slip; return s; }
     s.scroll = lim(s.scroll, 0., s.most());
+    if let Some((scale, off, _, k)) = tl.rest {
+        s.per_second = scale + (s.per_second - scale) * k;
+        s.slip = (s.scroll - off) * (1. - k);
+    }
     s
 }
 
@@ -295,6 +305,11 @@ fn lanes(ui: &mut Ui, st: &mut EditorState, tl: &mut State) {
     let size = r.rect.size();
     if r.rect != tl.lane && size.x > 0. { if size != tl.lane.size() { ui.repaint(); } tl.lane = r.rect; }
     if size.x > 0. && tl.rows.total() > 0. {
+        if let Some((.., since, k)) = &mut tl.rest {
+            let u = lim((ui.time() - *since) / 0.24, 0., 1.);
+            *k = if rune_win::animations() { 1. - (1. - u).powi(3) } else { 1. };
+            if *k >= 1. || r.pressed { tl.rest = None; } else { ui.repaint(); }
+        }
         asked(st, tl, size.x);
         wheel(ui, st, tl, &r);
         let p = st.p();
@@ -510,6 +525,7 @@ impl Lane<'_> {
                 let s = &self.tl.rows.starts;
                 let edge = if start { s[i] } else { s[i + 1] };
                 self.st.seek(if start { edge } else { edge - 1. / base.fps() });
+                self.tl.slip = 0.;
                 Some(Grab::PartEdge { base, part: i, start, at: time, scale: self.s.per_second })
             }
             Spot::Part(i) | Spot::PartEdge(i, _) => {
@@ -637,15 +653,17 @@ impl Lane<'_> {
             Grab::PartEdge { base, part, start, at: from, .. } => {
                 if r.dragged {
                     let edge = base.part_at_output(*part + !*start as usize);
-                    let mut to = edge + self.s.t(at.x) - *from;
-                    if snaps { let mut marks = base.snap_marks(&[], head); marks.retain(|m| (m - edge).abs() > 1e-9); let s = snap(to, &marks, near); if s != to { self.tl.guide = Some(s); } to = s; }
+                    let mut to = edge + self.s.t(at.x) + self.tl.slip / self.s.per_second - *from;
+                    if snaps { let mut marks = base.snap_marks(&[], head); marks.retain(|m| (m - edge).abs() > 1e-9); let s = snap(to, &marks, near); if s != to { self.tl.guide = Some(if *start { edge } else { s }); } to = s; }
                     let (part, start) = (*part, *start);
                     let p = base.with_part_edge(part, start, to - edge);
                     let shown = p.part_at_output(part + !start as usize);
+                    // Cut at its start, the start goes with the hand and the end stays; longer again, no further than there is room.
+                    if start { let room = PAD as f64 + edge * self.s.per_second - self.s.scroll; self.tl.slip = ((base.output() - p.output()) * self.s.per_second).max((PAD as f64 - room).min(0.)).round(); }
                     self.st.amend("part-edge", |_| p);
                     self.st.seek(if start { shown } else { shown - 1. / base.fps() });
                 }
-                if over { self.st.settle(); }
+                if over { self.st.settle(); self.tl.rest = Some((self.s.per_second, self.s.scroll - self.tl.slip, ui.time(), 0.)); self.tl.slip = 0.; ui.repaint(); }
             }
             Grab::Part { part, to } => {
                 if r.dragged {
@@ -958,7 +976,7 @@ impl Lane<'_> {
         const STEP: f32 = 2.;
         // On the content's own grid: scrolled, the shape is the same one moved on. In pieces, so only new ones are made.
         const PIECE: f32 = 256.;
-        let scroll = self.s.scroll as f32;
+        let scroll = (self.s.scroll - self.s.slip) as f32;
         let (a, b) = ((from.max(0.) + scroll) / PIECE, (to.min(self.size.x) + scroll) / PIECE);
         if a >= b { return; }
         for n in a.floor() as i32..b.ceil() as i32 {

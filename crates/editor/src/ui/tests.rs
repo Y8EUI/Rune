@@ -123,6 +123,29 @@ fn parts_are_trimmed_split_and_cut_out() {
     near(h.st().playhead, 2., 0.05);
 }
 #[test]
+fn a_start_that_is_cut_goes_with_the_hand() {
+    let mut h = Hand::demo();
+    h.st().memory.snap = false;
+    let (r, was) = (h.part(0), h.st().p().parts[0].clone());
+    let (a, y) = (vec2(r.x + 3., r.center().y), r.center().y);
+    h.s.point(&mut h.p, a);
+    h.s.press(&mut h.p);
+    for i in 1..=10 { h.s.point(&mut h.p, vec2(a.x + 10. * i as f32, y)); }
+    let now = h.part(0);
+    near(now.x as f64, r.x as f64 + 100., 1.5);
+    near(now.right() as f64, r.right() as f64, 1.5);
+    // And back, in the same hold.
+    for i in (4..10).rev() { h.s.point(&mut h.p, vec2(a.x + 10. * i as f32, y)); }
+    near(h.part(0).x as f64, r.x as f64 + 40., 1.5);
+    h.s.release(&mut h.p);
+    let k = h.st().p().parts[0].clone();
+    near(k.start, was.start + 40. * was.length() / r.w as f64, 0.1);
+    assert_eq!(k.end, was.end);
+    // Let go, it stands at the start again.
+    for _ in 0..30 { h.s.frame(&mut h.p, 16.); }
+    near(h.part(0).x as f64, r.x as f64, 0.5);
+}
+#[test]
 fn a_box_and_ctrl_choose_many() {
     let mut h = Hand::demo();
     let caps: Vec<Id> = h.st().p().items.iter().filter(|i| i.family() == Family::Captions).map(|i| i.id).collect();
