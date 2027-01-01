@@ -30,8 +30,10 @@ impl Overlay for Editor {
                 Out::Play(f) => ctx.open_player(f),
             }
         }
+        if !on { ctx.edited += 1; }
         on
     }
+    fn left(&mut self, ctx: &mut Ctx) { ctx.edited += 1; }
     fn hidden(&mut self) { self.0.front(false); }
     fn place(&self) -> Option<&'static str> { Some("nav.editor") }
     fn closing(&mut self, ui: &mut Ui, _ctx: &mut Ctx) -> bool { self.0.closing(ui) }

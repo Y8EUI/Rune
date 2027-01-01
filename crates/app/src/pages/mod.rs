@@ -5,6 +5,7 @@ pub mod about;
 pub mod accounts;
 pub mod audio;
 pub mod capture;
+pub mod edits;
 pub mod general;
 pub mod hotkeys;
 pub mod library;
@@ -29,5 +30,6 @@ pub fn make(id: PageId) -> Box<dyn Page> {
         PageId::Storage => storage::page(),
         PageId::General => general::page(),
         PageId::About => about::page(),
+        PageId::Edits => edits::page(),
     }
 }

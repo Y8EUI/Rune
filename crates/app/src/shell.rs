@@ -15,14 +15,15 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{SIZE_MINIMIZED, WM_SIZE};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum PageId { Status, Library, Capture, Quality, Replay, Audio, Hotkeys, SmartSave, Storage, Accounts, General, About }
+pub enum PageId { Status, Library, Capture, Quality, Replay, Audio, Hotkeys, SmartSave, Storage, Accounts, General, About, Edits }
 /// Every page: its id on the command line, its icon, its name's key.
-pub const PAGES: [(PageId, &str, &str, &str); 12] = [
+pub const PAGES: [(PageId, &str, &str, &str); 13] = [
     (PageId::Status, "status", "gauge", "nav.home"), (PageId::Library, "library", "film-strip", "nav.clips"), (PageId::Capture, "capture", "monitor-play", "nav.capture"),
     (PageId::Quality, "quality", "hd", "nav.quality"), (PageId::Replay, "replay", "clock-counter-clockwise", "capture.replay"), (PageId::Audio, "audio", "speaker-high", "nav.audio"),
     (PageId::Hotkeys, "hotkeys", "keyboard", "nav.hotkeys"), (PageId::SmartSave, "smart-save", "microphone", "nav.voice"), (PageId::Storage, "storage", "hard-drive", "general.cardStorage"),
     (PageId::Accounts, "accounts", "user-circle", "nav.connections"),
     (PageId::General, "general", "gear-six", "nav.general"), (PageId::About, "about", "info", "nav.about"),
+    (PageId::Edits, "edits", "scissors", "nav.editor"),
 ];
 /// The settings, in their list's order: what is recorded, how it is saved, the program (under its own name).
 const SETTINGS: [(&str, &[PageId]); 3] = [
@@ -87,7 +88,7 @@ impl Args {
     }
 }
 
-enum Ask { Go(PageId), /** The page under what lies over it. */ Under(PageId), Play(PathBuf), Edit(PathBuf), Share(Vec<PathBuf>), Over(Box<dyn Overlay>) }
+enum Ask { /** The editor, from the edit that is kept. */ GoOn(PathBuf), Go(PageId), /** The page under what lies over it. */ Under(PageId), Play(PathBuf), Edit(PathBuf), Share(Vec<PathBuf>), Over(Box<dyn Overlay>) }
 
 pub struct Ctx {
     /// Changed in place; call `saved()` after a change.
@@ -104,6 +105,10 @@ pub struct Ctx {
     #[cfg(debug_assertions)]
     demo: bool,
     asks: Vec<Ask>,
+    /// Counts the editors that were closed: the page of edits looks again then.
+    pub edited: u64,
+    /// The library is there to choose a clip to edit.
+    pub choosing: bool,
     dirty: bool,
     save_at: Option<f64>,
     first_frame: bool,
@@ -113,7 +118,7 @@ pub struct Ctx {
 }
 impl Ctx {
     pub fn new(settings: Settings, first_run: bool, waker: Waker, demo: bool) -> Ctx {
-        Ctx { engine: EngineLink::new(waker.clone(), demo), clips: Clips::new(waker.clone(), demo), settings, waker, first_run, front: true, #[cfg(debug_assertions)] demo, asks: vec![], dirty: false, save_at: None, first_frame: !demo, entering: None, bag: HashMap::new() }
+        Ctx { engine: EngineLink::new(waker.clone(), demo), clips: Clips::new(waker.clone(), demo), settings, waker, first_run, front: true, #[cfg(debug_assertions)] demo, asks: vec![], edited: 0, choosing: false, dirty: false, save_at: None, first_frame: !demo, entering: None, bag: HashMap::new() }
     }
     /// Made-up data for a picture of the page: no engine, no files, no threads. Never so in a release: the compiler leaves all of it out.
     pub fn demo(&self) -> bool { #[cfg(debug_assertions)] { self.demo } #[cfg(not(debug_assertions))] { false } }
@@ -129,6 +134,7 @@ impl Ctx {
     /// A clip in the player, a screenshot in the picture viewer.
     pub fn open_player(&mut self, path: impl Into<PathBuf>) { self.asks.push(Ask::Play(path.into())); }
     pub fn open_editor(&mut self, path: impl Into<PathBuf>) { self.asks.push(Ask::Edit(path.into())); }
+    pub fn go_on(&mut self, path: impl Into<PathBuf>) { self.asks.push(Ask::GoOn(path.into())); }
     pub fn open_share(&mut self, paths: Vec<PathBuf>) { if !paths.is_empty() { self.asks.push(Ask::Share(paths)); } }
     /// Anything else over the pages.
     pub fn open(&mut self, o: Box<dyn Overlay>) { self.asks.push(Ask::Over(o)); }
@@ -254,6 +260,7 @@ impl Shell {
                         self.overlays.push(o);
                     }
                     Ask::Edit(f) => match crate::editor::open(f, false, &self.ctx) { Some(o) => self.overlays.push(o), None => ui.toast(Toast::bad(t("error.generic"))) },
+                    Ask::GoOn(f) => match crate::editor::open(f, true, &self.ctx) { Some(o) => self.overlays.push(o), None => ui.toast(Toast::bad(t("error.generic"))) },
                     Ask::Share(files) => { let o = share::open(files, &mut self.ctx); self.overlays.push(o); }
                     Ask::Over(o) => self.overlays.push(o),
                 }
@@ -279,16 +286,14 @@ impl Shell {
             if r.clicked { self.turn(ui, PageId::Status); }
             let set = self.set;
             let over = self.overlays.iter().rev().find_map(|o| o.place());
-            let mut edit = false;
             ui.row(lay().fit().gap(if narrow { 0.0 } else { 6.0 }), |ui| {
-                for (name, to) in [("nav.home", Some(PageId::Status)), ("nav.clips", Some(PageId::Library)), ("nav.editor", None), ("nav.settings", Some(set))] {
-                    let on = over.map_or(to == Some(self.page), |o| o == name);
+                for (name, to) in [("nav.home", PageId::Status), ("nav.clips", PageId::Library), ("nav.editor", PageId::Edits), ("nav.settings", set)] {
+                    let on = over.map_or(to == self.page, |o| o == name);
                     let r = ui.key(name, |ui| self.tab(ui, &t(name), on, narrow));
                     ui.mark(r.id, &format!("#{name}"));
-                    if r.clicked { match to { Some(p) => self.turn(ui, p), None => edit = over != Some("nav.editor") } }
+                    if r.clicked { self.turn(ui, to) }
                 }
             });
-            if edit { self.leave(ui); self.edit_newest(ui); }
             ui.spacer();
             ui.row(lay().fit().gap(4.0), |ui| share::foot(ui, &mut self.ctx, narrow));
             if let Some(what) = match over { None => Some(tour::What::Page(self.page)), Some("nav.editor") => Some(tour::What::Editor), _ => None } && tour::button(ui) {
@@ -308,15 +313,6 @@ impl Shell {
         });
         ui.name(r.id, words, Role::Choice);
         r
-    }
-    /// The editor works on a clip: the newest one, or the library to choose from when there is none yet.
-    fn edit_newest(&mut self, ui: &mut Ui) {
-        let folder = self.ctx.settings.clips();
-        self.ctx.clips.watch(&folder);
-        match self.ctx.clips.items().iter().find(|i| i.kind == rune_core::library::Kind::Video && i.local).map(|i| i.path.clone()) {
-            Some(p) => self.ctx.open_editor(p),
-            None => { self.go(PageId::Library); ui.repaint(); }
-        }
     }
     /// The settings' own list, beside the page.
     fn settings_list(&mut self, ui: &mut Ui, narrow: bool) {

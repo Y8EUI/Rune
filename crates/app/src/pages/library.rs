@@ -2,7 +2,7 @@
 //! The newest day's last ones stand on an arc, the sun's path, over the rest.
 use crate::clips::{self, MOMENTS, Trouble};
 use crate::pages::status::reveal;
-use crate::shell::{Ctx, Page, size_words};
+use crate::shell::{Ctx, Page, PageId, size_words};
 use rune_core::library::{self, Item, Kind};
 use rune_core::text::{self, count, ltr, t, tf};
 use rune_uikit::{Kind as Look, *};
@@ -53,7 +53,7 @@ enum Act { Open(PathBuf), Choose(PathBuf), Range(PathBuf), Edit(PathBuf), Share(
 
 impl Page for Here {
     fn opened(&mut self, ctx: &mut Ctx) { ctx.clips.look(); }
-    fn closed(&mut self, _ctx: &mut Ctx) { self.chosen.clear(); self.over = None; }
+    fn closed(&mut self, ctx: &mut Ctx) { self.chosen.clear(); self.over = None; ctx.choosing = false; }
     fn show(&mut self, ui: &mut Ui, ctx: &mut Ctx) {
         let folder = ctx.settings.clips();
         ctx.clips.watch(&folder);
@@ -100,7 +100,7 @@ impl Here {
     /// The page's name, or the newest day's when it stands on the arc under it.
     fn head(&self, ui: &mut Ui, ctx: &Ctx, day: bool, scrolls: bool) {
         ui.row(lay().h(HEAD).gap(14.0).pads(if scrolls { 0.0 } else { SIDE }, 4.0, if scrolls { 0.0 } else { 12.0 }, 0.0), |ui| {
-            ui.text(Text::new(if day { self.days[0].0.clone() } else { t("nav.clips") }).size(28.0).bold());
+            ui.text(Text::new(if ctx.choosing { t("edits.another") } else if day { self.days[0].0.clone() } else { t("nav.clips") }).size(28.0).bold());
             if self.counts[0] == 0 { return; }
             if day { ui.text_in(Text::new(&self.newest).size(14.0).muted(), lay().shift(0.0, 4.0)); }
             ui.spacer();
@@ -382,6 +382,8 @@ impl Here {
 
     fn act(&mut self, ui: &mut Ui, ctx: &mut Ctx, a: Act) {
         match a {
+            // Chosen for the editor: what comes back after it is the page of edits.
+            Act::Open(p) if ctx.choosing => { ctx.under(PageId::Edits); ctx.open_editor(p); }
             Act::Open(p) => ctx.open_player(p),
             Act::Choose(p) => { if !self.chosen.remove(&p) { self.chosen.insert(p.clone()); } self.from = Some(p); }
             Act::Range(p) => {
@@ -514,15 +516,19 @@ fn star(p: &mut Painter, c: Vec2, r: f32, colour: Color) {
     if let Some(shape) = p.polygon(&points, true) { p.path(&shape, Vec2::ZERO, 1.0, colour); p.path_stroke(&shape, Vec2::ZERO, 1.0, 1.2, colour); }
 }
 /// "Today", "Yesterday", "12 March", "3 May 2025".
-fn day_words(day: (i32, u8, u8)) -> String {
-    use windows::Win32::Foundation::SYSTEMTIME;
-    use windows::Win32::Globalization::{ENUM_DATE_FORMATS_FLAGS, GetDateFormatEx};
-    use windows::core::PCWSTR;
+pub fn day_words(day: (i32, u8, u8)) -> String {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
     let today = clips::local(now);
     if day == today.date() { return t("clips.groupToday"); }
     if day == clips::local(now - 86_400_000).date() { return t("clips.groupYesterday"); }
-    let format = rune_win::wide(t(if day.0 == today.year { "date.dayMonth" } else { "date.dayMonthYear" }));
+    day_as(day, &t(if day.0 == today.year { "date.dayMonth" } else { "date.dayMonthYear" }))
+}
+/// The day in the language's own words, as Windows' `format` says ("dddd": its name).
+pub fn day_as(day: (i32, u8, u8), format: &str) -> String {
+    use windows::Win32::Foundation::SYSTEMTIME;
+    use windows::Win32::Globalization::{ENUM_DATE_FORMATS_FLAGS, GetDateFormatEx};
+    use windows::core::PCWSTR;
+    let format = rune_win::wide(format);
     // Plain "ar" would count years by the Hijri calendar.
     let locale = rune_win::wide(text::windows_locale());
     let d = SYSTEMTIME { wYear: day.0.clamp(1601, 9999) as u16, wMonth: day.1 as u16, wDay: day.2 as u16, ..Default::default() };

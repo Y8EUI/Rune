@@ -47,6 +47,7 @@ fn steps(w: What) -> &'static [Step] {
             ("general.cardTheme", "general.cardTheme", "general.themeTip"), ("general.startup", "general.startup", "general.startupTip"), ("status.report", "status.report", "general.reportTip"),
             ("general.reset", "general.reset", "general.resetTip"),
         ],
+        What::Page(Edits) => &[("#edit", "edits.title", "tour.edits"), ("#another", "edits.another", "tour.editor"), ("#goOn", "edits.goOn", "tour.edits")],
         What::Page(About) => &[("general.checkUpdates", "general.checkUpdates", "update.about")],
         What::Editor => &[
             ("#tools", "nav.editor", "tour.tools"), ("#line", "keys.timeline", "tour.line"), ("#mode", "editor.look.simple", "tour.mode"), ("#export", "export.button", "tour.export"),

@@ -72,6 +72,7 @@ fn act(s: &mut Stage, app: &mut Shell, step: &str) {
             None => println!("no {a}"),
         },
         "at" => { s.point(app, vec2(a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0))); s.wait(app, 700.0); }
+        "tap" => s.tap(app, vec2(a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0))),
         "press" => s.click(app, vec2(a.parse().unwrap_or(0.0), b.parse().unwrap_or(0.0))),
         "scroll" => { s.point(app, vec2(500.0, 500.0)); s.wheel(app, a.parse().unwrap_or(-5.0)); }
         // Every button held down a moment: "lost" are those that go away under the finger.
@@ -99,6 +100,19 @@ fn clips() -> Vec<Item> {
             starred: n % 7 == 1, marks: if n % 4 == 1 { vec![9.0, 21.0, 33.0] } else { vec![] }, camera: None, local: n != 11,
         }
     }).collect()
+}
+/// Made-up edits of some of the clips, over a few days.
+pub fn edits(ctx: &Ctx) -> Vec<(Item, rune_core::edit::Kept)> {
+    use rune_core::edit::Did::*;
+    if std::env::var_os("RUNE_EMPTY").is_some() { return vec![]; }
+    let hour = 3_600_000;
+    let all: Vec<Item> = ctx.clips.items().iter().filter(|i| i.kind == Kind::Video).cloned().collect();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
+    let made: [(i64, &[(rune_core::edit::Did, u32)], bool); 7] = [
+        (0, &[(Cut, 2), (Text, 2), (Colours, 1), (Sound, 2)], false), (2, &[(Cut, 2), (Speed, 1)], true), (74, &[(Cut, 1), (Text, 4), (Captions, 1), (Zoom, 3), (Colours, 1), (Sound, 2)], true),
+        (77, &[(Cut, 2), (Effects, 2)], false), (126, &[(Frame, 1), (Cut, 1)], true), (290, &[(Transitions, 3), (Cut, 4)], false), (900, &[(Blur, 1)], true),
+    ];
+    all.into_iter().zip(made).map(|(i, (ago, did, made))| { let clip = i.path.clone(); (i, rune_core::edit::Kept { made: made.then(|| clip.clone()), clip, time: now - ago * hour, did: did.to_vec() }) }).collect()
 }
 /// The picture of a made-up clip.
 pub fn picture(path: &std::path::Path, max: u32) -> Option<Pixels> {

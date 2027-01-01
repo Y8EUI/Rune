@@ -53,6 +53,8 @@ impl Stage {
     pub fn press(&mut self, app: &mut dyn App) { self.ui.on_press(false); self.frame(app, 16.0); }
     pub fn release(&mut self, app: &mut dyn App) { self.ui.on_release(); self.settle(app); }
     pub fn click(&mut self, app: &mut dyn App, p: Vec2) { self.point(app, p); self.press(app); self.release(app); }
+    /// A press that is not waited for: what it starts is still moving.
+    pub fn tap(&mut self, app: &mut dyn App, p: Vec2) { self.point(app, p); self.ui.on_press(false); self.frame(app, 16.0); self.ui.on_release(); self.frame(app, 16.0); }
     pub fn right_click(&mut self, app: &mut dyn App, p: Vec2) { self.point(app, p); self.ui.on_press(true); self.settle(app); }
     pub fn drag(&mut self, app: &mut dyn App, a: Vec2, b: Vec2) {
         self.point(app, a);
