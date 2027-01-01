@@ -23,6 +23,9 @@ use std::time::Duration;
 use std::sync::{Arc, Mutex, mpsc};
 use windows::core::{Error, Result};
 
+/// The self-test's comparison: each session with a device of its own, as it was before they shared one.
+pub static APART: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// What to build.
 #[derive(Clone)]
 pub struct Want {
@@ -100,7 +103,7 @@ impl Pipeline {
         let begun = now();
         let media = Media::new().map_err(failed)?;
         let (card, elsewhere) = capture::card_for(&want.screen.device);
-        let gpu = Gpu::new(card.as_ref()).map_err(failed)?;
+        let gpu = if APART.load(Relaxed) { Gpu::new(card.as_ref()) } else { Gpu::shared(card.as_ref()) }.map_err(failed)?;
         perf::raise_gpu(&gpu);
         let s = &want.settings;
         let v = &s.video.recorded();

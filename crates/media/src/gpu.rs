@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, Weak};
 use windows::Win32::Foundation::{E_FAIL, HMODULE, LUID};
 use windows::Win32::Graphics::Direct3D::*;
 use windows::Win32::Graphics::Direct3D11::*;
@@ -38,6 +38,17 @@ impl Gpu {
             let (device, context) = made;
             Gpu::with(device, context)
         }
+    }
+    /// The card's one device for everything that records at the same time: the driver sets well over a hundred megabytes aside for
+    /// each, and every screen has a session of its own. Gone with the last that uses it; one that was lost is not given out again.
+    pub fn shared(adapter: Option<&IDXGIAdapter1>) -> Result<Arc<Gpu>> {
+        static ONE: Mutex<Weak<Gpu>> = Mutex::new(Weak::new());
+        let card = adapter.and_then(|a| unsafe { a.GetDesc1() }.ok()).map(|d| (d.AdapterLuid.LowPart, d.AdapterLuid.HighPart));
+        let mut one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(g) = one.upgrade() && card == Some((g.luid.LowPart, g.luid.HighPart)) && g.check().is_ok() { return Ok(g); }
+        let g = Gpu::new(adapter)?;
+        *one = Arc::downgrade(&g);
+        Ok(g)
     }
     /// The same over a device that is there already (a window's: what is decoded can be drawn without a copy).
     pub fn of(device: &ID3D11Device) -> Result<Arc<Gpu>> { unsafe { Gpu::with(device.clone(), device.GetImmediateContext()?) } }

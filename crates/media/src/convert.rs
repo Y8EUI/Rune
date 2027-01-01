@@ -563,6 +563,25 @@ mod tests {
         assert_eq!((luma[0], luma[36]), (235, 16));
     }
     #[test]
+    fn two_screens_on_one_device_keep_apart() {
+        rune_win::com(true);
+        crate::startup().unwrap();
+        let g = Gpu::shared(None).unwrap();
+        let all: Vec<_> = (0..2u32).map(|n| { let g = g.clone(); std::thread::spawn(move || {
+            rune_win::com(true);
+            let (w, h) = (64 + n * 64, 32 + n * 32);
+            let src: Vec<u8> = (0..w * h).flat_map(|_| if n == 0 { [200, 90, 30, 255] } else { [20, 60, 240, 255] }).collect();
+            let t = g.texture(w, h, DXGI_FORMAT_B8G8R8A8_UNORM, D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE.0 as u32, 0, Some((&src, w * 4))).unwrap();
+            let (out, view) = target(&g, w, h, DXGI_FORMAT_B8G8R8A8_UNORM);
+            let mut s = Shader::new(&g).unwrap();
+            let (i, size) = s.inputs(&g, &t, 0).unwrap();
+            let all = RECT { left: 0, top: 0, right: w as i32, bottom: h as i32 };
+            for _ in 0..300 { s.draw(&g, &i, size, Colour::Srgb, all, &[view.clone(), None], Colour::Srgb, all, look()).unwrap(); }
+            assert!(read(&g, &out, w, h, DXGI_FORMAT_B8G8R8A8_UNORM, 4).chunks(4).zip(src.chunks(4)).all(|(a, b)| a.iter().zip(b).all(|(a, b)| a.abs_diff(*b) <= 1)));
+        }) }).collect();
+        for t in all { t.join().unwrap(); }
+    }
+    #[test]
     fn turns_mirrors_and_blends() {
         let g = gpu();
         let mut src = vec![0u8; 16 * 16 * 4];

@@ -39,11 +39,11 @@ impl Report {
 }
 
 /// Name, the most seconds it may take beside the recording's own, what it is.
-const STEPS: [(&str, u64, &str); 18] = [
-    // These four only when they are asked for.
+const STEPS: [(&str, u64, &str); 19] = [
+    // These only when they are asked for.
     ("weigh", 900, "what each way to encode costs and what it is worth, on your own clips"),
     ("pressure", 60, "a full card for forty seconds, for the Rune that runs"), ("cost", 260, "what recording costs a game that fills the card"), ("oncpu", 180, "the same settings, recorded on the CPU"),
-    ("system", 60, "this PC"), ("desktop", 180, "the screen and the sound with the chosen settings"), ("ways", 90, "both ways to copy the screen, and the live picture"), ("screens", 90, "every screen at once"), ("window", 90, "one window"), ("sound", 90, "one program's sound"), ("hdr", 150, "HDR"),
+    ("system", 60, "this PC"), ("desktop", 180, "the screen and the sound with the chosen settings"), ("ways", 90, "both ways to copy the screen, and the live picture"), ("screens", 90, "every screen at once"), ("apart", 90, "the same with a device of its own for each screen, as before 1.1.1"), ("window", 90, "one window"), ("sound", 90, "one program's sound"), ("hdr", 150, "HDR"),
     ("rates", 300, "every codec at the screen's size and higher rates"),
     ("colours", 90, "codecs and colours"), ("memory", 90, "what each part takes of the memory"), ("h264", 400, "the H.264 encoder"), ("hevc", 400, "the HEVC encoder"), ("av1", 400, "the AV1 encoder"), ("cpu", 300, "the CPU's encoder"),
 ];
@@ -65,7 +65,7 @@ pub fn run(settings: Settings, args: &[String]) -> i32 {
     let _job = end_together();
     let born = rune_core::log::stamp(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64));
     put(&format!("Rune {} self-test, {born} (UTC), {seconds} s, in {}", rune_core::info::VERSION, folder.display()));
-    let steps: Vec<_> = STEPS.into_iter().filter(|s| only.as_ref().map_or(!matches!(s.0, "cost" | "oncpu" | "pressure" | "weigh"), |o| o.contains(&s.0)) && !(args.iter().any(|a| a == "--no-codecs") && ["colours", "memory", "h264", "hevc", "av1", "cpu"].contains(&s.0))).collect();
+    let steps: Vec<_> = STEPS.into_iter().filter(|s| only.as_ref().map_or(!matches!(s.0, "cost" | "oncpu" | "pressure" | "weigh" | "apart"), |o| o.contains(&s.0)) && !(args.iter().any(|a| a == "--no-codecs") && ["colours", "memory", "h264", "hevc", "av1", "cpu"].contains(&s.0))).collect();
     let mut read = 0;
     let mut times = vec![];
     for (i, (name, most, what)) in steps.iter().enumerate() {
@@ -181,6 +181,7 @@ fn step(mut settings: Settings, args: &[String]) -> i32 {
         "weigh" => weigh(settings, &folder),
         "ways" => ways(&mut r, settings, &folder),
         "screens" => screens(&mut r, settings, &folder),
+        "apart" => { pipeline::APART.store(true, Relaxed); screens(&mut r, settings, &folder) }
         "window" => window(&mut r, settings, &folder),
         "sound" => sound(&mut r, settings, &folder),
         "hdr" => hdr(&mut r, settings, &folder),
@@ -517,6 +518,7 @@ fn screens(r: &mut Report, mut s: Settings, folder: &Path) -> Result<(), String>
     let alone = Cost::new(&x);
     sleep(3.0);
     r.line("-- one screen");
+    r.line(format!("memory: {}", memory()));
     alone.lines(r, &x);
     let mut sides = vec![];
     for (screen, name) in all.into_iter().zip(names).filter(|a| a.0.id != main.id) {
@@ -534,6 +536,7 @@ fn screens(r: &mut Report, mut s: Settings, folder: &Path) -> Result<(), String>
     let (start, cost, before) = (now(), Cost::new(&x), each().map(Session::counts).collect::<Vec<_>>());
     sleep(6.0);
     r.line(format!("-- {} screens", paths.len()));
+    r.line(format!("memory: {}", memory()));
     cost.lines(r, &x);
     for (n, (x, b)) in each().zip(before).enumerate() { x.pictures(r, b, &format!("screen {}", n + 1)); }
     // A clip of the same moment from each.
