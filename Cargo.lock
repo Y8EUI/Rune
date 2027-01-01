@@ -567,7 +567,7 @@ dependencies = [
 
 [[package]]
 name = "rune-app"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "embed-resource",
  "rune-captions",
@@ -585,7 +585,7 @@ dependencies = [
 
 [[package]]
 name = "rune-captions"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "miniz_oxide",
  "rune-core",
@@ -599,7 +599,7 @@ dependencies = [
 
 [[package]]
 name = "rune-core"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "aes",
  "ctr",
@@ -610,7 +610,7 @@ dependencies = [
 
 [[package]]
 name = "rune-editor"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "nnnoiseless",
  "rune-captions",
@@ -627,7 +627,7 @@ dependencies = [
 
 [[package]]
 name = "rune-engine"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "embed-resource",
  "nnnoiseless",
@@ -644,7 +644,7 @@ dependencies = [
 
 [[package]]
 name = "rune-gaming"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "rune-core",
  "rune-win",
@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "rune-key"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "embed-resource",
  "minisign",
@@ -668,7 +668,7 @@ dependencies = [
 
 [[package]]
 name = "rune-media"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "rune-core",
  "rune-win",
@@ -678,7 +678,7 @@ dependencies = [
 
 [[package]]
 name = "rune-share"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "minisign",
  "minisign-verify",
@@ -693,7 +693,7 @@ dependencies = [
 
 [[package]]
 name = "rune-uikit"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "rune-core",
  "rune-win",
@@ -704,14 +704,14 @@ dependencies = [
 
 [[package]]
 name = "rune-voice"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "rune-core",
 ]
 
 [[package]]
 name = "rune-win"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "rune-core",
  "serde_json",

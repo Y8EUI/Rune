@@ -4,31 +4,26 @@
       "title": "New",
       "icon": "sparkle",
       "lines": [
-        "The editor is a stage: your clip stands in its own light, and the tools and properties float in only when you want them",
-        "Sharing is one page: your clip in the middle, the places it can go on the sun's path",
-        "The simple editor's tools stand on the same path, and saving is a ring of light",
-        "Filters, effects and text styles of Rune's own: Dune, Dusk, Oasis, Beat, Lightning, Halo",
-        "Twenty sound effects of Rune's own, and a screenshot sounds like a saved clip",
-        "Our accounts are one press away, on the About page"
+        "Rune explains itself: a light walks from one thing to the next and says what it is. It starts after the first install, and you can skip a page or all of it",
+        "The question mark on top explains any page again, the editor too",
+        "Your edits have a page of their own, by days, the newest first: what you did to each, how much, and whether it is saved as a video"
       ]
     },
     {
       "title": "Better",
       "icon": "lightning",
       "lines": [
-        "The bar on top stays wherever you go, and pages come in softly",
-        "Recording every screen shows every screen on the first page, side by side as they stand on your desk",
-        "Settings in three groups, with pages of their own for instant replay and storage",
-        "Clearer words all over Rune",
-        "The page on your phone wears Rune's colours",
-        "The buttons on the last clip of the first page work again: share, edit and show in folder"
+        "The Editor tab opens nothing by itself: press an edit to see it big and go on with it, or choose another clip",
+        "An edit stays after you save its video, so you can come back and change it",
+        "The recorder is called Rune Recorder in Task Manager, apart from the window",
+        "An update is found however our name is written on GitHub"
       ]
     },
     {
       "title": "Gone",
       "icon": "minus",
       "lines": [
-        "The Gaming page, with vibrance, achievement cards and Steam's achievements"
+        "Random colours"
       ]
     }
   ],
@@ -37,31 +32,26 @@
       "title": "جديد",
       "icon": "sparkle",
       "lines": [
-        "المحرر صار مسرحا: مقطعك يقف في ضوئه، والأدوات والخصائص تظهر حوله حين تريدها فقط",
-        "المشاركة صفحة واحدة: مقطعك في الوسط، والأماكن التي يذهب إليها على مسار الشمس",
-        "أدوات المحرر البسيط على المسار نفسه، والحفظ حلقة من ضوء",
-        "فلاتر ومؤثرات وأشكال نص خاصة برون: كثبان وغروب وواحة ونبض وبرق وهالة",
-        "عشرون مؤثرا صوتيا خاصا برون، ولقطة الشاشة بصوت حفظ المقطع نفسه",
-        "حساباتنا على بعد ضغطة، في صفحة «حول»"
+        "رون يشرح نفسه: ضوء ينتقل من شيء إلى شيء ويخبرك ما هو. يبدأ بعد أول تثبيت، ولك أن تتخطى صفحة أو الشرح كله",
+        "علامة الاستفهام في الأعلى تشرح أي صفحة من جديد، والمحرر معها",
+        "لتعديلاتك صفحة خاصة مرتبة بالأيام، الأحدث أولا: ما فعلته بكل مقطع، وكم تعديلا، وهل حفظ فيديو"
       ]
     },
     {
       "title": "أفضل",
       "icon": "lightning",
       "lines": [
-        "الشريط العلوي ثابت أينما ذهبت، والصفحات تدخل بنعومة",
-        "عند تسجيل كل الشاشات تراها كلها في الصفحة الأولى، جنبا إلى جنب كما هي على مكتبك",
-        "الإعدادات في ثلاث مجموعات، وللإعادة الفورية والتخزين صفحتان خاصتان",
-        "كلام أوضح في كل رون",
-        "صفحة الهاتف بألوان رون",
-        "أزرار آخر مقطع في الصفحة الأولى تستجيب من جديد: المشاركة والتعديل والعرض في المجلد"
+        "المحرر لا يفتح شيئا من نفسه: اضغط تعديلا لتراه كبيرا وتكمله، أو اختر مقطعا آخر",
+        "يبقى التعديل بعد حفظ الفيديو، فتعود إليه وتغيره متى شئت",
+        "المسجل اسمه Rune Recorder في إدارة المهام، فلا يختلط بالنافذة",
+        "يصل التحديث كيفما كتب اسمنا في GitHub"
       ]
     },
     {
       "title": "أزلناه",
       "icon": "minus",
       "lines": [
-        "صفحة الألعاب، ومعها تقوية الألوان وبطاقات الإنجازات وإنجازات Steam"
+        "الألوان العشوائية"
       ]
     }
   ]

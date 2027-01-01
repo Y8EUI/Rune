@@ -1,12 +1,14 @@
-<!-- summary.en: A new editor, clearer settings, and sounds of its own -->
-<!-- summary.ar: محرر جديد، وإعدادات أوضح، وأصوات خاصة به -->
-**Rune 1.1.0**
+<!-- summary.en: Rune explains itself, and your edits have a page of their own -->
+<!-- summary.ar: رون يشرح نفسه، ولتعديلاتك صفحة خاصة -->
+**Rune 1.1.1**
 
 Records your games, saves the moment that just passed, and edits it, while taking as little of the PC as it can.
 
 **Download `Rune-Setup.exe` below and run it.** It needs no administrator. An earlier version keeps its settings, phrases and clips. Windows may show a blue notice because the file is not signed: *More info*, then *Run anyway*.
 
-- **New in 1.1.0, the editor is a stage:** your clip stands in its own light, and the library, the properties and the tools float round it only while you want them
+- **New in 1.1.1, Rune explains itself:** after the first install a light walks from one thing to the next and says what it is. Skip a page or all of it, and press the question mark on top to see it again anywhere
+- **Your edits, by days:** the Editor tab opens nothing by itself. It lists what you edited, what you did to it and whether it is saved, and you go on with the one you choose. An edit stays after its video is saved
+- **The editor is a stage:** your clip stands in its own light, and the library, the properties and the tools float round it only while you want them
 - **Sharing on the sun's path:** your clip in the middle, the places it can go round it. The simple editor's tools stand on the same path
 - **Filters, effects and text styles of its own**, and the bar on top stays wherever you go
 - **Settings in three groups**, with pages of their own for instant replay and storage, and clearer words all over
@@ -29,11 +31,13 @@ Needs Windows 10 (2004) or later, 64-bit.
 
 <div dir="rtl">
 
-**‏Rune 1.1.0**: يسجل ألعابك، ويحفظ اللحظة التي فاتت، ويعدلها، بأقل ما يمكن من جهازك.
+**‏Rune 1.1.1**: يسجل ألعابك، ويحفظ اللحظة التي فاتت، ويعدلها، بأقل ما يمكن من جهازك.
 
 حمل `Rune-Setup.exe` من الأسفل وشغله. لا يحتاج صلاحيات المسؤول، وتبقى إعدادات النسخة السابقة وعباراتها ومقاطعها. قد يعرض ويندوز نافذة زرقاء لأن الملف غير موقع: اضغط «مزيد من المعلومات» ثم «تشغيل على أي حال».
 
-- **الجديد في 1.1.0، المحرر صار مسرحا:** مقطعك يقف في ضوئه، والمكتبة والخصائص والأدوات تظهر حوله حين تريدها فقط
+- **الجديد في 1.1.1، رون يشرح نفسه:** بعد أول تثبيت ينتقل ضوء من شيء إلى شيء ويخبرك ما هو. تخط صفحة أو الشرح كله، واضغط علامة الاستفهام في الأعلى لتراه من جديد في أي مكان
+- **تعديلاتك بالأيام:** المحرر لا يفتح شيئا من نفسه، بل يعرض ما عدلته وما فعلته به وهل حفظ أم لا، وتكمل ما تختاره منها. ويبقى التعديل بعد حفظ الفيديو
+- **المحرر صار مسرحا:** مقطعك يقف في ضوئه، والمكتبة والخصائص والأدوات تظهر حوله حين تريدها فقط
 - **المشاركة على مسار الشمس:** مقطعك في الوسط والأماكن التي يذهب إليها حوله، وأدوات المحرر البسيط على المسار نفسه
 - **فلاتر ومؤثرات وأشكال نص خاصة برون**، والشريط العلوي ثابت أينما ذهبت
 - **الإعدادات في ثلاث مجموعات**، وللإعادة الفورية والتخزين صفحتان خاصتان، وكلام أوضح في كل مكان
