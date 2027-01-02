@@ -659,7 +659,7 @@ impl Lane<'_> {
                     let p = base.with_part_edge(part, start, to - edge);
                     let shown = p.part_at_output(part + !start as usize);
                     // Cut at its start, the start goes with the hand and the end stays; longer again, no further than there is room.
-                    if start { let room = PAD as f64 + edge * self.s.per_second - self.s.scroll; self.tl.slip = ((base.output() - p.output()) * self.s.per_second).max((PAD as f64 - room).min(0.)).round(); }
+                    if start { let room = PAD as f64 + edge * self.s.per_second - self.s.scroll; self.tl.slip = ((base.output() - p.output()) * self.s.per_second).max((PAD as f64 - room).min(0.)); }
                     self.st.amend("part-edge", |_| p);
                     self.st.seek(if start { shown } else { shown - 1. / base.fps() });
                 }
@@ -868,11 +868,17 @@ impl Lane<'_> {
             let wide = tall * aspect;
             let slot = wide as f64 / self.s.per_second * k.speed;
             let fps = if src.fps > 1. { src.fps } else { 60. };
-            let mut n = ((0f32.max(b.x) - b.x) / wide).floor();
+            // They lie on the file's own grid, not on the part's edge: a part cut at its start covers its first pictures, and the others stay.
+            let per = self.s.per_second / k.speed;
+            let plain = k.hold == 0. && p.ramp_at(i).is_none();
+            let before = if !plain { 0. } else if k.reversed { from + src.seconds - k.end } else { k.start - from } * per;
+            let left = b.x as f64 - before;
+            let mut n = ((0f32.max(b.x) as f64 - left) / wide as f64).floor();
             let px = ((wide * q.scale()).ceil() as u32).next_multiple_of(32).min(256);
-            while b.x + n * wide < b.right().min(self.size.x) {
-                let r = rect(b.x + n * wide, b.y, wide, tall);
-                let at = self.source_in(i, (r.x + wide / 2.).min(b.right() - 1.)) - from;
+            while left + n * (wide as f64) < b.right().min(self.size.x) as f64 {
+                let r = rect((left + n * wide as f64) as f32, b.y, wide, tall);
+                // Its middle's picture, also while the edge lies over it: it is the same one until it is gone.
+                let at = if plain { let t = (n + 0.5) * wide as f64 / per; lim(if k.reversed { src.seconds - t } else { t }, 0., (src.seconds - 0.05).max(0.)) } else { self.source_in(i, (r.x + wide / 2.).min(b.right() - 1.)) - from };
                 let (at, exact) = if src.still { (0., false) } else if slot < 1. { ((at * fps).floor() / fps, true) } else { let step = 2f64.powf(slot.log2().floor()); ((at / step).floor() * step, false) };
                 if let Some(img) = self.st.pictures.frame_or_near(&src.file, at, px, exact) { q.covered(&img, r, 0., 1.); }
                 n += 1.;
