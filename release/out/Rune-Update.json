@@ -1,0 +1,66 @@
+{
+  "product": "Rune",
+  "version": "1.1.1",
+  "size": 10054670,
+  "sha256": "7060902d3c68fa8d9de793d436ab57f83723ee261d39340ce1bb5337c0067bc7",
+  "notes": {
+    "ar": [
+      {
+        "title": "جديد",
+        "icon": "sparkle",
+        "lines": [
+          "رون يشرح نفسه: ضوء ينتقل من شيء إلى شيء ويخبرك ما هو. يبدأ بعد أول تثبيت، ولك أن تتخطى صفحة أو الشرح كله",
+          "علامة الاستفهام في الأعلى تشرح أي صفحة من جديد، والمحرر معها",
+          "لتعديلاتك صفحة خاصة مرتبة بالأيام، الأحدث أولا: ما فعلته بكل مقطع، وكم تعديلا، وهل حفظ فيديو، وتحذف التعديل بضغطة ويبقى مقطعك كما هو"
+        ]
+      },
+      {
+        "title": "أفضل",
+        "icon": "lightning",
+        "lines": [
+          "المحرر لا يفتح شيئا من نفسه: اضغط تعديلا لتراه كبيرا وتكمله، أو اختر مقطعا آخر",
+          "قص المقطع من بدايته يحرك البداية: الطرف يتبع يدك، والنهاية ثابتة مكانها",
+          "يبقى التعديل بعد حفظ الفيديو، فتعود إليه وتغيره متى شئت",
+          "المسجل اسمه Rune Recorder في إدارة المهام، فلا يختلط بالنافذة",
+          "يصل التحديث كيفما كتب اسمنا في GitHub"
+        ]
+      },
+      {
+        "title": "أزلناه",
+        "icon": "minus",
+        "lines": [
+          "الألوان العشوائية"
+        ]
+      }
+    ],
+    "en": [
+      {
+        "title": "New",
+        "icon": "sparkle",
+        "lines": [
+          "Rune explains itself: a light walks from one thing to the next and says what it is. It starts after the first install, and you can skip a page or all of it",
+          "The question mark on top explains any page again, the editor too",
+          "Your edits have a page of their own, by days, the newest first: what you did to each, how much, and whether it is saved as a video. Delete one with a press, and your clip stays as it was"
+        ]
+      },
+      {
+        "title": "Better",
+        "icon": "lightning",
+        "lines": [
+          "The Editor tab opens nothing by itself: press an edit to see it big and go on with it, or choose another clip",
+          "Cutting a clip from its start moves its start: the edge follows your hand and the end stays in place",
+          "An edit stays after you save its video, so you can come back and change it",
+          "The recorder is called Rune Recorder in Task Manager, apart from the window",
+          "An update is found however our name is written on GitHub"
+        ]
+      },
+      {
+        "title": "Gone",
+        "icon": "minus",
+        "lines": [
+          "Random colours"
+        ]
+      }
+    ]
+  }
+}
