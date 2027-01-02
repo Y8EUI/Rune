@@ -28,7 +28,7 @@ and leaves the rest of the PC to your game.
 
 | Your edits | It explains itself |
 |---|---|
-| ![Every edit by days, one of them big with what was done to it](docs/media/screens/edits-en.webp) | ![A light goes from one thing to the next and says what it is](docs/media/screens/tour-en.webp) |
+| ![Every edit by days, with what was done to it and whether it is saved](docs/media/screens/edits-en.webp) | ![A light goes from one thing to the next and says what it is](docs/media/screens/tour-en.webp) |
 
 ## Why it is light
 

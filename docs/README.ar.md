@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/73a1c3ea-a1dd-40bf-be30-61ea6618b71d
 <p align="center"><img src="media/screens/home-ar.webp" alt="الصفحة الرئيسية: ما يسجله الآن، والحلقة التي تحفظه" width="820"></p>
 <p align="center"><img src="media/screens/library-ar.webp" alt="المكتبة" width="820"></p>
 <p align="center"><img src="media/screens/editor-ar.webp" alt="المحرر وأدواته على مسار الشمس" width="820"></p>
-<p align="center"><img src="media/screens/edits-ar.webp" alt="تعديلاتك بالأيام، وأحدها كبير وفيه ما فعلته به" width="820"></p>
+<p align="center"><img src="media/screens/edits-ar.webp" alt="تعديلاتك بالأيام، وما فعلته بكل منها وهل حفظ أم لا" width="820"></p>
 <p align="center"><img src="media/screens/tour-ar.webp" alt="ضوء ينتقل من شيء إلى شيء ويشرحه" width="820"></p>
 
 ## لماذا هو خفيف
