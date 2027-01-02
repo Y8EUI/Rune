@@ -1231,5 +1231,6 @@
   "edits.empty": "Duk abin da ka gyara yana nan. Zaɓi kilif don farawa.",
   "tour.edits": "Duk abin da ka gyara, sabo a farko. Danna ɗaya don ganin abin da ka yi ka ci gaba.",
   "count.edits.one": "Gyara {0}",
-  "count.edits.other": "Gyare-gyare {0}"
+  "count.edits.other": "Gyare-gyare {0}",
+  "edits.deleted": "An goge gyaran. Kilif ɗinka yana yadda yake"
 }

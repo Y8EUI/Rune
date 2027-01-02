@@ -1231,5 +1231,6 @@
   "edits.empty": "Wax kasta oo aad tafatirto halkan ayay joogaan. Dooro klib si aad u bilowdo.",
   "tour.edits": "Wax kasta oo aad tafatirtay, kan ugu cusub marka hore. Riix mid si aad u aragto waxaad samaysay oo aad u sii waddo.",
   "count.edits.one": "{0} beddel",
-  "count.edits.other": "{0} beddel"
+  "count.edits.other": "{0} beddel",
+  "edits.deleted": "Tafatirka waa la tirtiray. Klibkaagu waa sidii uu ahaa"
 }

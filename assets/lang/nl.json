@@ -1231,5 +1231,6 @@
   "edits.empty": "Alles wat je bewerkt, blijft hier. Kies een clip om te beginnen.",
   "tour.edits": "Alles wat je hebt bewerkt, het nieuwste eerst. Druk op een om te zien wat je deed en verder te gaan.",
   "count.edits.one": "{0} bewerking",
-  "count.edits.other": "{0} bewerkingen"
+  "count.edits.other": "{0} bewerkingen",
+  "edits.deleted": "Bewerking verwijderd. Je clip is zoals hij was"
 }

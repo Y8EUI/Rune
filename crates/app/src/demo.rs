@@ -171,6 +171,29 @@ mod tests {
         }
     }
     #[test]
+    fn an_edit_is_deleted_and_comes_back() {
+        rune_core::text::set_language("en");
+        let (mut s, mut p) = stand("edits", "en", "rune", 1120.0, 1400.0, "ok").unwrap();
+        s.settle(&mut p);
+        let all = |s: &Stage| s.presses().iter().filter(|b| b.1 == "Delete").count();
+        let n = all(&s);
+        assert_eq!(n, 7);
+        // From the list, from the big one, and by the key.
+        let at = s.presses().into_iter().find(|b| b.1 == "Delete").unwrap().2.center();
+        s.click(&mut p, at);
+        assert_eq!(all(&s), n - 1);
+        let at = s.find("Undo").unwrap().center();
+        s.click(&mut p, at);
+        assert_eq!(all(&s), n);
+        let at = s.find("Pixel Cove").unwrap().center();
+        s.click(&mut p, at);
+        assert!(s.find("Go on editing").is_some());
+        s.key(&mut p, vk::DELETE, Mods::NONE);
+        s.wait(&mut p, 900.0);
+        assert!(s.find("Go on editing").is_none() && s.find("Pixel Cove").is_none());
+        assert_eq!(all(&s), n - 1);
+    }
+    #[test]
     fn the_last_clip_is_shared_from_home() {
         rune_core::text::set_language("en");
         let (mut s, mut p) = stand("status", "en", "rune", 1120.0, 740.0, "ok").unwrap();

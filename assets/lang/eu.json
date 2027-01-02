@@ -1231,5 +1231,6 @@
   "edits.empty": "Editatzen duzun guztia hemen geratzen da. Aukeratu klip bat hasteko.",
   "tour.edits": "Editatu duzun guztia, berriena lehenik. Sakatu bat egin duzuna ikusteko eta jarraitzeko.",
   "count.edits.one": "Aldaketa {0}",
-  "count.edits.other": "{0} aldaketa"
+  "count.edits.other": "{0} aldaketa",
+  "edits.deleted": "Edizioa ezabatuta. Zure klipa zegoen bezala dago"
 }

@@ -1231,5 +1231,6 @@
   "edits.empty": "Todo lo que editas se queda aquí. Elige un clip para empezar.",
   "tour.edits": "Todo lo que has editado, lo más nuevo primero. Pulsa uno para ver qué hiciste y seguir.",
   "count.edits.one": "{0} cambio",
-  "count.edits.other": "{0} cambios"
+  "count.edits.other": "{0} cambios",
+  "edits.deleted": "Edición eliminada. Tu clip está como estaba"
 }

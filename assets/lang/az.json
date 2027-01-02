@@ -1231,5 +1231,6 @@
   "edits.empty": "Redaktə etdiyin hər şey burada qalır. Başlamaq üçün klip seç.",
   "tour.edits": "Redaktə etdiyin hər şey, ən yenisi əvvəldə. Nə etdiyini görmək və davam etmək üçün birini bas.",
   "count.edits.one": "{0} dəyişiklik",
-  "count.edits.other": "{0} dəyişiklik"
+  "count.edits.other": "{0} dəyişiklik",
+  "edits.deleted": "Redaktə silindi. Klipin olduğu kimidir"
 }

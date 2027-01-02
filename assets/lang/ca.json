@@ -1231,5 +1231,6 @@
   "edits.empty": "Tot el que edites queda aquí. Tria un clip per començar.",
   "tour.edits": "Tot el que has editat, el més nou primer. Prem-ne un per veure què hi has fet i continuar.",
   "count.edits.one": "{0} edició",
-  "count.edits.other": "{0} edicions"
+  "count.edits.other": "{0} edicions",
+  "edits.deleted": "Edició suprimida. El teu clip és com era"
 }

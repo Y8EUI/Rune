@@ -1231,5 +1231,6 @@
   "edits.empty": "Allt du redigerar finns kvar här. Välj ett klipp för att börja.",
   "tour.edits": "Allt du har redigerat, det nyaste först. Tryck på ett för att se vad du gjorde och fortsätta.",
   "count.edits.one": "{0} ändring",
-  "count.edits.other": "{0} ändringar"
+  "count.edits.other": "{0} ändringar",
+  "edits.deleted": "Redigeringen togs bort. Ditt klipp är som det var"
 }

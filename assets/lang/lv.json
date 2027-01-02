@@ -1240,5 +1240,6 @@
   "tour.edits": "Viss, ko esi labojis, jaunākais vispirms. Nospied vienu, lai redzētu paveikto un turpinātu.",
   "count.edits.zero": "{0} labojumu",
   "count.edits.one": "{0} labojums",
-  "count.edits.other": "{0} labojumi"
+  "count.edits.other": "{0} labojumi",
+  "edits.deleted": "Labojums izdzēsts. Tavs klips ir, kāds bija"
 }

@@ -1222,5 +1222,6 @@
   "edits.goOn": "Lanjut mengedit",
   "edits.empty": "Semua yang Anda edit ada di sini. Pilih klip untuk mulai.",
   "tour.edits": "Semua yang Anda edit, terbaru lebih dulu. Tekan salah satu untuk melihat yang Anda lakukan dan melanjutkan.",
-  "count.edits.other": "{0} perubahan"
+  "count.edits.other": "{0} perubahan",
+  "edits.deleted": "Hasil edit dihapus. Klip Anda tetap seperti semula"
 }

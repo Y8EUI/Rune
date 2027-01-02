@@ -1240,5 +1240,6 @@
   "tour.edits": "Tot ce ai editat, cele mai noi primele. Apasă unul ca să vezi ce ai făcut și să continui.",
   "count.edits.one": "{0} modificare",
   "count.edits.few": "{0} modificări",
-  "count.edits.other": "{0} de modificări"
+  "count.edits.other": "{0} de modificări",
+  "edits.deleted": "Editare ștearsă. Clipul tău e cum a fost"
 }

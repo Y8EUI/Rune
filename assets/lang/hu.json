@@ -1231,5 +1231,6 @@
   "edits.empty": "Minden, amit szerkesztesz, itt marad. Válassz egy klipet a kezdéshez.",
   "tour.edits": "Minden, amit szerkesztettél, a legújabb elöl. Nyomj meg egyet, hogy lásd, mit csináltál, és folytasd.",
   "count.edits.one": "{0} módosítás",
-  "count.edits.other": "{0} módosítás"
+  "count.edits.other": "{0} módosítás",
+  "edits.deleted": "Szerkesztés törölve. A kliped olyan, amilyen volt"
 }

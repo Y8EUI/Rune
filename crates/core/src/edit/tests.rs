@@ -351,6 +351,24 @@ fn drafts_come_back_and_damage_is_survived() {
     assert_eq!(d.load(&to, 30.), Some(q.clone()));
     d.save(&to, &q).unwrap();
     assert_eq!(d.all()[0].made, None);
+    // Deleted it is gone from the list and the clip stays; taken back it is as it was. Then gone for good, its voice-over too.
+    let was = d.all();
+    let takes = d.takes(&to).unwrap();
+    std::fs::create_dir_all(&takes).unwrap();
+    let aside = d.put_aside(&to).unwrap();
+    assert!(d.all().is_empty() && d.load(&to, 30.).is_none() && to.is_file());
+    d.clear(Some(&aside));
+    assert!(Drafts::back(&aside));
+    assert_eq!(d.all(), was);
+    let aside = d.put_aside(&to).unwrap();
+    d.save(&to, &q).unwrap();
+    assert!(!Drafts::back(&aside), "a newer one is not written over");
+    d.clear(None);
+    assert!(takes.exists() && !aside.exists() && d.all().len() == 1);
+    d.put_aside(&to).unwrap();
+    d.clear(None);
+    assert!(!takes.exists() && to.is_file());
+    d.save(&to, &q).unwrap();
     // Every way a file can be cut short or changed: an answer or none, never a panic.
     for n in (0..json.len()).step_by(7) {
         let path = std::fs::read_dir(&d.folder).unwrap().flatten().find(|e| e.path().extension().is_some_and(|x| x == "json")).map(|e| e.path()).unwrap_or(path.clone());

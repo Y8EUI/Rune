@@ -1222,5 +1222,6 @@
   "edits.goOn": "Terus menyunting",
   "edits.empty": "Semua yang anda sunting kekal di sini. Pilih klip untuk bermula.",
   "tour.edits": "Semua yang anda sunting, terbaharu dahulu. Tekan satu untuk melihat apa yang anda buat dan teruskan.",
-  "count.edits.other": "{0} suntingan"
+  "count.edits.other": "{0} suntingan",
+  "edits.deleted": "Suntingan dipadam. Klip anda seperti sedia kala"
 }

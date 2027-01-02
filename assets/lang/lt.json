@@ -1240,5 +1240,6 @@
   "tour.edits": "Viskas, ką redagavai, naujausi pirmi. Paspausk vieną, kad pamatytum, ką padarei, ir tęstum.",
   "count.edits.one": "{0} pakeitimas",
   "count.edits.few": "{0} pakeitimai",
-  "count.edits.other": "{0} pakeitimų"
+  "count.edits.other": "{0} pakeitimų",
+  "edits.deleted": "Redagavimas ištrintas. Tavo klipas toks, koks buvo"
 }

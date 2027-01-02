@@ -1231,5 +1231,6 @@
   "edits.empty": "Kaikki muokkaamasi pysyy täällä. Aloita valitsemalla leike.",
   "tour.edits": "Kaikki muokkaamasi, uusin ensin. Paina yhtä nähdäksesi mitä teit ja jatkaaksesi.",
   "count.edits.one": "{0} muokkaus",
-  "count.edits.other": "{0} muokkausta"
+  "count.edits.other": "{0} muokkausta",
+  "edits.deleted": "Muokkaus poistettu. Leikkeesi on ennallaan"
 }

@@ -107,6 +107,8 @@ pub struct Ctx {
     asks: Vec<Ask>,
     /// Counts the editors that were closed: the page of edits looks again then.
     pub edited: u64,
+    /// The edit that was deleted last, while it can come back.
+    pub edit_aside: Option<std::path::PathBuf>,
     /// The library is there to choose a clip to edit.
     pub choosing: bool,
     dirty: bool,
@@ -118,7 +120,7 @@ pub struct Ctx {
 }
 impl Ctx {
     pub fn new(settings: Settings, first_run: bool, waker: Waker, demo: bool) -> Ctx {
-        Ctx { engine: EngineLink::new(waker.clone(), demo), clips: Clips::new(waker.clone(), demo), settings, waker, first_run, front: true, #[cfg(debug_assertions)] demo, asks: vec![], edited: 0, choosing: false, dirty: false, save_at: None, first_frame: !demo, entering: None, bag: HashMap::new() }
+        Ctx { engine: EngineLink::new(waker.clone(), demo), clips: Clips::new(waker.clone(), demo), settings, waker, first_run, front: true, #[cfg(debug_assertions)] demo, asks: vec![], edited: 0, edit_aside: None, choosing: false, dirty: false, save_at: None, first_frame: !demo, entering: None, bag: HashMap::new() }
     }
     /// Made-up data for a picture of the page: no engine, no files, no threads. Never so in a release: the compiler leaves all of it out.
     pub fn demo(&self) -> bool { #[cfg(debug_assertions)] { self.demo } #[cfg(not(debug_assertions))] { false } }
@@ -355,7 +357,11 @@ impl App for Shell {
         self.ctx.clips.writing(self.ctx.engine.status().and_then(|s| s.recording_file.as_deref()));
         self.ctx.clips.frame(ui);
         if self.ctx.engine.save_failed() { ui.toast(Toast::bad(t("bar.notSaved"))); }
-        if let Some(n) = ui.toast_action().and_then(|c| c.checked_sub(crate::clips::UNDO_CODE)) { self.ctx.clips.undo(n); }
+        match ui.toast_action() {
+            Some(pages::edits::UNDO) => pages::edits::undo(&mut self.ctx),
+            Some(c) if c >= crate::clips::UNDO_CODE => self.ctx.clips.undo(c - crate::clips::UNDO_CODE),
+            _ => {}
+        }
         self.look(ui);
         self.answer_asks(ui);
         let covered = self.overlays.iter().rposition(|o| o.covers());

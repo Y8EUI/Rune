@@ -35,6 +35,7 @@ impl Drafts {
     const VERSION: u32 = 1;
     /// How many are kept, the newest.
     const KEPT: usize = 200;
+    const ASIDE: &str = "aside";
     pub fn new(folder: impl Into<PathBuf>) -> Drafts { Drafts { folder: folder.into() } }
     /// %LocalAppData%\RuneRecorder\Drafts.
     pub fn standard() -> Drafts { Drafts::new(crate::paths::local().join("Drafts")) }
@@ -95,6 +96,23 @@ impl Drafts {
         all
     }
     pub fn delete(&self, clip: &Path) { if let Some(p) = self.path(clip) { Self::remove(&p); } }
+    /// Takes an edit out of the list; the clip itself is not touched. It can come back (`back`) until `clear`.
+    pub fn put_aside(&self, clip: &Path) -> std::io::Result<PathBuf> {
+        let path = self.path(clip).ok_or(std::io::ErrorKind::NotFound)?;
+        let aside = path.with_extension(Self::ASIDE);
+        std::fs::rename(&path, &aside)?;
+        Ok(aside)
+    }
+    /// The edit that was put aside is there again, as it was; not when its clip was edited anew meanwhile.
+    pub fn back(aside: &Path) -> bool { let path = aside.with_extension("json"); !path.exists() && std::fs::rename(aside, path).is_ok() }
+    /// What was put aside goes for good, its voice-over with it, but for `but`.
+    pub fn clear(&self, but: Option<&Path>) {
+        for f in std::fs::read_dir(&self.folder).into_iter().flatten().flatten().map(|e| e.path()) {
+            if f.extension().is_none_or(|x| x != Self::ASIDE) || Some(f.as_path()) == but { continue; }
+            // A newer edit of the same clip keeps its takes in the same place.
+            if f.with_extension("json").exists() { let _ = std::fs::remove_file(&f); } else { Self::remove(&f); }
+        }
+    }
     /// The draft's own file as the clip is now: to `remove` it once the clip was replaced and leads to another.
     pub fn file(&self, clip: &Path) -> Option<PathBuf> { self.path(clip) }
     pub fn remove(path: &Path) {

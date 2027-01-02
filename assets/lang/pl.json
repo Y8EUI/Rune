@@ -1240,5 +1240,6 @@
   "tour.edits": "Wszystko, co edytowałeś, od najnowszych. Naciśnij jeden, by zobaczyć, co zrobiłeś, i kontynuować.",
   "count.edits.one": "{0} zmiana",
   "count.edits.few": "{0} zmiany",
-  "count.edits.many": "{0} zmian"
+  "count.edits.many": "{0} zmian",
+  "edits.deleted": "Montaż usunięty. Twój klip jest taki, jaki był"
 }

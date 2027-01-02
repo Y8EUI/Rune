@@ -1221,5 +1221,6 @@
   "edits.goOn": "继续编辑",
   "edits.empty": "你编辑的一切都在这里。选一个片段开始吧。",
   "tour.edits": "你编辑过的一切，最新在前。按一个查看做过什么并继续。",
-  "count.edits.other": "{0} 处编辑"
+  "count.edits.other": "{0} 处编辑",
+  "edits.deleted": "编辑已删除，你的片段保持原样"
 }

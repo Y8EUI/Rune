@@ -8,6 +8,10 @@ use rune_core::text::{count, ltr, t, tf};
 use rune_uikit::*;
 use std::rc::Rc;
 
+/// The toast's button that brings a deleted edit back.
+pub const UNDO: u64 = 77;
+pub fn undo(ctx: &mut Ctx) { if ctx.edit_aside.take().is_some_and(|f| ctx.demo() || Drafts::back(&f)) { ctx.edited += 1; } }
+
 struct Row { item: Item, kept: Kept }
 impl Row {
     fn at(&self) -> rune_core::names::Stamp { clips::local(self.kept.time) }
@@ -39,7 +43,21 @@ impl Here {
         self.seen = ctx.edited;
         #[cfg(debug_assertions)]
         if ctx.demo() { self.list = crate::demo::edits(ctx).into_iter().map(|(item, kept)| Rc::new(Row { item, kept })).collect(); self.ready = true; return; }
-        self.loading = Task::run(&ctx.waker, || Drafts::standard().all().into_iter().filter_map(|kept| Some(Row { item: clips::item_of(&kept.clip)?, kept })).collect());
+        let aside = ctx.edit_aside.clone();
+        self.loading = Task::run(&ctx.waker, move || { let d = Drafts::standard(); d.clear(aside.as_deref()); d.all().into_iter().filter_map(|kept| Some(Row { item: clips::item_of(&kept.clip)?, kept })).collect() });
+    }
+    /// The edit goes, its clip stays; the toast brings it back.
+    fn delete(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: &Rc<Row>) {
+        match if ctx.demo() { Ok(r.kept.clip.clone()) } else { Drafts::standard().put_aside(&r.kept.clip) } {
+            Ok(f) => {
+                ctx.edit_aside = Some(f);
+                if self.open.as_ref().is_some_and(|o| o.row.kept.clip == r.kept.clip) { self.pick(None); }
+                self.list.retain(|x| x.kept.clip != r.kept.clip);
+                ui.toast(Toast::new(t("edits.deleted")).action(t("editor.undo"), UNDO));
+            }
+            Err(e) => { rune_core::warn!("the edit was not deleted: {e}"); ui.toast(Toast::bad(t("clips.deleteFailed"))); }
+        }
+        ui.repaint();
     }
     fn pick(&mut self, to: Option<(Rc<Row>, Rect)>) {
         self.turns += 1;
@@ -83,6 +101,7 @@ impl Here {
         let wide = (w * 0.42).clamp(300.0, 452.0);
         let body = Id::new("edits-body");
         let mut press: Option<(Rc<Row>, Rect)> = None;
+        let mut delete: Option<Rc<Row>> = None;
         ui.stack(lay().grow(), |ui| ui.col_as(body, lay().over(), |ui| {
             let scroll = Id::new("edits");
             let (left, across) = ((wide + 22.0) * m, w - (wide + 22.0) * m);
@@ -124,7 +143,8 @@ impl Here {
                             let y = ui.anim(Id::new(("edit-y", &r.kept.clip)), to, 380.0);
                             let come = ui.anim_from(Id::new(("edit-in", &r.kept.clip)), 0.0, 1.0, 320.0 + 70.0 * (n.min(7) as f32));
                             let l = lay().size(across - x, high).radius(18.0).float(Align::Start, Align::Start).shift(x, y + 18.0 * (1.0 - come)).fade(come);
-                            let got = row(ui, r, l, m);
+                            let (got, gone) = row(ui, r, l, m);
+                            if gone { delete = Some((*r).clone()); }
                             if n == 0 { ui.mark(got.id, "#edit"); }
                             if got.clicked && let (Some(a), Some(b)) = (ui.rect_of(got.id), ui.rect_of(body)) {
                                 press = Some(((*r).clone(), rect(if ui.rtl() { b.right() - a.right() } else { a.x - b.x }, a.y - b.y, a.w, a.h)));
@@ -136,16 +156,17 @@ impl Here {
             let place = rect(0.0, 2.0, wide, (h - 22.0).min(wide * 0.5625 + 340.0));
             if let Some(o) = &self.gone {
                 let k = ui.anim_from(Id::new(("edit-gone", o.turn)), 0.0, 1.0, 240.0);
-                if k < 1.0 { ui.key(("gone", o.turn), |ui| big(ui, ctx, &o.row, Rect { x: place.x - 34.0 * k, ..place }, 1.0, 1.0 - k, false)); }
+                if k < 1.0 { ui.key(("gone", o.turn), |ui| { big(ui, ctx, &o.row, Rect { x: place.x - 34.0 * k, ..place }, 1.0, 1.0 - k, false); }); }
             }
             if let Some(o) = &self.open {
                 let k = ui.anim_from(Id::new(("edit-open", o.turn)), 0.0, 1.0, MOVE);
                 let (a, b) = (o.from, place);
                 let r = rect(mix(a.x, b.x, k), mix(a.y, b.y, k), mix(a.w, b.w, k), mix(a.h, b.h, k));
-                ui.key(("open", o.turn), |ui| big(ui, ctx, &o.row, r, k, 1.0, true));
+                ui.key(("open", o.turn), |ui| if big(ui, ctx, &o.row, r, k, 1.0, true) { delete = Some(o.row.clone()); });
             }
         }));
-        if let Some(p) = press { self.pick(Some(p)); ui.repaint(); } else if back { self.pick(None); ui.repaint(); }
+        if let Some(r) = delete { self.delete(ui, ctx, &r); }
+        else if let Some(p) = press { self.pick(Some(p)); ui.repaint(); } else if back { self.pick(None); ui.repaint(); }
         another
     }
 }
@@ -166,10 +187,11 @@ fn thumb(ui: &mut Ui, i: &Item, l: Lay, radius: f32) {
     let item = i.clone();
     Thumb::new(("thumb", &i.path, i.time, i.size)).lay(l).radius(radius).icon(if i.kind == Kind::Video { "film-strip" } else { "image" }).show(ui, move || clips::thumb(&item));
 }
-/// One in the list. `m`: how far the page is in two.
-fn row(ui: &mut Ui, r: &Row, l: Lay, m: f32) -> Response {
+/// One in the list. `m`: how far the page is in two. True: its edit is to go.
+fn row(ui: &mut Ui, r: &Row, l: Lay, m: f32) -> (Response, bool) {
+    let mut gone = false;
     let got = ui.sensed_row(l.pad_xy(mix(12.0, 9.0, m), 0.0).gap(mix(18.0, 14.0, m)), Sense::CLICK | Sense::FOCUS, |ui, got| {
-        let h = ui.fade(got.id.with("h"), got.hovered);
+        let h = ui.fade(got.id.with("h"), got.over);
         let (bg, line) = (ui.theme.surface.mix(ui.theme.card_hover, h), ui.theme.stroke.mix(ui.theme.accent, h));
         ui.under(|p| { let b = p.rect(); p.fill(b, 18.0, bg); p.stroke(b, 18.0, 1.0, line); });
         thumb(ui, &r.item, lay().size(mix(120.0, 100.0, m), mix(68.0, 58.0, m)), 12.0);
@@ -186,13 +208,20 @@ fn row(ui: &mut Ui, r: &Row, l: Lay, m: f32) -> Response {
             // Beside the big one there may be room for its mark only.
             state(ui, r, m < 0.5 || ui.size().x >= 1000.0);
         });
+        gone = trash(ui, 32.0);
         if m < 0.5 { let c = ui.theme.text2; ui.row(lay().fit().fade(1.0 - m * 2.0), |ui| ui.icon("caret-right", 16.0, c)); }
     });
     ui.name(got.id, &r.item.title, Role::Button);
-    got
+    (got, gone)
+}
+/// Deletes the edit it stands beside.
+fn trash(ui: &mut Ui, size: f32) -> bool {
+    let words = t("editor.delete");
+    ui.icon_toggle("trash", &words, size, false).tip(ui, words).clicked
 }
 /// The big one at `b`, `k` of the way there from its place in the list.
-fn big(ui: &mut Ui, ctx: &mut Ctx, r: &Row, b: Rect, k: f32, fade: f32, live: bool) {
+fn big(ui: &mut Ui, ctx: &mut Ctx, r: &Row, b: Rect, k: f32, fade: f32, live: bool) -> bool {
+    let mut gone = false;
     let (bg, line) = (ui.theme.flyout, ui.theme.flyout_stroke);
     let (w, pad) = (b.w, mix(12.0, 11.0, k));
     // The picture is ahead of its card.
@@ -229,9 +258,15 @@ fn big(ui: &mut Ui, ctx: &mut Ctx, r: &Row, b: Rect, k: f32, fade: f32, live: bo
             ui.space(9.0);
             ui.scroll(lay().grow(), |ui| ui.wrap(lay().gaps(8.0, 8.0), |ui| for d in &r.kept.did { chip(ui, *d); }));
             ui.space(10.0);
-            let go = Button::new(&t("edits.goOn")).primary().large().icon("pencil-simple").wide().show(ui);
+            let go = ui.row(lay().gap(8.0), |ui| {
+                let go = ui.col(lay().grow(), |ui| Button::new(&t("edits.goOn")).primary().large().icon("pencil-simple").wide().show(ui));
+                gone = trash(ui, 40.0);
+                go
+            });
             ui.mark(go.id, "#goOn");
             if live && (go.clicked || ctx.front && ui.shortcut(vk::RETURN, Mods::NONE)) { ctx.go_on(r.kept.clip.clone()); }
+            gone |= ctx.front && ui.shortcut(vk::DELETE, Mods::NONE);
         });
     });
+    gone && live
 }

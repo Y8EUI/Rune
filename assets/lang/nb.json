@@ -1231,5 +1231,6 @@
   "edits.empty": "Alt du redigerer, blir her. Velg et klipp for å begynne.",
   "tour.edits": "Alt du har redigert, det nyeste først. Trykk på ett for å se hva du gjorde, og fortsette.",
   "count.edits.one": "{0} endring",
-  "count.edits.other": "{0} endringer"
+  "count.edits.other": "{0} endringer",
+  "edits.deleted": "Redigeringen er slettet. Klippet ditt er som det var"
 }

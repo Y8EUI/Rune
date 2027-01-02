@@ -1231,5 +1231,6 @@
   "edits.empty": "Tahrirlagan hamma narsangiz shu yerda qoladi. Boshlash uchun klip tanlang.",
   "tour.edits": "Tahrirlagan hamma narsangiz, yangisi birinchi. Nima qilganingizni ko'rib, davom etish uchun birini bosing.",
   "count.edits.one": "{0} o'zgarish",
-  "count.edits.other": "{0} o'zgarish"
+  "count.edits.other": "{0} o'zgarish",
+  "edits.deleted": "Tahrir o'chirildi. Klipingiz o'z holicha"
 }

@@ -1240,5 +1240,6 @@
   "tour.edits": "Sve što si uredio, najnovije prvo. Pritisni jedan da vidiš što si napravio i nastaviš.",
   "count.edits.one": "{0} izmjena",
   "count.edits.few": "{0} izmjene",
-  "count.edits.other": "{0} izmjena"
+  "count.edits.other": "{0} izmjena",
+  "edits.deleted": "Izmjena je izbrisana. Tvoj isječak je kakav je bio"
 }

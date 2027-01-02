@@ -1231,5 +1231,6 @@
   "edits.empty": "Alles wat jy redigeer, bly hier. Kies 'n greep om te begin.",
   "tour.edits": "Alles wat jy geredigeer het, nuutste eerste. Druk een om te sien wat jy gedoen het en voort te gaan.",
   "count.edits.one": "{0} redigering",
-  "count.edits.other": "{0} redigerings"
+  "count.edits.other": "{0} redigerings",
+  "edits.deleted": "Redigering geskrap. Jou greep is soos dit was"
 }

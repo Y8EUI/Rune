@@ -1231,5 +1231,6 @@
   "edits.empty": "Gjithçka që redakton mbetet këtu. Zgjidh një klip për të nisur.",
   "tour.edits": "Gjithçka që ke redaktuar, më e reja e para. Shtyp një për të parë çfarë bëre dhe për të vazhduar.",
   "count.edits.one": "{0} ndryshim",
-  "count.edits.other": "{0} ndryshime"
+  "count.edits.other": "{0} ndryshime",
+  "edits.deleted": "Redaktimi u fshi. Klipi yt është siç ishte"
 }

@@ -1258,5 +1258,6 @@
   "count.edits.two": "{0} athrú",
   "count.edits.few": "{0} athrú",
   "count.edits.many": "{0} n-athrú",
-  "count.edits.other": "{0} athrú"
+  "count.edits.other": "{0} athrú",
+  "edits.deleted": "Scriosadh an t-eagar. Tá do ghearrthóg mar a bhí"
 }

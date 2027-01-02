@@ -1231,5 +1231,6 @@
   "edits.empty": "Kõik, mida muudad, jääb siia. Alustamiseks vali klipp.",
   "tour.edits": "Kõik, mida oled muutnud, uusim ees. Vajuta ühte, et näha tehtut ja jätkata.",
   "count.edits.one": "{0} muudatus",
-  "count.edits.other": "{0} muudatust"
+  "count.edits.other": "{0} muudatust",
+  "edits.deleted": "Muudatused kustutatud. Sinu klipp on nagu enne"
 }

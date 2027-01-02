@@ -1231,5 +1231,6 @@
   "edits.empty": "Tout ce que vous montez reste ici. Choisissez un clip pour commencer.",
   "tour.edits": "Tout ce que vous avez monté, le plus récent d'abord. Appuyez sur l'un d'eux pour voir ce que vous avez fait et continuer.",
   "count.edits.one": "{0} modification",
-  "count.edits.other": "{0} modifications"
+  "count.edits.other": "{0} modifications",
+  "edits.deleted": "Montage supprimé. Votre clip est resté tel quel"
 }

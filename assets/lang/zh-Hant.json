@@ -1222,5 +1222,6 @@
   "edits.goOn": "繼續編輯",
   "edits.empty": "你編輯的一切都在這裡。選一個剪輯開始吧。",
   "tour.edits": "你編輯過的一切，最新在前。按一個查看做過什麼並繼續。",
-  "count.edits.other": "{0} 處編輯"
+  "count.edits.other": "{0} 處編輯",
+  "edits.deleted": "編輯已刪除，你的剪輯保持原樣"
 }

@@ -1249,5 +1249,6 @@
   "count.edits.one": "{0} sprememba",
   "count.edits.two": "{0} spremembi",
   "count.edits.few": "{0} spremembe",
-  "count.edits.other": "{0} sprememb"
+  "count.edits.other": "{0} sprememb",
+  "edits.deleted": "Urejanje izbrisano. Tvoj klip je, kakršen je bil"
 }

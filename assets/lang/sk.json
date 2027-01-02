@@ -1240,5 +1240,6 @@
   "tour.edits": "Všetko, čo ste upravili, najnovšie prvé. Stlačením uvidíte, čo ste urobili, a môžete pokračovať.",
   "count.edits.one": "{0} úprava",
   "count.edits.few": "{0} úpravy",
-  "count.edits.other": "{0} úprav"
+  "count.edits.other": "{0} úprav",
+  "edits.deleted": "Úprava odstránená. Váš klip je, aký bol"
 }

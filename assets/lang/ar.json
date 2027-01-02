@@ -1261,5 +1261,6 @@
   "count.edits.two": "تعديلان",
   "count.edits.few": "{0} تعديلات",
   "count.edits.many": "{0} تعديلا",
-  "count.edits.other": "{0} تعديل"
+  "count.edits.other": "{0} تعديل",
+  "edits.deleted": "حُذف التعديل، ومقطعك الأصلي كما هو"
 }

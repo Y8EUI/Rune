@@ -1231,5 +1231,6 @@
   "edits.empty": "Allt sem þú breytir geymist hér. Veldu bút til að byrja.",
   "tour.edits": "Allt sem þú hefur breytt, það nýjasta fyrst. Ýttu á eitt til að sjá hvað þú gerðir og halda áfram.",
   "count.edits.one": "{0} breyting",
-  "count.edits.other": "{0} breytingar"
+  "count.edits.other": "{0} breytingar",
+  "edits.deleted": "Breytingunum var eytt. Búturinn þinn er eins og hann var"
 }
